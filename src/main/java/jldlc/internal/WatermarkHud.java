@@ -41,7 +41,7 @@ public final class WatermarkHud extends HudElement {
    private static final float MUSIC_VIEW_WIDTH = 200.0F;
    private static final float MUSIC_VIEW_HEIGHT = 44.0F;
    private static final float MAX_COMPACT_LYRIC_WIDTH = 190.0F;
-   private static final long LYRICS_BIAS_MS = 120L;
+   private static final long LYRICS_BIAS_MS = 0L;
    private static final float jme = 30.0F;
    private static final float jmf = 12.0F;
    private static final long ALERT_LIFETIME_MS = 1700L;
