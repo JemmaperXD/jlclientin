@@ -34,6 +34,7 @@ public final class WatermarkHud extends HudElement {
    public static final BoolSetting COVER = new BoolSetting("Cover", true);
    public static final List<Setting> MUSIC_SETTINGS = List.of(VIEW, EXPAND, COVER);
    private static final float MIN_WIDTH = 17.0F;
+   private static final float COMPACT_VIEW_HEIGHT = 17.0F;
    private static final float jlz = 7.0F;
    private static final float jma = 11.0F;
    private static final float jmb = 11.0F;
@@ -208,7 +209,7 @@ public final class WatermarkHud extends HudElement {
       this.viewFade.update(f);
       this.refreshStats(l);
       this.updateAlerts(l, flag3, f);
-      float f3 = 17.0F;
+      float f3 = COMPACT_VIEW_HEIGHT;
       float f2;
       switch (this.currentView) {
          case ALERT:
@@ -695,8 +696,7 @@ public final class WatermarkHud extends HudElement {
             break;
          default:
             boolean flag = this.track != null && (this.track.playing() || System.currentTimeMillis() - this.trackStoppedAt < 15000L);
-            float f2 = this.drawBase(null, 0.0F, 0.0F, flag);
-            this.drawBase(arg, (f - f2) * 0.5F, g * 0.5F, flag);
+            this.drawBase(arg, 0.0F, COMPACT_VIEW_HEIGHT * 0.5F, flag);
       }
 
       Draw2D.popAlpha();
@@ -863,8 +863,8 @@ public final class WatermarkHud extends HudElement {
    private void drawAlerts(GuiGraphics arg, float f, float g) {
       long l = System.currentTimeMillis();
       float f2 = this.alertsWidth(l);
-      float f3 = (f - f2) * 0.5F + 11.0F;
-      float f4 = (g - this.alertsHeight()) * 0.5F + 4.0F;
+      float f3 = 11.0F;
+      float f4 = 4.0F;
       float f5 = EasingFunctions.clamp01(1.0F - Math.max(0.0F, f2 - f) / 6.0F);
       float f6 = HudManager.HEAD.capHeight() * 0.5F + 1.5F;
       int i = ThemeManager.accent();
@@ -911,8 +911,8 @@ public final class WatermarkHud extends HudElement {
    private void drawMusic(GuiGraphics arg, float f, float g, float h) {
       MusicTrack jgd2 = this.track;
       if (jgd2 != null) {
-         float f2 = (f - MUSIC_VIEW_WIDTH) * 0.5F;
-         float f3 = (g - MUSIC_VIEW_HEIGHT) * 0.5F;
+         float f2 = 0.0F;
+         float f3 = 0.0F;
          float f4 = f2 + 7.0F;
          float f5 = f3 + 7.0F;
          float f6 = Math.min(15.0F, ThemeManager.r(6.0F));
