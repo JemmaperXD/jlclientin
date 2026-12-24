@@ -52,8 +52,8 @@ public final class WatermarkHud extends HudElement {
    private static final long STAT_REFRESH_MS = 200L;
    private static final long STAT_WIDE_RECHECK_MS = 2500L;
    private static final String PREVIEW_TITLE = "Preview";
-   private final SpringDamper widthAnim = new SpringDamper(190.0F, 0.8F);
-   private final SpringDamper heightAnim = new SpringDamper(190.0F, 0.8F);
+   private final SpringDamper widthAnim = new SpringDamper(190.0F, 1.0F);
+   private final SpringDamper heightAnim = new SpringDamper(190.0F, 1.0F);
    private final TransitionProgress viewFade = new TransitionProgress(0.38F, 1.0F);
    private SoundChannel currentView = SoundChannel.BASE;
    private SoundChannel previousView = SoundChannel.BASE;
@@ -631,7 +631,7 @@ public final class WatermarkHud extends HudElement {
          glyphX[index] = cursor;
          glyphWidth[index] = width;
          boolean passed = fillWidth >= cursor + width - 0.01F;
-         glyphBob[index] = passed ? (float)Math.sin(now * 1.75 + cursor * 0.035 + index * 0.012) * 0.2F : 0.0F;
+         glyphBob[index] = passed ? (float)Math.sin(now * 1.75 + cursor * 0.05 + index * 0.02) * 0.2F : 0.0F;
          cursor += width;
          index++;
       }
