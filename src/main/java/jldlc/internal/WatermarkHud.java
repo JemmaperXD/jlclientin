@@ -355,32 +355,12 @@ public final class WatermarkHud extends HudElement {
       if (index < 0) {
          this.currentLyricLine = null;
          this.currentLyric = "";
-         int next = nextNonBlankLine(lines, 0);
-         if (next >= 0 && lines.get(next).start() > 0L) {
-            this.setIslandPause(0L, lines.get(next).start());
-         } else {
-            this.islandPause = false;
-         }
+         this.islandPause = false;
          return;
       }
 
       LyricLine lyricLine = lines.get(index);
       if (!lyricLine.blank()) {
-         long lineDone = lyricLineDoneMs(lyricLine);
-         if (index == lines.size() - 1 && this.lyricPositionMs >= lineDone) {
-            long pauseEnd = current.duration() > lineDone
-               ? current.duration()
-               : Math.max(lyricLine.end(), lineDone + 1L);
-            this.currentLyricLine = null;
-            this.currentLyric = "";
-            if (pauseEnd > lineDone) {
-               this.setIslandPause(lineDone, pauseEnd);
-            } else {
-               this.islandPause = false;
-            }
-            return;
-         }
-
          this.islandPause = false;
          if (this.currentLyricLine != lyricLine) {
             this.lyricEnter = 0.0F;
@@ -441,24 +421,6 @@ public final class WatermarkHud extends HudElement {
       totalChars = Math.max(1, totalChars);
       span = Math.max(1L, span);
       return Math.max(500L, Math.min((long)(span * 0.9F), (long)totalChars * 80L));
-   }
-
-   private static long lyricLineDoneMs(LyricLine line) {
-      String text = line.text();
-      String[] words = text.split(" ");
-      long[] provided = line.words();
-      if (provided != null && provided.length == words.length && words.length > 0) {
-         int last = words.length - 1;
-         long start = provided[last];
-         long end = Math.min(line.end(), start + Math.max(300L, (long)words[last].length() * 80L));
-         if (end <= start) {
-            end = start + Math.max(60L, (long)words[last].length() * 45L);
-         }
-
-         return end;
-      }
-
-      return line.start() + lyricSpread(text, line.end() - line.start());
    }
 
    private boolean hasIslandLyrics() {
