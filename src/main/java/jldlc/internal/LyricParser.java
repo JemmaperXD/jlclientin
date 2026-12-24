@@ -143,6 +143,34 @@ public final class LyricParser {
       }
    }
 
+   public static LyricParser parsePlain(String string, long durationMs) {
+      if (string == null || string.isBlank()) {
+         return NONE;
+      }
+
+      ArrayList<String> texts = new ArrayList<>();
+      for (String line : string.split("\r?\n")) {
+         String text = line.trim();
+         if (!text.isEmpty()) {
+            texts.add(text);
+         }
+      }
+
+      if (texts.isEmpty()) {
+         return NONE;
+      }
+
+      long step = durationMs > 0L ? Math.max(1000L, durationMs / texts.size()) : 4000L;
+      ArrayList<LyricLine> lines = new ArrayList<>(texts.size());
+      for (int i = 0; i < texts.size(); i++) {
+         long start = i * step;
+         long end = i + 1 < texts.size() ? (i + 1) * step : start + Math.max(2000L, step);
+         lines.add(new LyricLine(start, end, texts.get(i), null));
+      }
+
+      return new LyricParser(List.copyOf(lines));
+   }
+
    private static long[] shiftWords(long[] ls, long l) {
       if (l == 0L) {
          return ls;
