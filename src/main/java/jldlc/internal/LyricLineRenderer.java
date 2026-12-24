@@ -280,7 +280,7 @@ public final class LyricLineRenderer {
          float f3 = Math.min(1.0F, f * 9.0F);
 
          for (LyricGlyph smt3 : this.glyphs) {
-            boolean flag = !this.card && l >= this.wordStarts[smt3.word] && l < this.wordEnds[smt3.word] + 120L;
+            boolean flag = !this.card && l >= this.wordStarts[smt3.word] && l < this.wordEnds[smt3.word];
             smt3.highlight = smt3.highlight + ((flag ? 1.0F : 0.0F) - smt3.highlight) * f3;
          }
       }

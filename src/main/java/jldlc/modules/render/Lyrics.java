@@ -52,7 +52,6 @@ public class Lyrics extends Module {
    private final BoolSetting throughWallsSetting = this.add(new BoolSetting("Through walls", false));
    private final NumberSetting syncOffsetSetting = this.add(new NumberSetting("Sync offset", 0.0, -2000.0, 2000.0, 50.0).suffix("ms"));
    private static final float TEXT_SCALE = 0.3F;
-   private static final long TIME_BIAS_MS = 120L;
    private static final long REWIND_GUARD_MS = 1500L;
    private static final float TITLE_MAX_AGE = 5.5F;
    private static final float TITLE_MIN_AGE = 2.0F;
@@ -152,7 +151,7 @@ public class Lyrics extends Module {
 
       long l = 0L;
       if (jgd2 != null) {
-         l = jgd2.position() + (long)this.syncOffsetSetting.get() + 120L;
+         l = jgd2.position() + (long)this.syncOffsetSetting.get();
          if (this.lyrics == null) {
             this.lyrics = LyricsRepository.get(jgd2.title(), jgd2.artist(), jgd2.duration());
          }

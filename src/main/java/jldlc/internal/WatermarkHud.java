@@ -1,6 +1,5 @@
 package jldlc.internal;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.EnumSetting;
 import jldlc.config.settings.Setting;
@@ -41,7 +40,6 @@ public final class WatermarkHud extends HudElement {
    private static final float MUSIC_VIEW_WIDTH = 200.0F;
    private static final float MUSIC_VIEW_HEIGHT = 44.0F;
    private static final float MAX_COMPACT_LYRIC_WIDTH = 190.0F;
-   private static final long LYRICS_BIAS_MS = 0L;
    private static final float jme = 30.0F;
    private static final float jmf = 12.0F;
    private static final long ALERT_LIFETIME_MS = 1700L;
@@ -332,7 +330,7 @@ public final class WatermarkHud extends HudElement {
          this.lyricEnter = 1.0F;
       }
 
-      this.lyricPositionMs = current.position() + LYRICS_BIAS_MS;
+      this.lyricPositionMs = current.position();
       if (this.islandLyrics == null) {
          this.islandLyrics = LyricsRepository.get(current.title(), current.artist(), current.duration());
       }
@@ -451,7 +449,6 @@ public final class WatermarkHud extends HudElement {
       float scale = totalWidth > maxWidth ? maxWidth / totalWidth : 1.0F;
       long position = this.lyricPositionMs;
       float fillWidth = this.lyricFillWidth(font, line, text, position);
-      float progress = EasingFunctions.clamp01(fillWidth / totalWidth);
       float enter = EasingFunctions.outCubic(EasingFunctions.clamp01(this.lyricEnter));
       float fade = 0.55F + 0.45F * enter;
       float rise = (1.0F - enter) * 1.4F;
@@ -472,22 +469,6 @@ public final class WatermarkHud extends HudElement {
          }
 
          try {
-            GpuTextureView glow = GlowSpriteCache.view();
-            if (glow != null) {
-               float glowHeight = font.capHeight() * 2.6F;
-               int glowColor = Colors.withAlpha(
-                  ThemeManager.accent(),
-                  Math.round((24.0F + 18.0F * progress) * fade)
-               );
-               Draw2D.additive(true);
-
-               try {
-                  Draw2D.image(arg, glow, -3.0F, -glowHeight * 0.5F, totalWidth + 6.0F, glowHeight, 0.0F, glowColor);
-               } finally {
-                  Draw2D.additive(false);
-               }
-            }
-
             font.draw(arg, text, 0.0F, baselineY, fillStart, fillEnd, 0.0F);
          } finally {
             if (!full) {
