@@ -1,5 +1,6 @@
 package jldlc.internal;
 
+import com.mojang.blaze3d.textures.GpuTextureView;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.EnumSetting;
 import jldlc.config.settings.Setting;
@@ -41,7 +42,6 @@ public final class WatermarkHud extends HudElement {
    private static final float MUSIC_VIEW_HEIGHT = 44.0F;
    private static final float MAX_COMPACT_LYRIC_WIDTH = 190.0F;
    private static final long LYRICS_BIAS_MS = 120L;
-   private static final long WORD_REVEAL_MS = 240L;
    private static final float jme = 30.0F;
    private static final float jmf = 12.0F;
    private static final long ALERT_LIFETIME_MS = 1700L;
@@ -72,6 +72,7 @@ public final class WatermarkHud extends HudElement {
    private LyricLine currentLyricLine;
    private String currentLyric = "";
    private long lyricPositionMs;
+   private float lyricEnter = 1.0F;
    private final SmoothDamp coverAnim = new SmoothDamp(7.0F, 1.0F);
    private final SmoothDamp[] eqBars = new SmoothDamp[]{new SmoothDamp(14.0F), new SmoothDamp(14.0F), new SmoothDamp(14.0F), new SmoothDamp(14.0F)};
    private final SmoothDamp[] buttonHover = new SmoothDamp[]{new SmoothDamp(16.0F), new SmoothDamp(16.0F), new SmoothDamp(16.0F)};
@@ -172,6 +173,7 @@ public final class WatermarkHud extends HudElement {
       }
 
       this.updateLyrics(this.track);
+      this.lyricEnter = Math.min(1.0F, this.lyricEnter + Math.max(0.0F, f) * 8.0F);
 
       boolean flag = this.track != null && (this.track.playing() || l - this.trackStoppedAt < 15000L);
       boolean flag2 = this.track != null
@@ -317,6 +319,7 @@ public final class WatermarkHud extends HudElement {
          this.currentLyricLine = null;
          this.currentLyric = "";
          this.lyricPositionMs = 0L;
+         this.lyricEnter = 1.0F;
          return;
       }
 
@@ -326,6 +329,7 @@ public final class WatermarkHud extends HudElement {
          this.islandLyrics = null;
          this.currentLyricLine = null;
          this.currentLyric = "";
+         this.lyricEnter = 1.0F;
       }
 
       this.lyricPositionMs = current.position() + LYRICS_BIAS_MS;
@@ -338,6 +342,9 @@ public final class WatermarkHud extends HudElement {
          if (index >= 0 && index < this.islandLyrics.lines().size()) {
             LyricLine lyricLine = this.islandLyrics.lines().get(index);
             if (!lyricLine.blank()) {
+               if (this.currentLyricLine != lyricLine) {
+                  this.lyricEnter = 0.0F;
+               }
                this.currentLyricLine = lyricLine;
                this.currentLyric = lyricLine.text();
             }
@@ -372,68 +379,59 @@ public final class WatermarkHud extends HudElement {
          return;
       }
 
-      String[] words = line.text().split(" ");
-      if (words.length == 0) {
+      String text = line.text();
+      float totalWidth = font.width(text);
+      if (totalWidth <= 0.0F) {
          return;
-      }
-
-      long[] starts = new long[words.length];
-      long[] ends = new long[words.length];
-      long[] provided = line.words();
-      if (provided != null && provided.length == words.length) {
-         for (int i = 0; i < words.length; i++) {
-            starts[i] = provided[i];
-            ends[i] = i + 1 < words.length ? provided[i + 1] : Math.min(line.end(), provided[i] + 900L);
-         }
-      } else {
-         int totalChars = 0;
-         for (String word : words) {
-            totalChars += word.length();
-         }
-
-         long duration = Math.max(300L, line.end() - line.start());
-         long spread = Math.max(500L, Math.min((long)(duration * 0.9F), totalChars * 80L));
-         int consumed = 0;
-         for (int i = 0; i < words.length; i++) {
-            starts[i] = line.start() + spread * consumed / Math.max(1, totalChars);
-            consumed += words[i].length();
-            ends[i] = line.start() + spread * consumed / Math.max(1, totalChars);
-         }
-      }
-
-      float space = font.width(" ");
-      float totalWidth = 0.0F;
-      for (int i = 0; i < words.length; i++) {
-         if (i > 0) {
-            totalWidth += space;
-         }
-         totalWidth += font.width(words[i]);
       }
 
       float scale = totalWidth > maxWidth ? maxWidth / totalWidth : 1.0F;
       long position = this.lyricPositionMs;
-      arg.pose().pushMatrix();
-      arg.pose().translate(x, centerY);
-      arg.pose().scale(scale, scale);
-      float cursor = 0.0F;
+      long duration = Math.max(1L, line.end() - line.start());
+      float progress = EasingFunctions.clamp01((float)(position - line.start()) / (float)duration);
+      float enter = EasingFunctions.outCubic(EasingFunctions.clamp01(this.lyricEnter));
+      float fade = 0.55F + 0.45F * enter;
+      float rise = (1.0F - enter) * 1.4F;
+      int baseColor = Colors.mulAlpha(ThemeManager.textDim, 0.72F * fade);
+      int fillStart = Colors.mulAlpha(Colors.withAlpha(ThemeManager.accent(), 255), fade);
+      int fillEnd = Colors.mulAlpha(Colors.withAlpha(Colors.lerp(ThemeManager.accent2(), -1, 0.25F), 255), fade);
+      float baselineY = font.centerTop(0.0F);
 
-      for (int i = 0; i < words.length; i++) {
-         float wordWidth = font.width(words[i]);
-         float appear = EasingFunctions.clamp01((float)(position - starts[i]) / (float)WORD_REVEAL_MS);
-         if (appear > 0.0F) {
-            boolean active = position >= starts[i] && position < ends[i] + 120L;
-            int color = active ? Colors.lerp(ThemeManager.text, ThemeManager.accent(), 0.65F) : ThemeManager.text;
-            int alphaColor = Colors.withAlpha(color, Math.round(255.0F * Math.min(1.0F, appear * 1.7F)));
-            float pop = 0.86F + 0.14F * EasingFunctions.outBack(appear);
-            float rise = (1.0F - EasingFunctions.outCubic(appear)) * 2.2F;
-            arg.pose().pushMatrix();
-            arg.pose().translate(cursor + wordWidth * 0.5F, rise);
-            arg.pose().scale(pop, pop);
-            font.draw(arg, words[i], -wordWidth * 0.5F, font.centerTop(0.0F), alphaColor);
-            arg.pose().popMatrix();
+      arg.pose().pushMatrix();
+      arg.pose().translate(x, centerY + rise);
+      arg.pose().scale(scale, scale);
+      font.draw(arg, text, 0.0F, baselineY, baseColor);
+
+      if (progress > 0.001F) {
+         float fillWidth = totalWidth * progress;
+         boolean full = progress >= 0.999F;
+         if (!full) {
+            Draw2D.pushScissor(arg, 0.0F, -font.height() - 2.0F, fillWidth, font.height() * 2.0F + 4.0F);
          }
 
-         cursor += wordWidth + space;
+         try {
+            GpuTextureView glow = GlowSpriteCache.view();
+            if (glow != null) {
+               float glowHeight = font.capHeight() * 2.6F;
+               int glowColor = Colors.withAlpha(
+                  ThemeManager.accent(),
+                  Math.round((24.0F + 18.0F * progress) * fade)
+               );
+               Draw2D.additive(true);
+
+               try {
+                  Draw2D.image(arg, glow, -3.0F, -glowHeight * 0.5F, totalWidth + 6.0F, glowHeight, 0.0F, glowColor);
+               } finally {
+                  Draw2D.additive(false);
+               }
+            }
+
+            font.draw(arg, text, 0.0F, baselineY, fillStart, fillEnd, 0.0F);
+         } finally {
+            if (!full) {
+               Draw2D.popScissor(arg);
+            }
+         }
       }
 
       arg.pose().popMatrix();
@@ -545,9 +543,9 @@ public final class WatermarkHud extends HudElement {
       if (bl && this.track != null) {
          f2 = drawDot(arg, f2, g);
          if (this.hasIslandLyrics()) {
-            float lyricWidth = this.lyricLineWidth(HudManager.SUB, this.currentLyricLine, MAX_COMPACT_LYRIC_WIDTH);
+            float lyricWidth = this.lyricLineWidth(HudManager.TEXT, this.currentLyricLine, MAX_COMPACT_LYRIC_WIDTH);
             if (arg != null) {
-               this.drawKaraokeLine(arg, HudManager.SUB, this.currentLyricLine, f2, g, lyricWidth);
+               this.drawKaraokeLine(arg, HudManager.TEXT, this.currentLyricLine, f2, g, lyricWidth);
             }
             f2 += lyricWidth;
          } else {
