@@ -367,37 +367,36 @@ public final class WatermarkHud extends HudElement {
       LyricLine lyricLine = lines.get(index);
       if (!lyricLine.blank()) {
          long lineDone = lyricLineDoneMs(lyricLine);
-         if (this.lyricPositionMs < lineDone) {
-            this.islandPause = false;
-            if (this.currentLyricLine != lyricLine) {
-               this.lyricEnter = 0.0F;
+         if (index == lines.size() - 1 && this.lyricPositionMs >= lineDone) {
+            long pauseEnd = current.duration() > lineDone
+               ? current.duration()
+               : Math.max(lyricLine.end(), lineDone + 1L);
+            this.currentLyricLine = null;
+            this.currentLyric = "";
+            if (pauseEnd > lineDone) {
+               this.setIslandPause(lineDone, pauseEnd);
+            } else {
+               this.islandPause = false;
             }
-            this.currentLyricLine = lyricLine;
-            this.currentLyric = lyricLine.text();
             return;
          }
 
-         int next = nextNonBlankLine(lines, index + 1);
-         long pauseEnd = next >= 0
-            ? lines.get(next).start()
-            : current.duration() > lineDone ? current.duration() : Math.max(lyricLine.end(), lineDone + 1L);
-         this.currentLyricLine = null;
-         this.currentLyric = "";
-         if (pauseEnd > lineDone) {
-            this.setIslandPause(lineDone, pauseEnd);
-         } else {
-            this.islandPause = false;
+         this.islandPause = false;
+         if (this.currentLyricLine != lyricLine) {
+            this.lyricEnter = 0.0F;
          }
+         this.currentLyricLine = lyricLine;
+         this.currentLyric = lyricLine.text();
          return;
       }
 
-      int previous = previousNonBlankLine(lines, index - 1);
-      int next = nextNonBlankLine(lines, index + 1);
-      long pauseStart = 0L;
-      if (previous >= 0) {
-         pauseStart = lyricLineDoneMs(lines.get(previous));
+      int firstBlank = index;
+      while (firstBlank > 0 && lines.get(firstBlank - 1).blank()) {
+         firstBlank--;
       }
 
+      long pauseStart = lines.get(firstBlank).start();
+      int next = nextNonBlankLine(lines, index + 1);
       long pauseEnd = next >= 0
          ? lines.get(next).start()
          : current.duration() > pauseStart ? current.duration() : Math.max(lyricLine.end(), pauseStart + 1L);
@@ -423,16 +422,6 @@ public final class WatermarkHud extends HudElement {
 
    private static int nextNonBlankLine(List<LyricLine> lines, int from) {
       for (int i = Math.max(0, from); i < lines.size(); i++) {
-         if (!lines.get(i).blank()) {
-            return i;
-         }
-      }
-
-      return -1;
-   }
-
-   private static int previousNonBlankLine(List<LyricLine> lines, int from) {
-      for (int i = Math.min(from, lines.size() - 1); i >= 0; i--) {
          if (!lines.get(i).blank()) {
             return i;
          }
