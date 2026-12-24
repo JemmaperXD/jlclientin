@@ -637,7 +637,10 @@ public final class WatermarkHud extends HudElement {
 
       for (int i = 0; i < count; i++) {
          if (glyphs[i] != null) {
-            font.draw(arg, glyphs[i], glyphX[i], baselineY + glyphBob[i], baseColor);
+            arg.pose().pushMatrix();
+            arg.pose().translate(0.0F, glyphBob[i]);
+            font.draw(arg, glyphs[i], glyphX[i], baselineY, baseColor);
+            arg.pose().popMatrix();
          }
       }
 
@@ -652,7 +655,10 @@ public final class WatermarkHud extends HudElement {
                if (glyphs[i] != null) {
                   float mix = EasingFunctions.clamp01((glyphX[i] + glyphWidth[i] * 0.5F) / totalWidth);
                   int fillColor = Colors.lerp(fillStart, fillEnd, mix);
-                  font.draw(arg, glyphs[i], glyphX[i], baselineY + glyphBob[i], fillColor);
+                  arg.pose().pushMatrix();
+                  arg.pose().translate(0.0F, glyphBob[i]);
+                  font.draw(arg, glyphs[i], glyphX[i], baselineY, fillColor);
+                  arg.pose().popMatrix();
                }
             }
          } finally {
@@ -835,7 +841,10 @@ public final class WatermarkHud extends HudElement {
          String ch = new String(Character.toChars(cp));
          float width = font.width(ch);
          if (!Character.isWhitespace(cp)) {
-            font.draw(arg, ch, cursor, baselineY + islandLetterBob(cursor, index), color);
+            arg.pose().pushMatrix();
+            arg.pose().translate(0.0F, islandLetterBob(cursor, index));
+            font.draw(arg, ch, cursor, baselineY, color);
+            arg.pose().popMatrix();
          }
          cursor += width;
          index++;
