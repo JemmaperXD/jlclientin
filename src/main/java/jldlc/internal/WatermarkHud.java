@@ -631,7 +631,7 @@ public final class WatermarkHud extends HudElement {
          glyphX[index] = cursor;
          glyphWidth[index] = width;
          boolean passed = fillWidth >= cursor + width - 0.01F;
-         glyphBob[index] = passed ? (float)Math.sin(now * 1.75 + cursor * 0.12 + index * 0.07) * 0.2F : 0.0F;
+         glyphBob[index] = passed ? (float)Math.sin(now * 1.75 + cursor * 0.035 + index * 0.012) * 0.2F : 0.0F;
          cursor += width;
          index++;
       }
