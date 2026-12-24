@@ -630,7 +630,7 @@ public final class WatermarkHud extends HudElement {
          glyphs[index] = Character.isWhitespace(cp) ? null : ch;
          glyphX[index] = cursor;
          glyphWidth[index] = width;
-         glyphBob[index] = (float)Math.sin(now * 2.4 + cursor * 0.22 + index * 0.17) * 0.35F;
+         glyphBob[index] = (float)Math.sin(now * 1.75 + cursor * 0.12 + index * 0.07) * 0.35F;
          cursor += width;
          index++;
       }
@@ -846,7 +846,7 @@ public final class WatermarkHud extends HudElement {
 
    private static float islandLetterBob(float x, int index) {
       double t = System.nanoTime() / 1.0E9;
-      return (float)Math.sin(t * 2.4 + x * 0.22 + index * 0.17) * 0.35F;
+      return (float)Math.sin(t * 1.75 + x * 0.12 + index * 0.07) * 0.35F;
    }
 
    private static float drawText(GuiGraphics arg, FontFace arg2, String string, float f, float g, int i) {
