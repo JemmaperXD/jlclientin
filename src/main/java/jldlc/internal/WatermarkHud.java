@@ -212,6 +212,9 @@ public final class WatermarkHud extends HudElement {
             break;
          default:
             f2 = this.drawBase(null, 0.0F, 0.0F, flag);
+            if (this.hasIslandLyrics()) {
+               f3 = 30.0F;
+            }
       }
 
       this.widthAnim.step(f2, f);
@@ -410,7 +413,21 @@ public final class WatermarkHud extends HudElement {
          default:
             boolean flag = this.track != null && (this.track.playing() || System.currentTimeMillis() - this.trackStoppedAt < 15000L);
             float f2 = this.drawBase(null, 0.0F, 0.0F, flag);
-            this.drawBase(arg, (f - f2) * 0.5F, g * 0.5F, flag);
+            float expand = EasingFunctions.clamp01((g - 17.0F) / 13.0F);
+            float baseY = g * 0.5F - 5.5F * expand;
+            this.drawBase(arg, (f - f2) * 0.5F, baseY, flag);
+            if (expand > 0.01F && !this.currentLyric.isEmpty()) {
+               Draw2D.pushAlpha(expand);
+               String lyricText = HudManager.SUB.ellipsize(this.currentLyric, Math.max(10.0F, f - 14.0F));
+               HudManager.SUB.draw(
+                  arg,
+                  lyricText,
+                  7.0F,
+                  HudManager.SUB.centerTop(g * 0.5F + 6.0F * expand),
+                  Colors.lerp(ThemeManager.text, ThemeManager.accent(), 0.35F)
+               );
+               Draw2D.popAlpha();
+            }
       }
 
       Draw2D.popAlpha();
