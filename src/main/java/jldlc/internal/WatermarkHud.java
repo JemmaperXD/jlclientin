@@ -806,7 +806,7 @@ public final class WatermarkHud extends HudElement {
             }
             f2 += lyricWidth;
          } else {
-            f2 = drawBobbingText(arg, HudManager.TEXT, this.trackLabel(this.track), f2, HudManager.TEXT.centerTop(g), ThemeManager.text);
+            f2 = drawText(arg, HudManager.TEXT, this.trackLabel(this.track), f2, g, ThemeManager.text);
          }
       }
 
@@ -821,41 +821,6 @@ public final class WatermarkHud extends HudElement {
       }
 
       return this.trackLabelClipped;
-   }
-
-   private static float drawBobbingText(GuiGraphics arg, FontFace font, String text, float x, float baselineY, int color) {
-      if (text == null || text.isEmpty()) {
-         return x;
-      }
-
-      if (arg == null) {
-         return x + font.width(text);
-      }
-
-      float cursor = x;
-      int index = 0;
-      int i = 0;
-      while (i < text.length()) {
-         int cp = text.codePointAt(i);
-         i += Character.charCount(cp);
-         String ch = new String(Character.toChars(cp));
-         float width = font.width(ch);
-         if (!Character.isWhitespace(cp)) {
-            arg.pose().pushMatrix();
-            arg.pose().translate(0.0F, islandLetterBob(cursor, index));
-            font.draw(arg, ch, cursor, baselineY, color);
-            arg.pose().popMatrix();
-         }
-         cursor += width;
-         index++;
-      }
-
-      return cursor;
-   }
-
-   private static float islandLetterBob(float x, int index) {
-      double t = System.nanoTime() / 1.0E9;
-      return (float)Math.sin(t * 1.75 + x * 0.12 + index * 0.07) * 0.2F;
    }
 
    private static float drawText(GuiGraphics arg, FontFace arg2, String string, float f, float g, int i) {
