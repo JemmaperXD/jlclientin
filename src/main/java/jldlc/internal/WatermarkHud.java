@@ -420,7 +420,8 @@ public final class WatermarkHud extends HudElement {
          cursor = x1 + space;
          long wordStart = starts[i];
          long window = Math.max(1L, ends[i] - wordStart);
-         long fillDuration = Math.max(60L, Math.min(window, (long)words[i].length() * 45L));
+         long gap = Math.min(170L, Math.max(70L, Math.round(window * 0.28F)));
+         long fillDuration = Math.max(40L, window - Math.min(gap, Math.max(0L, window - 40L)));
          if (position < wordStart) {
             return lastEnd;
          }
