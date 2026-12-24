@@ -361,6 +361,18 @@ public final class WatermarkHud extends HudElement {
 
       LyricLine lyricLine = lines.get(index);
       if (!lyricLine.blank()) {
+         int next = nextNonBlankLine(lines, index + 1);
+         if (next >= 0 && lines.get(next).pauseBefore()) {
+            long lineDone = lyricLineFillDoneMs(lyricLine);
+            long pauseEnd = lines.get(next).start();
+            if (this.lyricPositionMs >= lineDone && pauseEnd > lineDone) {
+               this.currentLyricLine = null;
+               this.currentLyric = "";
+               this.setIslandPause(lineDone, pauseEnd);
+               return;
+            }
+         }
+
          this.islandPause = false;
          if (this.currentLyricLine != lyricLine) {
             this.lyricEnter = 0.0F;
@@ -398,6 +410,50 @@ public final class WatermarkHud extends HudElement {
       this.islandPause = true;
       this.islandPauseStartMs = startMs;
       this.islandPauseEndMs = endMs;
+   }
+
+   private static long lyricLineFillDoneMs(LyricLine line) {
+      String text = line.text();
+      String[] words = text.split(" ");
+      if (words.length == 0) {
+         return line.start();
+      }
+
+      int totalChars = 0;
+      for (String word : words) {
+         totalChars += word.length();
+      }
+
+      totalChars = Math.max(1, totalChars);
+      long span = Math.max(1L, line.end() - line.start());
+      long spread = lyricSpread(text, span);
+      long[] provided = line.words();
+      long done = line.start();
+      int consumed = 0;
+      for (int i = 0; i < words.length; i++) {
+         long wordStart;
+         long wordEnd;
+         if (provided != null && provided.length == words.length) {
+            wordStart = provided[i];
+            wordEnd = i + 1 < words.length
+               ? provided[i + 1]
+               : Math.min(line.end(), provided[i] + Math.max(300L, (long)words[i].length() * 80L));
+            if (wordEnd <= wordStart) {
+               wordEnd = wordStart + Math.max(60L, (long)words[i].length() * 45L);
+            }
+         } else {
+            wordStart = line.start() + spread * consumed / totalChars;
+            consumed += words[i].length();
+            wordEnd = line.start() + spread * consumed / totalChars;
+         }
+
+         long window = Math.max(1L, wordEnd - wordStart);
+         long gap = Math.min(170L, Math.max(70L, Math.round(window * 0.28F)));
+         long fillDuration = Math.max(40L, window - Math.min(gap, Math.max(0L, window - 40L)));
+         done = wordStart + fillDuration;
+      }
+
+      return done;
    }
 
    private static int nextNonBlankLine(List<LyricLine> lines, int from) {

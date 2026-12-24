@@ -61,11 +61,13 @@ public final class LyricParser {
             private final long sks;
             private final String skt;
             private final long[] sku;
+            private final boolean skv;
 
-            Raw(long start, String text, long[] words) {
+            Raw(long start, String text, long[] words, boolean pauseBefore) {
                this.sks = start;
                this.skt = text;
                this.sku = words;
+               this.skv = pauseBefore;
             }
 
             public long start() {
@@ -79,8 +81,13 @@ public final class LyricParser {
             public long[] words() {
                return this.sku;
             }
+
+            public boolean pauseBefore() {
+               return this.skv;
+            }
          }
 
+         boolean pauseNext = false;
          for (String text2 : string.split("\r?\n")) {
             Matcher matcher3 = LINE_TIME_PATTERN.matcher(text2);
             ArrayList list2 = new ArrayList();
@@ -112,9 +119,15 @@ public final class LyricParser {
                   }
                }
 
+               boolean first = true;
                for (long l3 : (Iterable<Long>)(list2)) {
-                  list.add(new Raw(Math.max(0L, l3), text4, ls == null ? null : shiftWords(ls, l3 - (Long)list2.get(0))));
+                  list.add(new Raw(Math.max(0L, l3), text4, ls == null ? null : shiftWords(ls, l3 - (Long)list2.get(0)), first && pauseNext));
+                  first = false;
                }
+
+               pauseNext = false;
+            } else if (!list.isEmpty() && text2.trim().isEmpty()) {
+               pauseNext = true;
             }
          }
 
@@ -127,7 +140,7 @@ public final class LyricParser {
             for (int i4 = 0; i4 < list.size(); i4++) {
                Raw raw = (Raw)list.get(i4);
                long l2 = i4 + 1 < list.size() ? ((Raw)list.get(i4 + 1)).sks : raw.sks + 7000L;
-               list4.add(new LyricLine(raw.sks, Math.max(raw.sks + 1L, l2), raw.skt, raw.sku));
+               list4.add(new LyricLine(raw.sks, Math.max(raw.sks + 1L, l2), raw.skt, raw.sku, raw.skv));
             }
 
             boolean flag = false;
