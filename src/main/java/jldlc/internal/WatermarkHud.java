@@ -40,6 +40,9 @@ public final class WatermarkHud extends HudElement {
    private static final float MUSIC_VIEW_WIDTH = 200.0F;
    private static final float MUSIC_VIEW_HEIGHT = 44.0F;
    private static final float MAX_COMPACT_LYRIC_WIDTH = 190.0F;
+   private static final float PAUSE_DOTS_WIDTH = 14.0F;
+   private static final float PAUSE_DOT_SPACING = 4.8F;
+   private static final int PAUSE_DOT_COUNT = 3;
    private static final float jme = 30.0F;
    private static final float jmf = 12.0F;
    private static final long ALERT_LIFETIME_MS = 1700L;
@@ -71,6 +74,9 @@ public final class WatermarkHud extends HudElement {
    private String currentLyric = "";
    private long lyricPositionMs;
    private float lyricEnter = 1.0F;
+   private boolean islandPause;
+   private long islandPauseStartMs;
+   private long islandPauseEndMs;
    private final SmoothDamp coverAnim = new SmoothDamp(7.0F, 1.0F);
    private final SmoothDamp[] eqBars = new SmoothDamp[]{new SmoothDamp(14.0F), new SmoothDamp(14.0F), new SmoothDamp(14.0F), new SmoothDamp(14.0F)};
    private final SmoothDamp[] buttonHover = new SmoothDamp[]{new SmoothDamp(16.0F), new SmoothDamp(16.0F), new SmoothDamp(16.0F)};
@@ -318,6 +324,7 @@ public final class WatermarkHud extends HudElement {
          this.currentLyric = "";
          this.lyricPositionMs = 0L;
          this.lyricEnter = 1.0F;
+         this.islandPause = false;
          return;
       }
 
@@ -328,6 +335,7 @@ public final class WatermarkHud extends HudElement {
          this.currentLyricLine = null;
          this.currentLyric = "";
          this.lyricEnter = 1.0F;
+         this.islandPause = false;
       }
 
       this.lyricPositionMs = current.position();
@@ -335,19 +343,133 @@ public final class WatermarkHud extends HudElement {
          this.islandLyrics = LyricsRepository.get(current.title(), current.artist(), current.duration());
       }
 
-      if (this.islandLyrics != null && !this.islandLyrics.isEmpty()) {
-         int index = this.islandLyrics.indexAt(this.lyricPositionMs);
-         if (index >= 0 && index < this.islandLyrics.lines().size()) {
-            LyricLine lyricLine = this.islandLyrics.lines().get(index);
-            if (!lyricLine.blank()) {
-               if (this.currentLyricLine != lyricLine) {
-                  this.lyricEnter = 0.0F;
-               }
-               this.currentLyricLine = lyricLine;
-               this.currentLyric = lyricLine.text();
+      if (this.islandLyrics == null || this.islandLyrics.isEmpty()) {
+         this.currentLyricLine = null;
+         this.currentLyric = "";
+         this.islandPause = false;
+         return;
+      }
+
+      List<LyricLine> lines = this.islandLyrics.lines();
+      int index = this.islandLyrics.indexAt(this.lyricPositionMs);
+      if (index < 0) {
+         this.currentLyricLine = null;
+         this.currentLyric = "";
+         int next = nextNonBlankLine(lines, 0);
+         if (next >= 0 && lines.get(next).start() > 0L) {
+            this.setIslandPause(0L, lines.get(next).start());
+         } else {
+            this.islandPause = false;
+         }
+         return;
+      }
+
+      LyricLine lyricLine = lines.get(index);
+      if (!lyricLine.blank()) {
+         long lineDone = lyricLineDoneMs(lyricLine);
+         if (this.lyricPositionMs < lineDone) {
+            this.islandPause = false;
+            if (this.currentLyricLine != lyricLine) {
+               this.lyricEnter = 0.0F;
             }
+            this.currentLyricLine = lyricLine;
+            this.currentLyric = lyricLine.text();
+            return;
+         }
+
+         int next = nextNonBlankLine(lines, index + 1);
+         long pauseEnd = next >= 0
+            ? lines.get(next).start()
+            : current.duration() > lineDone ? current.duration() : Math.max(lyricLine.end(), lineDone + 1L);
+         this.currentLyricLine = null;
+         this.currentLyric = "";
+         if (pauseEnd > lineDone) {
+            this.setIslandPause(lineDone, pauseEnd);
+         } else {
+            this.islandPause = false;
+         }
+         return;
+      }
+
+      int previous = previousNonBlankLine(lines, index - 1);
+      int next = nextNonBlankLine(lines, index + 1);
+      long pauseStart = 0L;
+      if (previous >= 0) {
+         pauseStart = lyricLineDoneMs(lines.get(previous));
+      }
+
+      long pauseEnd = next >= 0
+         ? lines.get(next).start()
+         : current.duration() > pauseStart ? current.duration() : Math.max(lyricLine.end(), pauseStart + 1L);
+      if (pauseEnd <= pauseStart) {
+         pauseStart = lyricLine.start();
+         pauseEnd = Math.max(lyricLine.end(), pauseStart + 1L);
+      }
+
+      this.currentLyricLine = null;
+      this.currentLyric = "";
+      if (pauseEnd > pauseStart) {
+         this.setIslandPause(pauseStart, pauseEnd);
+      } else {
+         this.islandPause = false;
+      }
+   }
+
+   private void setIslandPause(long startMs, long endMs) {
+      this.islandPause = true;
+      this.islandPauseStartMs = startMs;
+      this.islandPauseEndMs = endMs;
+   }
+
+   private static int nextNonBlankLine(List<LyricLine> lines, int from) {
+      for (int i = Math.max(0, from); i < lines.size(); i++) {
+         if (!lines.get(i).blank()) {
+            return i;
          }
       }
+
+      return -1;
+   }
+
+   private static int previousNonBlankLine(List<LyricLine> lines, int from) {
+      for (int i = Math.min(from, lines.size() - 1); i >= 0; i--) {
+         if (!lines.get(i).blank()) {
+            return i;
+         }
+      }
+
+      return -1;
+   }
+
+   private static long lyricSpread(String text, long span) {
+      int totalChars = 0;
+      for (int i = 0; i < text.length(); i++) {
+         if (text.charAt(i) != ' ') {
+            totalChars++;
+         }
+      }
+
+      totalChars = Math.max(1, totalChars);
+      span = Math.max(1L, span);
+      return Math.max(500L, Math.min((long)(span * 0.9F), (long)totalChars * 80L));
+   }
+
+   private static long lyricLineDoneMs(LyricLine line) {
+      String text = line.text();
+      String[] words = text.split(" ");
+      long[] provided = line.words();
+      if (provided != null && provided.length == words.length && words.length > 0) {
+         int last = words.length - 1;
+         long start = provided[last];
+         long end = Math.min(line.end(), start + Math.max(300L, (long)words[last].length() * 80L));
+         if (end <= start) {
+            end = start + Math.max(60L, (long)words[last].length() * 45L);
+         }
+
+         return end;
+      }
+
+      return line.start() + lyricSpread(text, line.end() - line.start());
    }
 
    private boolean hasIslandLyrics() {
@@ -385,7 +507,7 @@ public final class WatermarkHud extends HudElement {
 
       totalChars = Math.max(1, totalChars);
       long span = Math.max(1L, line.end() - line.start());
-      long spread = Math.max(500L, Math.min((long)(span * 0.9F), (long)totalChars * 80L));
+      long spread = lyricSpread(text, span);
       long[] starts = new long[words.length];
       long[] ends = new long[words.length];
       long[] provided = line.words();
@@ -433,6 +555,28 @@ public final class WatermarkHud extends HudElement {
       }
 
       return font.width(text);
+   }
+
+   private void drawPauseDots(GuiGraphics arg, float x, float centerY) {
+      long span = Math.max(1L, this.islandPauseEndMs - this.islandPauseStartMs);
+      float t = EasingFunctions.clamp01((float)(this.lyricPositionMs - this.islandPauseStartMs) / (float)span);
+      float bottomY = centerY + 2.6F;
+      float topY = centerY - 2.2F;
+      int baseColor = Colors.mulAlpha(ThemeManager.textDim, 0.55F);
+      int accentStart = Colors.withAlpha(ThemeManager.accent(), 255);
+      int accentEnd = Colors.withAlpha(ThemeManager.accent2(), 255);
+
+      for (int i = 0; i < PAUSE_DOT_COUNT; i++) {
+         float segmentStart = (float)i / (float)PAUSE_DOT_COUNT;
+         float local = EasingFunctions.clamp01((t - segmentStart) * (float)PAUSE_DOT_COUNT);
+         float eased = EasingFunctions.inOutCubic(local);
+         float y = bottomY + (topY - bottomY) * eased;
+         float mix = i / (float)Math.max(1, PAUSE_DOT_COUNT - 1);
+         int fillColor = Colors.lerp(accentStart, accentEnd, mix);
+         int color = Colors.lerp(baseColor, fillColor, eased);
+         float radius = 0.85F + 0.35F * eased;
+         Draw2D.circle(arg, x + 1.6F + i * PAUSE_DOT_SPACING, y, radius, color);
+      }
    }
 
    private void drawKaraokeLine(GuiGraphics arg, FontFace font, LyricLine line, float x, float centerY, float maxWidth) {
@@ -604,7 +748,12 @@ public final class WatermarkHud extends HudElement {
             f2 += 11.0F;
          }
 
-         if (this.hasIslandLyrics()) {
+         if (this.islandPause) {
+            if (arg != null) {
+               this.drawPauseDots(arg, f2, g);
+            }
+            f2 += PAUSE_DOTS_WIDTH;
+         } else if (this.hasIslandLyrics()) {
             float lyricWidth = this.lyricLineWidth(HudManager.TEXT, this.currentLyricLine, MAX_COMPACT_LYRIC_WIDTH);
             if (arg != null) {
                this.drawKaraokeLine(arg, HudManager.TEXT, this.currentLyricLine, f2, g, lyricWidth);
