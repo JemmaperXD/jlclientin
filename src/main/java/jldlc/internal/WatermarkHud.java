@@ -374,6 +374,68 @@ public final class WatermarkHud extends HudElement {
       return Math.min(maxWidth, width);
    }
 
+   private float lyricFillWidth(FontFace font, LyricLine line, String text, long position) {
+      String[] words = text.split(" ");
+      if (words.length == 0) {
+         return 0.0F;
+      }
+
+      int totalChars = 0;
+      for (String word : words) {
+         totalChars += word.length();
+      }
+
+      totalChars = Math.max(1, totalChars);
+      long span = Math.max(1L, line.end() - line.start());
+      long spread = Math.max(500L, Math.min((long)(span * 0.9F), (long)totalChars * 80L));
+      long[] starts = new long[words.length];
+      long[] ends = new long[words.length];
+      long[] provided = line.words();
+      if (provided != null && provided.length == words.length) {
+         for (int i = 0; i < words.length; i++) {
+            starts[i] = provided[i];
+            ends[i] = i + 1 < words.length
+               ? provided[i + 1]
+               : Math.min(line.end(), provided[i] + Math.max(300L, (long)words[i].length() * 80L));
+            if (ends[i] <= starts[i]) {
+               ends[i] = starts[i] + Math.max(60L, (long)words[i].length() * 45L);
+            }
+         }
+      } else {
+         int consumed = 0;
+         for (int i = 0; i < words.length; i++) {
+            starts[i] = line.start() + spread * consumed / totalChars;
+            consumed += words[i].length();
+            ends[i] = line.start() + spread * consumed / totalChars;
+         }
+      }
+
+      float space = font.width(" ");
+      float cursor = 0.0F;
+      float lastEnd = 0.0F;
+      for (int i = 0; i < words.length; i++) {
+         float wordWidth = font.width(words[i]);
+         float x0 = cursor;
+         float x1 = x0 + wordWidth;
+         cursor = x1 + space;
+         long wordStart = starts[i];
+         long window = Math.max(1L, ends[i] - wordStart);
+         long fillDuration = Math.max(60L, Math.min(window, (long)words[i].length() * 45L));
+         if (position < wordStart) {
+            return lastEnd;
+         }
+
+         if (position < wordStart + fillDuration) {
+            float f = (float)(position - wordStart) / (float)fillDuration;
+            return x0 + wordWidth * f;
+         }
+
+         lastEnd = x1;
+      }
+
+      return font.width(text);
+   }
+
    private void drawKaraokeLine(GuiGraphics arg, FontFace font, LyricLine line, float x, float centerY, float maxWidth) {
       if (line == null || line.text().isEmpty() || maxWidth <= 1.0F) {
          return;
@@ -387,8 +449,8 @@ public final class WatermarkHud extends HudElement {
 
       float scale = totalWidth > maxWidth ? maxWidth / totalWidth : 1.0F;
       long position = this.lyricPositionMs;
-      long duration = Math.max(1L, line.end() - line.start());
-      float progress = EasingFunctions.clamp01((float)(position - line.start()) / (float)duration);
+      float fillWidth = this.lyricFillWidth(font, line, text, position);
+      float progress = EasingFunctions.clamp01(fillWidth / totalWidth);
       float enter = EasingFunctions.outCubic(EasingFunctions.clamp01(this.lyricEnter));
       float fade = 0.55F + 0.45F * enter;
       float rise = (1.0F - enter) * 1.4F;
@@ -402,9 +464,8 @@ public final class WatermarkHud extends HudElement {
       arg.pose().scale(scale, scale);
       font.draw(arg, text, 0.0F, baselineY, baseColor);
 
-      if (progress > 0.001F) {
-         float fillWidth = totalWidth * progress;
-         boolean full = progress >= 0.999F;
+      if (fillWidth > 0.01F) {
+         boolean full = fillWidth >= totalWidth - 0.01F;
          if (!full) {
             Draw2D.pushScissor(arg, 0.0F, -font.height() - 2.0F, fillWidth, font.height() * 2.0F + 4.0F);
          }
@@ -542,6 +603,25 @@ public final class WatermarkHud extends HudElement {
 
       if (bl && this.track != null) {
          f2 = drawDot(arg, f2, g);
+         GpuImage uok2 = this.cover;
+         if (uok2 != null) {
+            if (arg != null) {
+               Draw2D.image(arg, uok2.view, f2, g - 5.5F, 11.0F, 11.0F, Math.min(5.5F, ThemeManager.r(3.0F)), -1);
+            }
+
+            f2 += 16.0F;
+         }
+
+         if (this.track.playing()) {
+            f2 = this.drawEqBars(arg, f2, g, 3, 7.0F) + 5.0F;
+         } else {
+            if (arg != null) {
+               IconRenderer.draw(arg, Icons.PAUSE, f2 + 3.5F, g, 7.0F, ThemeManager.textDim);
+            }
+
+            f2 += 11.0F;
+         }
+
          if (this.hasIslandLyrics()) {
             float lyricWidth = this.lyricLineWidth(HudManager.TEXT, this.currentLyricLine, MAX_COMPACT_LYRIC_WIDTH);
             if (arg != null) {
@@ -549,25 +629,6 @@ public final class WatermarkHud extends HudElement {
             }
             f2 += lyricWidth;
          } else {
-            GpuImage uok2 = this.cover;
-            if (uok2 != null) {
-               if (arg != null) {
-                  Draw2D.image(arg, uok2.view, f2, g - 5.5F, 11.0F, 11.0F, Math.min(5.5F, ThemeManager.r(3.0F)), -1);
-               }
-
-               f2 += 16.0F;
-            }
-
-            if (this.track.playing()) {
-               f2 = this.drawEqBars(arg, f2, g, 3, 7.0F) + 5.0F;
-            } else {
-               if (arg != null) {
-                  IconRenderer.draw(arg, Icons.PAUSE, f2 + 3.5F, g, 7.0F, ThemeManager.textDim);
-               }
-
-               f2 += 11.0F;
-            }
-
             f2 = drawText(arg, HudManager.TEXT, this.trackLabel(this.track), f2, g, ThemeManager.text);
          }
       }
@@ -714,52 +775,32 @@ public final class WatermarkHud extends HudElement {
       if (jgd2 != null) {
          float f2 = (f - MUSIC_VIEW_WIDTH) * 0.5F;
          float f3 = (g - MUSIC_VIEW_HEIGHT) * 0.5F;
-         float f9 = f2 + MUSIC_VIEW_WIDTH - 8.0F;
-         boolean flag = HudManager.pointer();
-         boolean lyricMode = this.hasIslandLyrics();
-         float f8;
-         float f11;
-
-         if (lyricMode) {
-            f8 = f2 + 10.0F;
-            f11 = f9 - (flag ? 40.0F : 0.0F) - 6.0F;
-            float lyricMaxWidth = Math.max(20.0F, f11 - f8);
-            this.drawKaraokeLine(arg, HudManager.TITLE, this.currentLyricLine, f8, f3 + 12.0F, lyricMaxWidth);
-            String subtitle = jgd2.artist().isEmpty() ? jgd2.source() : jgd2.artist() + "  ·  " + jgd2.source();
-            HudManager.SUB.draw(
-               arg,
-               HudManager.SUB.ellipsize(subtitle, lyricMaxWidth),
-               f8,
-               HudManager.SUB.centerTop(f3 + 22.0F),
-               ThemeManager.textDim
-            );
+         float f4 = f2 + 7.0F;
+         float f5 = f3 + 7.0F;
+         float f6 = Math.min(15.0F, ThemeManager.r(6.0F));
+         GpuImage uok2 = this.cover;
+         float f7 = 0.9F + 0.1F * EasingFunctions.outCubic(this.coverAnim.get());
+         arg.pose().pushMatrix();
+         arg.pose().translate(f4 + 15.0F, f5 + 15.0F);
+         arg.pose().scale(f7, f7);
+         Draw2D.shadow(arg, -15.0F, -13.5F, 30.0F, 30.0F, f6, 5.0F, 1879048192);
+         if (uok2 != null) {
+            Draw2D.image(arg, uok2.view, -15.0F, -15.0F, 30.0F, 30.0F, f6, -1);
          } else {
-            float f4 = f2 + 7.0F;
-            float f5 = f3 + 7.0F;
-            float f6 = Math.min(15.0F, ThemeManager.r(6.0F));
-            GpuImage uok2 = this.cover;
-            float f7 = 0.9F + 0.1F * EasingFunctions.outCubic(this.coverAnim.get());
-            arg.pose().pushMatrix();
-            arg.pose().translate(f4 + 15.0F, f5 + 15.0F);
-            arg.pose().scale(f7, f7);
-            Draw2D.shadow(arg, -15.0F, -13.5F, 30.0F, 30.0F, f6, 5.0F, 1879048192);
-            if (uok2 != null) {
-               Draw2D.image(arg, uok2.view, -15.0F, -15.0F, 30.0F, 30.0F, f6, -1);
-            } else {
-               Draw2D.round(arg, -15.0F, -15.0F, 30.0F, 30.0F, f6, ThemeManager.field);
-               IconRenderer.draw(arg, Icons.MUSIC, 0.0F, 0.0F, 13.0F, ThemeManager.textDim);
-            }
-
-            Draw2D.outlineGradientV(arg, -15.0F, -15.0F, 30.0F, 30.0F, f6, 1.0F, 822083583, 150994943);
-            arg.pose().popMatrix();
-            f8 = f4 + 30.0F + 8.0F;
-            float f10 = flag ? 40.0F : 17.0F;
-            f11 = f9 - f10 - 6.0F;
-            drawScrollingTitle(arg, HudManager.TITLE, jgd2.title(), f8, f3 + 12.0F, f11 - f8, ThemeManager.text);
-            String text2 = jgd2.artist().isEmpty() ? jgd2.source() : jgd2.artist() + "  ·  " + jgd2.source();
-            HudManager.SUB.draw(arg, HudManager.SUB.ellipsize(text2, f11 - f8), f8, HudManager.SUB.centerTop(f3 + 22.0F), ThemeManager.textDim);
+            Draw2D.round(arg, -15.0F, -15.0F, 30.0F, 30.0F, f6, ThemeManager.field);
+            IconRenderer.draw(arg, Icons.MUSIC, 0.0F, 0.0F, 13.0F, ThemeManager.textDim);
          }
 
+         Draw2D.outlineGradientV(arg, -15.0F, -15.0F, 30.0F, 30.0F, f6, 1.0F, 822083583, 150994943);
+         arg.pose().popMatrix();
+         float f8 = f4 + 30.0F + 8.0F;
+         float f9 = f2 + MUSIC_VIEW_WIDTH - 8.0F;
+         boolean flag = HudManager.pointer();
+         float f10 = flag ? 40.0F : 17.0F;
+         float f11 = f9 - f10 - 6.0F;
+         drawScrollingTitle(arg, HudManager.TITLE, jgd2.title(), f8, f3 + 12.0F, f11 - f8, ThemeManager.text);
+         String text2 = jgd2.artist().isEmpty() ? jgd2.source() : jgd2.artist() + "  ·  " + jgd2.source();
+         HudManager.SUB.draw(arg, HudManager.SUB.ellipsize(text2, f11 - f8), f8, HudManager.SUB.centerTop(f3 + 22.0F), ThemeManager.textDim);
          float f12 = f3 + 34.0F;
          float f13 = jgd2.progress();
          String text3 = clockTime(jgd2.position());
@@ -813,9 +854,7 @@ public final class WatermarkHud extends HudElement {
             }
          } else {
             this.buttonY = -100.0F;
-            if (!lyricMode) {
-               this.drawEqBars(arg, f9 - 6.0F - 3.6000001F, f3 + 17.0F, 4, 12.0F);
-            }
+            this.drawEqBars(arg, f9 - 6.0F - 3.6000001F, f3 + 17.0F, 4, 12.0F);
          }
       }
    }
