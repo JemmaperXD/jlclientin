@@ -561,7 +561,7 @@ public final class WatermarkHud extends HudElement {
       long span = Math.max(1L, this.islandPauseEndMs - this.islandPauseStartMs);
       float t = EasingFunctions.clamp01((float)(this.lyricPositionMs - this.islandPauseStartMs) / (float)span);
       float bottomY = centerY + 2.6F;
-      float topY = centerY - 2.2F;
+      float topY = centerY;
       int baseColor = Colors.mulAlpha(ThemeManager.textDim, 0.55F);
       int accentStart = Colors.withAlpha(ThemeManager.accent(), 255);
       int accentEnd = Colors.withAlpha(ThemeManager.accent2(), 255);
