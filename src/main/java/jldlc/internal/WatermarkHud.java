@@ -5,6 +5,7 @@ import jldlc.config.settings.EnumSetting;
 import jldlc.config.settings.Setting;
 import jldlc.gui.screens.ClickGuiScreen;
 import jldlc.modules.Module;
+import jldlc.net.LyricsRepository;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +39,8 @@ public final class WatermarkHud extends HudElement {
    private static final float jmb = 11.0F;
    private static final float MUSIC_VIEW_WIDTH = 200.0F;
    private static final float MUSIC_VIEW_HEIGHT = 44.0F;
+   private static final float MUSIC_LYRICS_HEIGHT = 58.0F;
+   private static final long LYRICS_BIAS_MS = 120L;
    private static final float jme = 30.0F;
    private static final float jmf = 12.0F;
    private static final long ALERT_LIFETIME_MS = 1700L;
@@ -63,6 +66,9 @@ public final class WatermarkHud extends HudElement {
    private MusicTrack track;
    private long trackStoppedAt;
    private GpuImage cover;
+   private LyricParser islandLyrics;
+   private String islandLyricsKey;
+   private String currentLyric = "";
    private final SmoothDamp coverAnim = new SmoothDamp(7.0F, 1.0F);
    private final SmoothDamp[] eqBars = new SmoothDamp[]{new SmoothDamp(14.0F), new SmoothDamp(14.0F), new SmoothDamp(14.0F), new SmoothDamp(14.0F)};
    private final SmoothDamp[] buttonHover = new SmoothDamp[]{new SmoothDamp(16.0F), new SmoothDamp(16.0F), new SmoothDamp(16.0F)};
@@ -162,6 +168,8 @@ public final class WatermarkHud extends HudElement {
          this.trackStoppedAt = l;
       }
 
+      this.updateLyrics(this.track);
+
       boolean flag = this.track != null && (this.track.playing() || l - this.trackStoppedAt < 15000L);
       boolean flag2 = this.track != null
          && (
@@ -199,8 +207,8 @@ public final class WatermarkHud extends HudElement {
             f3 = this.alertsHeight();
             break;
          case MUSIC:
-            f2 = 200.0F;
-            f3 = 44.0F;
+            f2 = MUSIC_VIEW_WIDTH;
+            f3 = this.hasIslandLyrics() ? MUSIC_LYRICS_HEIGHT : MUSIC_VIEW_HEIGHT;
             break;
          default:
             f2 = this.drawBase(null, 0.0F, 0.0F, flag);
@@ -297,6 +305,44 @@ public final class WatermarkHud extends HudElement {
             }
          }
       }
+   }
+
+   private void updateLyrics(MusicTrack current) {
+      if (current == null || "Preview".equals(current.app())) {
+         this.islandLyricsKey = null;
+         this.islandLyrics = null;
+         this.currentLyric = "";
+         return;
+      }
+
+      String key = current.title() + '\u0001' + current.artist() + '\u0001' + current.duration();
+      if (!key.equals(this.islandLyricsKey)) {
+         this.islandLyricsKey = key;
+         this.islandLyrics = null;
+         this.currentLyric = "";
+      }
+
+      if (this.islandLyrics == null) {
+         this.islandLyrics = LyricsRepository.get(current.title(), current.artist(), current.duration());
+      }
+
+      String line = "";
+      if (this.islandLyrics != null && !this.islandLyrics.isEmpty()) {
+         long position = current.position() + LYRICS_BIAS_MS;
+         int index = this.islandLyrics.indexAt(position);
+         if (index >= 0 && index < this.islandLyrics.lines().size()) {
+            LyricLine lyricLine = this.islandLyrics.lines().get(index);
+            if (!lyricLine.blank() && position < lyricLine.end()) {
+               line = lyricLine.text();
+            }
+         }
+      }
+
+      this.currentLyric = line;
+   }
+
+   private boolean hasIslandLyrics() {
+      return this.islandLyrics != null && !this.islandLyrics.isEmpty();
    }
 
    private static void fillStatLine(WatermarkStatLine arg, String string, String string2, String string3, int i, int j) {
@@ -566,8 +612,9 @@ public final class WatermarkHud extends HudElement {
    private void drawMusic(GuiGraphics arg, float f, float g, float h) {
       MusicTrack jgd2 = this.track;
       if (jgd2 != null) {
-         float f2 = (f - 200.0F) * 0.5F;
-         float f3 = (g - 44.0F) * 0.5F;
+         float expand = EasingFunctions.clamp01((g - MUSIC_VIEW_HEIGHT) / (MUSIC_LYRICS_HEIGHT - MUSIC_VIEW_HEIGHT));
+         float f2 = (f - MUSIC_VIEW_WIDTH) * 0.5F;
+         float f3 = (g - MUSIC_VIEW_HEIGHT) * 0.5F;
          float f4 = f2 + 7.0F;
          float f5 = f3 + 7.0F;
          float f6 = Math.min(15.0F, ThemeManager.r(6.0F));
@@ -587,14 +634,27 @@ public final class WatermarkHud extends HudElement {
          Draw2D.outlineGradientV(arg, -15.0F, -15.0F, 30.0F, 30.0F, f6, 1.0F, 822083583, 150994943);
          arg.pose().popMatrix();
          float f8 = f4 + 30.0F + 8.0F;
-         float f9 = f2 + 200.0F - 8.0F;
+         float f9 = f2 + MUSIC_VIEW_WIDTH - 8.0F;
          boolean flag = HudManager.pointer();
          float f10 = flag ? 40.0F : 17.0F;
          float f11 = f9 - f10 - 6.0F;
          drawScrollingTitle(arg, HudManager.TITLE, jgd2.title(), f8, f3 + 12.0F, f11 - f8, ThemeManager.text);
          String text2 = jgd2.artist().isEmpty() ? jgd2.source() : jgd2.artist() + "  ·  " + jgd2.source();
          HudManager.SUB.draw(arg, HudManager.SUB.ellipsize(text2, f11 - f8), f8, HudManager.SUB.centerTop(f3 + 22.0F), ThemeManager.textDim);
-         float f12 = f3 + 34.0F;
+         if (expand > 0.01F && !this.currentLyric.isEmpty()) {
+            Draw2D.pushAlpha(expand);
+            String lyricText = HudManager.SUB.ellipsize(this.currentLyric, f11 - f8);
+            HudManager.SUB.draw(
+               arg,
+               lyricText,
+               f8,
+               HudManager.SUB.centerTop(f3 + 22.0F + 11.0F * expand),
+               Colors.lerp(ThemeManager.text, ThemeManager.accent(), 0.35F)
+            );
+            Draw2D.popAlpha();
+         }
+
+         float f12 = f3 + 34.0F + 13.0F * expand;
          float f13 = jgd2.progress();
          String text3 = clockTime(jgd2.position());
          String text4 = jgd2.duration() > 0L ? clockTime(jgd2.duration()) : "";
@@ -613,7 +673,7 @@ public final class WatermarkHud extends HudElement {
          }
 
          if (flag) {
-            float f22 = f3 + 17.0F;
+            float f22 = f3 + 17.0F + 6.0F * expand;
             this.buttonY = f22 - 6.0F;
             Icons[] vhzs = new Icons[]{Icons.PREV, jgd2.playing() ? Icons.PAUSE : Icons.PLAY, Icons.NEXT};
             float f23 = HudManager.localMouseX(this);
@@ -647,7 +707,7 @@ public final class WatermarkHud extends HudElement {
             }
          } else {
             this.buttonY = -100.0F;
-            this.drawEqBars(arg, f9 - 6.0F - 3.6000001F, f3 + 17.0F, 4, 12.0F);
+            this.drawEqBars(arg, f9 - 6.0F - 3.6000001F, f3 + 17.0F + 6.0F * expand, 4, 12.0F);
          }
       }
    }
