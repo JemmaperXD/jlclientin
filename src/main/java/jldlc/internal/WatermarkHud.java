@@ -612,7 +612,34 @@ public final class WatermarkHud extends HudElement {
       arg.pose().pushMatrix();
       arg.pose().translate(x, centerY + rise);
       arg.pose().scale(scale, scale);
-      font.draw(arg, text, 0.0F, baselineY, baseColor);
+
+      int count = text.codePointCount(0, text.length());
+      String[] glyphs = new String[count];
+      float[] glyphX = new float[count];
+      float[] glyphWidth = new float[count];
+      float[] glyphBob = new float[count];
+      double now = System.nanoTime() / 1.0E9;
+      float cursor = 0.0F;
+      int index = 0;
+      int offset = 0;
+      while (offset < text.length()) {
+         int cp = text.codePointAt(offset);
+         offset += Character.charCount(cp);
+         String ch = new String(Character.toChars(cp));
+         float width = font.width(ch);
+         glyphs[index] = Character.isWhitespace(cp) ? null : ch;
+         glyphX[index] = cursor;
+         glyphWidth[index] = width;
+         glyphBob[index] = (float)Math.sin(now * 2.4 + cursor * 0.22 + index * 0.17) * 0.5F;
+         cursor += width;
+         index++;
+      }
+
+      for (int i = 0; i < count; i++) {
+         if (glyphs[i] != null) {
+            font.draw(arg, glyphs[i], glyphX[i], baselineY + glyphBob[i], baseColor);
+         }
+      }
 
       if (fillWidth > 0.01F) {
          boolean full = fillWidth >= totalWidth - 0.01F;
@@ -621,7 +648,13 @@ public final class WatermarkHud extends HudElement {
          }
 
          try {
-            font.draw(arg, text, 0.0F, baselineY, fillStart, fillEnd, 0.0F);
+            for (int i = 0; i < count; i++) {
+               if (glyphs[i] != null) {
+                  float mix = EasingFunctions.clamp01((glyphX[i] + glyphWidth[i] * 0.5F) / totalWidth);
+                  int fillColor = Colors.lerp(fillStart, fillEnd, mix);
+                  font.draw(arg, glyphs[i], glyphX[i], baselineY + glyphBob[i], fillColor);
+               }
+            }
          } finally {
             if (!full) {
                Draw2D.popScissor(arg);
@@ -755,7 +788,6 @@ public final class WatermarkHud extends HudElement {
             f2 += 11.0F;
          }
 
-         float bob = islandTextBob();
          if (this.islandPause) {
             if (arg != null) {
                this.drawPauseDots(arg, f2, g);
@@ -764,11 +796,11 @@ public final class WatermarkHud extends HudElement {
          } else if (this.hasIslandLyrics()) {
             float lyricWidth = this.lyricLineWidth(HudManager.TEXT, this.currentLyricLine, MAX_COMPACT_LYRIC_WIDTH);
             if (arg != null) {
-               this.drawKaraokeLine(arg, HudManager.TEXT, this.currentLyricLine, f2, g + bob, lyricWidth);
+               this.drawKaraokeLine(arg, HudManager.TEXT, this.currentLyricLine, f2, g, lyricWidth);
             }
             f2 += lyricWidth;
          } else {
-            f2 = drawText(arg, HudManager.TEXT, this.trackLabel(this.track), f2, g + bob, ThemeManager.text);
+            f2 = drawBobbingText(arg, HudManager.TEXT, this.trackLabel(this.track), f2, HudManager.TEXT.centerTop(g), ThemeManager.text);
          }
       }
 
@@ -785,8 +817,36 @@ public final class WatermarkHud extends HudElement {
       return this.trackLabelClipped;
    }
 
-   private static float islandTextBob() {
-      return (float)Math.sin(System.nanoTime() / 1.0E9 * 2.4) * 0.35F;
+   private static float drawBobbingText(GuiGraphics arg, FontFace font, String text, float x, float baselineY, int color) {
+      if (text == null || text.isEmpty()) {
+         return x;
+      }
+
+      if (arg == null) {
+         return x + font.width(text);
+      }
+
+      float cursor = x;
+      int index = 0;
+      int i = 0;
+      while (i < text.length()) {
+         int cp = text.codePointAt(i);
+         i += Character.charCount(cp);
+         String ch = new String(Character.toChars(cp));
+         float width = font.width(ch);
+         if (!Character.isWhitespace(cp)) {
+            font.draw(arg, ch, cursor, baselineY + islandLetterBob(cursor, index), color);
+         }
+         cursor += width;
+         index++;
+      }
+
+      return cursor;
+   }
+
+   private static float islandLetterBob(float x, int index) {
+      double t = System.nanoTime() / 1.0E9;
+      return (float)Math.sin(t * 2.4 + x * 0.22 + index * 0.17) * 0.5F;
    }
 
    private static float drawText(GuiGraphics arg, FontFace arg2, String string, float f, float g, int i) {
