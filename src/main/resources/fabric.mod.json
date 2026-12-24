@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "jldlc",
+  "version": "2.0.0",
+  "name": "jldlc",
+  "description": "jldlc — client base by JemmaperXD.",
+  "authors": ["JemmaperXD"],
+  "license": "ARR",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["jldlc.Jldlc"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

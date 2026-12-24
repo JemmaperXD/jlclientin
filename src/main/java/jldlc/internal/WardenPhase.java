@@ -1,0 +1,15 @@
+package jldlc.internal;
+
+public enum WardenPhase {
+   BOOT,
+   RESTOCK,
+   TELEPORT_TO_LOOT,
+   WARPING_TO_LOOT_BASE,
+   EXPLORING,
+   WAITING_FOR_CHEST,
+   LOOTING,
+   ESCAPING,
+   CHECK_PVP_COOLDOWN,
+   TELEPORT_TO_SAVE,
+   WARPING_TO_SAVE_BASE;
+}
