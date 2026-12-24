@@ -755,6 +755,7 @@ public final class WatermarkHud extends HudElement {
             f2 += 11.0F;
          }
 
+         float bob = islandTextBob();
          if (this.islandPause) {
             if (arg != null) {
                this.drawPauseDots(arg, f2, g);
@@ -763,11 +764,11 @@ public final class WatermarkHud extends HudElement {
          } else if (this.hasIslandLyrics()) {
             float lyricWidth = this.lyricLineWidth(HudManager.TEXT, this.currentLyricLine, MAX_COMPACT_LYRIC_WIDTH);
             if (arg != null) {
-               this.drawKaraokeLine(arg, HudManager.TEXT, this.currentLyricLine, f2, g, lyricWidth);
+               this.drawKaraokeLine(arg, HudManager.TEXT, this.currentLyricLine, f2, g + bob, lyricWidth);
             }
             f2 += lyricWidth;
          } else {
-            f2 = drawText(arg, HudManager.TEXT, this.trackLabel(this.track), f2, g, ThemeManager.text);
+            f2 = drawText(arg, HudManager.TEXT, this.trackLabel(this.track), f2, g + bob, ThemeManager.text);
          }
       }
 
@@ -782,6 +783,10 @@ public final class WatermarkHud extends HudElement {
       }
 
       return this.trackLabelClipped;
+   }
+
+   private static float islandTextBob() {
+      return (float)Math.sin(System.nanoTime() / 1.0E9 * 2.4) * 0.35F;
    }
 
    private static float drawText(GuiGraphics arg, FontFace arg2, String string, float f, float g, int i) {
