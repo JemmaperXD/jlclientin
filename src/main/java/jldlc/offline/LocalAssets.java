@@ -22,7 +22,7 @@ public final class LocalAssets {
          }
 
          if (key.startsWith("jldlc/")) {
-            key = key.substring(5);
+            key = key.substring("jldlc/".length());
          }
 
          for (String part : key.split("/")) {

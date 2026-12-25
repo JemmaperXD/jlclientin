@@ -273,7 +273,7 @@ public final class AssetPrefetcher {
                }
 
                if (text.startsWith("jldlc/")) {
-                  text = text.substring(5);
+                  text = text.substring("jldlc/".length());
                }
 
                set.add(text.startsWith("cosmetics/") ? text : "cosmetics/" + text);
