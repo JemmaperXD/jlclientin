@@ -96,6 +96,12 @@ public final class Draw2D {
       batchState = null;
    }
 
+   public static void flushPending() {
+      if (batchState != null || !batchGroups.isEmpty()) {
+         flushBatch();
+      }
+   }
+
    public static void pushAlpha(float f) {
       alphaStack.push(alpha);
       alpha = alpha * Mth.clamp(f, 0.0F, 1.0F);

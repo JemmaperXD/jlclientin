@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import java.awt.Font;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,6 +27,7 @@ public final class FontFace {
    private final boolean vdu;
    private final Map<Integer, GlyphAtlas> atlasCache = new LinkedHashMap<>(8, 0.75F, true);
    private final StringBuilder extraChars = new StringBuilder();
+   private final HashSet<Integer> extraCharSet = new HashSet<>();
    private final List<RetiredFontAtlas> retiredAtlases = new ArrayList<>();
    private boolean failed;
 
@@ -99,13 +101,24 @@ public final class FontFace {
             float f2 = 0.0F;
             int i = 0;
             int i2 = 0;
+            float scale = vanillaScale(vfk2);
+            net.minecraft.client.gui.Font vanilla = null;
 
             while (i2 < string.length()) {
                int i3 = string.codePointAt(i2);
                i2 += Character.charCount(i3);
-               GlyphMetrics vev2 = vfk2.glyph(i3);
-               if (vev2 != null) {
-                  f2 += vev2.advance();
+               if (vfk2.has(i3)) {
+                  GlyphMetrics vev2 = vfk2.glyph(i3);
+                  if (vev2 != null) {
+                     f2 += vev2.advance();
+                     i++;
+                  }
+               } else {
+                  if (vanilla == null) {
+                     vanilla = vanillaFont();
+                  }
+
+                  f2 += vanilla.width(new String(Character.toChars(i3))) * scale;
                   i++;
                }
             }
@@ -115,6 +128,10 @@ public final class FontFace {
       } else {
          return 0.0F;
       }
+   }
+
+   private static float vanillaScale(GlyphAtlas atlas) {
+      return atlas != null ? atlas.capHeight * 1.2F / 7.0F : 1.0F;
    }
 
    public String ellipsize(String string, float f) {
@@ -166,7 +183,8 @@ public final class FontFace {
 
    public void drawGlyphCentered(GuiGraphics arg, String string, float f, float g, int i) {
       GlyphAtlas vfk2 = this.glyphsFor(string);
-      GlyphMetrics vev2 = vfk2 != null ? vfk2.glyph(string.codePointAt(0)) : null;
+      int cp = string.codePointAt(0);
+      GlyphMetrics vev2 = vfk2 != null && vfk2.has(cp) ? vfk2.glyph(cp) : null;
       if (vev2 != null && !(vev2.w() <= 0.0F)) {
          float f2 = f - vev2.ox() - vev2.w() * 0.5F;
          float f3 = g - vev2.oy() - vev2.h() * 0.5F;
@@ -190,66 +208,159 @@ public final class FontFace {
             if ((i2 | i3) >>> 24 == 0) {
                return f + f2;
             } else {
-               float f3 = vfk2.pixelsPerUnit;
-               float f4 = snap(g + vfk2.ascent, f3);
-               int i4 = string.codePointCount(0, string.length());
-               float[] fs = new float[i4 * 8];
-               int[] is = new int[i4];
-               int i5 = 0;
-               float f5 = f;
-               float f6 = Float.MAX_VALUE;
-               float f7 = Float.MAX_VALUE;
-               float f8 = -Float.MAX_VALUE;
-               float f9 = -Float.MAX_VALUE;
-               boolean flag = i2 != i3 && f2 > 0.0F;
-               int i6 = 0;
+               boolean fallback = false;
+               int offset = 0;
 
-               while (i6 < string.length()) {
-                  int i7 = string.codePointAt(i6);
-                  i6 += Character.charCount(i7);
-                  GlyphMetrics vev2 = vfk2.glyph(i7);
-                  if (vev2 != null) {
-                     if (vev2.w() > 0.0F) {
-                        float f10 = snap(f5 + vev2.ox(), f3);
-                        float f11 = f4 + vev2.oy();
-                        int i8 = i5 * 8;
-                        fs[i8] = f10;
-                        fs[i8 + 1] = f11;
-                        fs[i8 + 2] = f10 + vev2.w();
-                        fs[i8 + 3] = f11 + vev2.h();
-                        fs[i8 + 4] = vev2.u0();
-                        fs[i8 + 5] = vev2.v0();
-                        fs[i8 + 6] = vev2.u1();
-                        fs[i8 + 7] = vev2.v1();
-                        is[i5] = flag ? Colors.lerp(i2, i3, (f5 + vev2.advance() * 0.5F - f) / f2) : i2;
-                        f6 = Math.min(f6, f10);
-                        f7 = Math.min(f7, f11);
-                        f8 = Math.max(f8, f10 + vev2.w());
-                        f9 = Math.max(f9, f11 + vev2.h());
-                        i5++;
-                     }
-
-                     f5 += vev2.advance() + h;
+               while (offset < string.length()) {
+                  int cp = string.codePointAt(offset);
+                  offset += Character.charCount(cp);
+                  if (!vfk2.has(cp)) {
+                     fallback = true;
+                     break;
                   }
                }
 
-               if (i5 == 0) {
-                  return f + f2;
+               boolean gradient = i2 != i3 && f2 > 0.0F;
+               if (!fallback) {
+                  this.drawAtlasRun(arg, vfk2, string, f, g, i2, i3, gradient, f, f2, h);
                } else {
-                  Matrix3x2f matrix3x2f = new Matrix3x2f(arg.pose());
-                  ScreenRectangle screenRect = Draw2D.scissor();
-                  ScreenRectangle screenRect2 = Draw2D.bounds(matrix3x2f, f6, f7, f8, f9, screenRect);
-                  if (screenRect2 != null) {
-                     TextureSetup textureSetup = TextureSetup.singleTexture(vfk2.view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-                     Draw2D.submit(arg, new BatchedQuadRenderState(textureSetup, matrix3x2f, fs, is, i5, screenRect, screenRect2));
-                  }
-
-                  return f + f2;
+                  this.drawMixedRun(arg, vfk2, string, f, g, i2, i3, gradient, f2, h);
                }
+
+               return f + f2;
             }
          }
       } else {
          return f;
+      }
+   }
+
+   private void drawAtlasRun(
+      GuiGraphics arg,
+      GlyphAtlas atlas,
+      String string,
+      float startX,
+      float topY,
+      int colorStart,
+      int colorEnd,
+      boolean gradient,
+      float originX,
+      float totalWidth,
+      float tracking
+   ) {
+      float ppu = atlas.pixelsPerUnit;
+      float baseline = snap(topY + atlas.ascent, ppu);
+      int count = string.codePointCount(0, string.length());
+      float[] quads = new float[count * 8];
+      int[] colors = new int[count];
+      int used = 0;
+      float cursor = startX;
+      float minX = Float.MAX_VALUE;
+      float minY = Float.MAX_VALUE;
+      float maxX = -Float.MAX_VALUE;
+      float maxY = -Float.MAX_VALUE;
+      int offset = 0;
+
+      while (offset < string.length()) {
+         int cp = string.codePointAt(offset);
+         offset += Character.charCount(cp);
+         GlyphMetrics glyph = atlas.glyph(cp);
+         if (glyph != null) {
+            if (glyph.w() > 0.0F) {
+               float x = snap(cursor + glyph.ox(), ppu);
+               float y = baseline + glyph.oy();
+               int base = used * 8;
+               quads[base] = x;
+               quads[base + 1] = y;
+               quads[base + 2] = x + glyph.w();
+               quads[base + 3] = y + glyph.h();
+               quads[base + 4] = glyph.u0();
+               quads[base + 5] = glyph.v0();
+               quads[base + 6] = glyph.u1();
+               quads[base + 7] = glyph.v1();
+               colors[used] = gradient && totalWidth > 0.0F
+                  ? Colors.lerp(colorStart, colorEnd, (cursor + glyph.advance() * 0.5F - originX) / totalWidth)
+                  : colorStart;
+               minX = Math.min(minX, x);
+               minY = Math.min(minY, y);
+               maxX = Math.max(maxX, x + glyph.w());
+               maxY = Math.max(maxY, y + glyph.h());
+               used++;
+            }
+
+            cursor += glyph.advance() + tracking;
+         }
+      }
+
+      if (used > 0) {
+         Matrix3x2f matrix = new Matrix3x2f(arg.pose());
+         ScreenRectangle scissor = Draw2D.scissor();
+         ScreenRectangle bounds = Draw2D.bounds(matrix, minX, minY, maxX, maxY, scissor);
+         if (bounds != null) {
+            TextureSetup texture = TextureSetup.singleTexture(atlas.view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            Draw2D.submit(arg, new BatchedQuadRenderState(texture, matrix, quads, colors, used, scissor, bounds));
+         }
+      }
+   }
+
+   private void drawMixedRun(
+      GuiGraphics arg,
+      GlyphAtlas atlas,
+      String string,
+      float startX,
+      float topY,
+      int colorStart,
+      int colorEnd,
+      boolean gradient,
+      float totalWidth,
+      float tracking
+   ) {
+      float scale = vanillaScale(atlas);
+      float vanillaY = topY + atlas.ascent - 7.0F * scale;
+      float cursor = startX;
+      StringBuilder run = new StringBuilder();
+      float runX = startX;
+      int offset = 0;
+
+      while (offset < string.length()) {
+         int cp = string.codePointAt(offset);
+         int chars = Character.charCount(cp);
+         String text = string.substring(offset, offset + chars);
+         offset += chars;
+         if (atlas.has(cp)) {
+            if (run.isEmpty()) {
+               runX = cursor;
+            }
+
+            run.append(text);
+            GlyphMetrics glyph = atlas.glyph(cp);
+            cursor += (glyph != null ? glyph.advance() : 0.0F) + tracking;
+         } else {
+            if (!run.isEmpty()) {
+               this.drawAtlasRun(arg, atlas, run.toString(), runX, topY, colorStart, colorEnd, gradient, startX, totalWidth, tracking);
+               run.setLength(0);
+            }
+
+            net.minecraft.client.gui.Font vanilla = vanillaFont();
+            float width = vanilla.width(text) * scale;
+            int color = gradient && totalWidth > 0.0F
+               ? Colors.lerp(colorStart, colorEnd, (cursor + width * 0.5F - startX) / totalWidth)
+               : colorStart;
+            if ((color & -16777216) != 0) {
+               Draw2D.flushPending();
+               arg.pose().pushMatrix();
+               arg.pose().translate(cursor, vanillaY);
+               arg.pose().scale(scale, scale);
+               arg.drawString(vanilla, text, 0, 0, color, false);
+               arg.pose().popMatrix();
+            }
+
+            cursor += width + tracking;
+         }
+      }
+
+      if (!run.isEmpty()) {
+         this.drawAtlasRun(arg, atlas, run.toString(), runX, topY, colorStart, colorEnd, gradient, startX, totalWidth, tracking);
       }
    }
 
@@ -268,8 +379,11 @@ public final class FontFace {
          while (i < string.length()) {
             int i2 = string.codePointAt(i);
             i += Character.charCount(i2);
-            if (!vfk2.has(i2) && vfk2.canDisplay(i2) && this.extraChars.indexOf(new String(Character.toChars(i2))) < 0) {
-               this.extraChars.appendCodePoint(i2);
+            if (!vfk2.has(i2) && vfk2.canDisplay(i2)) {
+               if (this.extraCharSet.add(i2)) {
+                  this.extraChars.appendCodePoint(i2);
+               }
+
                flag = true;
             }
          }

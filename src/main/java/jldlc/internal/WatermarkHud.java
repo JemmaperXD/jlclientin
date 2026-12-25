@@ -744,7 +744,7 @@ public final class WatermarkHud extends HudElement {
 
    private float drawBase(GuiGraphics arg, float f, float g, boolean bl) {
       float f2 = f + 7.0F - 1.0F;
-      if (arg != null && !AnimatedLogoRenderer.draw(arg, f2 - 0.5F, g - 5.5F - 0.5F, 12.0F, ThemeManager.isLight(), -1) && !LogoTextureCache.draw(arg, f2, g - 5.5F, 11.0F, ThemeManager.logoTint())) {
+      if (arg != null && !AnimatedLogoRenderer.draw(arg, f2 - 0.5F, g - 5.5F - 0.5F, 12.0F, ThemeManager.isLight(), -1) && !LogoTextureCache.draw(arg, f2, g - 5.5F, 11.0F, -1)) {
          IconRenderer.draw(arg, Icons.LOGO, f2 + 5.5F, g, 8.6F, ThemeManager.text);
       }
 

@@ -1086,7 +1086,7 @@ public class ClickGuiScreen extends Screen {
    private void renderSidebar(GuiGraphics arg, float f, float g) {
       float f2 = 24.0F;
       float f3 = 19.0F;
-      if (!AnimatedLogoRenderer.draw(arg, 13.0F, f2 - f3 * 0.5F, f3, ThemeManager.isLight(), -1) && !LogoTextureCache.draw(arg, 15.0F, f2 - 8.5F, 17.0F, ThemeManager.logoTint())) {
+      if (!AnimatedLogoRenderer.draw(arg, 13.0F, f2 - f3 * 0.5F, f3, ThemeManager.isLight(), -1) && !LogoTextureCache.draw(arg, 15.0F, f2 - 8.5F, 17.0F, -1)) {
          IconRenderer.draw(arg, Icons.LOGO, 23.0F, f2, 13.0F, ThemeManager.accent());
       }
 

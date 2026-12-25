@@ -90,14 +90,14 @@ public final class LogoTextureCache {
    }
 
    private static BufferedImage buildMip(BufferedImage bufferedImage, int i) {
-      BufferedImage bufferedImage2 = new BufferedImage(bufferedImage.getWidth(), bufferedImage.getHeight(), 3);
+      BufferedImage bufferedImage2 = new BufferedImage(bufferedImage.getWidth(), bufferedImage.getHeight(), BufferedImage.TYPE_INT_ARGB);
       Graphics2D graphics2D = bufferedImage2.createGraphics();
       graphics2D.drawImage(bufferedImage, 0, 0, null);
       graphics2D.dispose();
 
       while (bufferedImage2.getWidth() / 2 >= i) {
          int i2 = bufferedImage2.getWidth() / 2;
-         BufferedImage bufferedImage3 = new BufferedImage(i2, i2, 3);
+         BufferedImage bufferedImage3 = new BufferedImage(i2, i2, BufferedImage.TYPE_INT_ARGB);
          Graphics2D graphics2D2 = bufferedImage3.createGraphics();
          graphics2D2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
          graphics2D2.drawImage(bufferedImage2, 0, 0, i2, i2, null);
@@ -105,7 +105,7 @@ public final class LogoTextureCache {
          bufferedImage2 = bufferedImage3;
       }
 
-      BufferedImage bufferedImage4 = new BufferedImage(i, i, 2);
+      BufferedImage bufferedImage4 = new BufferedImage(i, i, BufferedImage.TYPE_INT_ARGB);
       Graphics2D graphics2D3 = bufferedImage4.createGraphics();
       if (bufferedImage2.getWidth() != i) {
          Image image = bufferedImage2.getScaledInstance(i, i, 16);

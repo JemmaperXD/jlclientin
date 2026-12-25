@@ -156,15 +156,15 @@ public final class HudManager {
       try {
          for (HudElement jcs2 : ELEMENTS) {
             boolean flag3 = flag && jcs2.canGhost();
+            float f7 = Math.max(0.25F, Math.round(hudScale * jcs2.size * f4 * 4.0F) / 4.0F) / f4;
+            jcs2.scale = f7;
+            FontFace.setRenderScale(f7);
             jcs2.update(f, bl || flag3);
             float f6 = jcs2.shown.step(jcs2.enabled.get() && jcs2.hasContent(bl || flag3), f);
             if (f6 <= 0.004F) {
                jcs2.w = 0.0F;
             } else {
                flag2 = true;
-               float f7 = Math.max(0.25F, Math.round(hudScale * jcs2.size * f4 * 4.0F) / 4.0F) / f4;
-               jcs2.scale = f7;
-               FontFace.setRenderScale(f7);
                jcs2.place(f2, f3, jcs2.width() * f7, jcs2.height() * f7, f4);
                jcs2.y = jcs2.y + jcs2.push.step(jcs2 != draggedElement ? bossBarPush(jcs2, f2, f5) : 0.0F, f);
                jcs2.y = Math.round(Math.min(f3 - jcs2.h, jcs2.y) * f4) / f4;

@@ -49,12 +49,7 @@ public final class GlyphAtlas {
    }
 
    GlyphMetrics glyph(int i) {
-      GlyphMetrics vev2 = (GlyphMetrics)this.glyphs.get(i);
-      if (vev2 == null && i != 63) {
-         vev2 = (GlyphMetrics)this.glyphs.get(63);
-      }
-
-      return vev2;
+      return (GlyphMetrics)this.glyphs.get(i);
    }
 
    boolean has(int i) {

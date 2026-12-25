@@ -17,10 +17,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
 public final class AnimatedLogoRenderer {
-   private static final int FRAME_COUNT = 60;
-   private static final int GRID_COLUMNS = 10;
+   private static final int FRAME_COUNT = 40;
+   private static final int GRID_COLUMNS = 8;
+   private static final int GRID_ROWS = 5;
    private static final int FRAME_SIZE = 128;
-   private static final float FRAMES_PER_SECOND = 10.0F;
+   private static final float FRAMES_PER_SECOND = 20.0F;
    private static final int TEXTURE_CACHE_LIMIT = 4;
    private static final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
       Thread thread = new Thread(runnable, "jldlc logo frames");
@@ -28,8 +29,8 @@ public final class AnimatedLogoRenderer {
       thread.setPriority(1);
       return thread;
    });
-   private static final BufferedImage[] sheets = new BufferedImage[2];
-   private static final GpuImage[] baseTextures = new GpuImage[2];
+   private static BufferedImage sheet;
+   private static GpuImage baseTexture;
    private static final Map<Integer, GpuImage> atlases = new LinkedHashMap<>();
    private static final Map<Integer, CompletableFuture<BufferedImage>> pending = new LinkedHashMap<>();
    private static final Map<GpuImage, Long> retired = new LinkedHashMap<>();
@@ -39,31 +40,30 @@ public final class AnimatedLogoRenderer {
    private AnimatedLogoRenderer() {
    }
 
-   public static boolean draw(GuiGraphics arg, float f, float g, float h, boolean bl, int i) {
+   public static boolean draw(GuiGraphics arg, float x, float y, float size, boolean light, int color) {
       if (failed) {
          return false;
       } else {
          releaseRetired();
-         int i2 = bl ? 1 : 0;
          Minecraft client = Minecraft.getInstance();
-         float f2 = client.getWindow() != null ? Math.max(1, client.getWindow().getGuiScale()) : 2.0F;
-         int i3 = Math.max(8, Math.min(128, Math.round(h * f2 * FontFace.renderScale())));
-         GpuImage uok2 = atlas(i2, i3);
-         int i4 = i3;
-         if (uok2 == null) {
-            uok2 = baseTexture(i2);
-            i4 = 128;
+         float guiScale = client.getWindow() != null ? Math.max(1, client.getWindow().getGuiScale()) : 2.0F;
+         int framePx = Math.max(8, Math.min(128, Math.round(size * guiScale * FontFace.renderScale())));
+         GpuImage image = atlas(framePx);
+         int cell = framePx;
+         if (image == null) {
+            image = baseTexture();
+            cell = FRAME_SIZE;
          }
 
-         if (uok2 == null) {
+         if (image == null) {
             return false;
          } else {
-            float f3 = (float)(System.nanoTime() - startNanos) / 1.0E9F * 10.0F;
-            int i5 = (int)f3 % 60;
-            float f4 = f3 - (int)f3;
-            drawFrame(arg, uok2, i4, i5, f, g, h, i);
-            if (f4 > 0.02F) {
-               drawFrame(arg, uok2, i4, (i5 + 1) % 60, f, g, h, Colors.mulAlpha(i, f4));
+            float time = (float)(System.nanoTime() - startNanos) / 1.0E9F * FRAMES_PER_SECOND;
+            int frame = (int)time % FRAME_COUNT;
+            float fraction = time - (int)time;
+            drawFrame(arg, image, cell, frame, x, y, size, color);
+            if (fraction > 0.02F) {
+               drawFrame(arg, image, cell, (frame + 1) % FRAME_COUNT, x, y, size, Colors.mulAlpha(color, fraction));
             }
 
             return true;
@@ -71,26 +71,29 @@ public final class AnimatedLogoRenderer {
       }
    }
 
-   private static void drawFrame(GuiGraphics arg, GpuImage arg2, int i, int j, float f, float g, float h, int k) {
-      int i2 = j % 10;
-      int i3 = j / 10;
-      float f2 = (i2 * i + 0.5F) / arg2.width;
-      float f3 = (i3 * i + 0.5F) / arg2.height;
-      float f4 = ((i2 + 1) * i - 0.5F) / arg2.width;
-      float f5 = ((i3 + 1) * i - 0.5F) / arg2.height;
-      Draw2D.imageRegion(arg, arg2.view, f, g, h, h, 0.0F, f2, f3, f4, f5, k, false);
+   private static void drawFrame(GuiGraphics arg, GpuImage image, int cell, int frame, float x, float y, float size, int color) {
+      int column = frame % GRID_COLUMNS;
+      int row = frame / GRID_COLUMNS;
+      float u0 = (column * cell + 0.5F) / image.width;
+      float v0 = (row * cell + 0.5F) / image.height;
+      float u1 = ((column + 1) * cell - 0.5F) / image.width;
+      float v1 = ((row + 1) * cell - 0.5F) / image.height;
+      Draw2D.imageRegion(arg, image.view, x, y, size, size, 0.0F, u0, v0, u1, v1, color, false);
    }
 
-   private static BufferedImage loadSheet(int i) {
-      if (sheets[i] == null) {
-         String text = i == 1 ? "/jldlc/logo_anim_ink.png" : "/jldlc/logo_anim_silver.png";
+   private static BufferedImage loadSheet() {
+      if (sheet == null) {
+         String path = "/jldlc/logo_anim.png";
 
-         try (InputStream inputStream = AnimatedLogoRenderer.class.getResourceAsStream(text)) {
+         try (InputStream inputStream = AnimatedLogoRenderer.class.getResourceAsStream(path)) {
             if (inputStream == null) {
-               throw new IllegalStateException("missing " + text);
+               throw new IllegalStateException("missing " + path);
             }
 
-            sheets[i] = ImageIO.read(inputStream);
+            sheet = ImageIO.read(inputStream);
+            if (sheet == null) {
+               throw new IllegalStateException("unreadable " + path);
+            }
          } catch (Exception exception) {
             failed = true;
             System.out.println("animated logo unavailable: " + exception);
@@ -98,65 +101,64 @@ public final class AnimatedLogoRenderer {
          }
       }
 
-      return sheets[i];
+      return sheet;
    }
 
-   private static GpuImage baseTexture(int i) {
-      if (baseTextures[i] == null) {
-         BufferedImage bufferedImage = loadSheet(i);
-         if (bufferedImage == null) {
+   private static GpuImage baseTexture() {
+      if (baseTexture == null) {
+         BufferedImage image = loadSheet();
+         if (image == null) {
             return null;
          }
 
-         baseTextures[i] = GpuImage.upload("logo frames " + i, bufferedImage, false, true);
+         baseTexture = GpuImage.upload("logo frames", image, false, true);
       }
 
-      return baseTextures[i];
+      return baseTexture;
    }
 
-   private static GpuImage atlas(int i, int j) {
-      int i2 = i * 1000 + j;
-      GpuImage uok2 = atlases.get(i2);
-      if (uok2 != null) {
-         return uok2;
+   private static GpuImage atlas(int framePx) {
+      GpuImage cached = atlases.get(framePx);
+      if (cached != null) {
+         return cached;
       } else {
-         CompletableFuture completableFuture = pending.get(i2);
-         if (completableFuture == null) {
-            BufferedImage bufferedImage2 = loadSheet(i);
-            if (bufferedImage2 == null) {
+         CompletableFuture<BufferedImage> future = pending.get(framePx);
+         if (future == null) {
+            BufferedImage source = loadSheet();
+            if (source == null) {
                return null;
             } else {
-               pending.put(i2, CompletableFuture.supplyAsync(() -> buildAtlas(bufferedImage2, j), executor));
+               pending.put(framePx, CompletableFuture.supplyAsync(() -> buildAtlas(source, framePx), executor));
                return null;
             }
-         } else if (!completableFuture.isDone()) {
+         } else if (!future.isDone()) {
             return null;
          } else {
-            pending.remove(i2);
-            BufferedImage bufferedImage = (BufferedImage)completableFuture.getNow(null);
-            if (bufferedImage == null) {
+            pending.remove(framePx);
+            BufferedImage image = future.getNow(null);
+            if (image == null) {
                return null;
             } else {
-               uok2 = GpuImage.upload("logo frames " + i2, bufferedImage, false, true);
-               atlases.put(i2, uok2);
+               cached = GpuImage.upload("logo frames " + framePx, image, false, true);
+               atlases.put(framePx, cached);
 
-               while (atlases.size() > 4) {
-                  Iterator iter = atlases.entrySet().iterator();
-                  GpuImage uok3 = (GpuImage)((Entry)iter.next()).getValue();
-                  iter.remove();
-                  retired.put(uok3, FrameClock.frame());
+               while (atlases.size() > TEXTURE_CACHE_LIMIT) {
+                  Iterator<Entry<Integer, GpuImage>> iterator = atlases.entrySet().iterator();
+                  GpuImage evicted = iterator.next().getValue();
+                  iterator.remove();
+                  retired.put(evicted, FrameClock.frame());
                }
 
-               return uok2;
+               return cached;
             }
          }
       }
    }
 
    private static void releaseRetired() {
-      long l = FrameClock.frame();
+      long frame = FrameClock.frame();
       retired.entrySet().removeIf(entry -> {
-         if (l - entry.getValue() > 3L) {
+         if (frame - entry.getValue() > 3L) {
             entry.getKey().close();
             return true;
          } else {
@@ -165,94 +167,104 @@ public final class AnimatedLogoRenderer {
       });
    }
 
-   private static void sharpen(BufferedImage bufferedImage, float f) {
-      int i = bufferedImage.getWidth();
-      int i2 = bufferedImage.getHeight();
-      int[] is = bufferedImage.getRGB(0, 0, i, i2, null, 0, i);
-      int[] is2 = (int[])is.clone();
+   private static void sharpen(BufferedImage image, float amount) {
+      int width = image.getWidth();
+      int height = image.getHeight();
+      int[] pixels = image.getRGB(0, 0, width, height, null, 0, width);
+      int[] result = (int[])pixels.clone();
 
-      for (int i3 = 1; i3 < i2 - 1; i3++) {
-         for (int i4 = 1; i4 < i - 1; i4++) {
-            int i5 = is[i3 * i + i4];
-            if (i5 >>> 24 >= 160) {
-               int i6 = 0;
-               int i7 = 0;
-               int i8 = 0;
-               int i9 = 0;
+      for (int y = 1; y < height - 1; y++) {
+         for (int x = 1; x < width - 1; x++) {
+            int pixel = pixels[y * width + x];
+            if (pixel >>> 24 >= 160) {
+               int red = 0;
+               int green = 0;
+               int blue = 0;
+               int count = 0;
 
-               for (int i10 = -1; i10 <= 1; i10++) {
-                  for (int i11 = -1; i11 <= 1; i11++) {
-                     int i12 = is[(i3 + i10) * i + i4 + i11];
-                     if (i12 >>> 24 >= 160) {
-                        i6 += i12 >> 16 & 0xFF;
-                        i7 += i12 >> 8 & 0xFF;
-                        i8 += i12 & 0xFF;
-                        i9++;
+               for (int dy = -1; dy <= 1; dy++) {
+                  for (int dx = -1; dx <= 1; dx++) {
+                     int neighbor = pixels[(y + dy) * width + x + dx];
+                     if (neighbor >>> 24 >= 160) {
+                        red += neighbor >> 16 & 0xFF;
+                        green += neighbor >> 8 & 0xFF;
+                        blue += neighbor & 0xFF;
+                        count++;
                      }
                   }
                }
 
-               int i13 = i5 >> 16 & 0xFF;
-               int i14 = i5 >> 8 & 0xFF;
-               int i15 = i5 & 0xFF;
-               i13 = clamp255(Math.round(i13 + f * (i13 - (float)i6 / i9)));
-               i14 = clamp255(Math.round(i14 + f * (i14 - (float)i7 / i9)));
-               i15 = clamp255(Math.round(i15 + f * (i15 - (float)i8 / i9)));
-               is2[i3 * i + i4] = i5 & 0xFF000000 | i13 << 16 | i14 << 8 | i15;
+               int r = pixel >> 16 & 0xFF;
+               int g = pixel >> 8 & 0xFF;
+               int b = pixel & 0xFF;
+               r = clamp255(Math.round(r + amount * (r - (float)red / count)));
+               g = clamp255(Math.round(g + amount * (g - (float)green / count)));
+               b = clamp255(Math.round(b + amount * (b - (float)blue / count)));
+               result[y * width + x] = pixel & 0xFF000000 | r << 16 | g << 8 | b;
             }
          }
       }
 
-      bufferedImage.setRGB(0, 0, i, i2, is2, 0, i);
+      image.setRGB(0, 0, width, height, result, 0, width);
    }
 
-   private static int clamp255(int i) {
-      return Math.max(0, Math.min(255, i));
+   private static int clamp255(int value) {
+      return Math.max(0, Math.min(255, value));
    }
 
-   private static BufferedImage buildAtlas(BufferedImage bufferedImage, int i) {
+   private static BufferedImage buildAtlas(BufferedImage source, int framePx) {
       try {
-         byte b = 6;
-         BufferedImage bufferedImage2 = new BufferedImage(10 * i, b * i, 2);
+         BufferedImage atlas = new BufferedImage(GRID_COLUMNS * framePx, GRID_ROWS * framePx, BufferedImage.TYPE_INT_ARGB);
 
-         for (int i2 = 0; i2 < 60; i2++) {
-            int i3 = i2 % 10;
-            int i4 = i2 / 10;
-            BufferedImage bufferedImage3 = new BufferedImage(128, 128, 3);
-            Graphics2D graphics2D = bufferedImage3.createGraphics();
-            graphics2D.drawImage(bufferedImage.getSubimage(i3 * 128, i4 * 128, 128, 128), 0, 0, null);
-            graphics2D.dispose();
-            BufferedImage bufferedImage4 = bufferedImage3;
+         for (int frame = 0; frame < FRAME_COUNT; frame++) {
+            int column = frame % GRID_COLUMNS;
+            int row = frame / GRID_COLUMNS;
+            BufferedImage frameImage = new BufferedImage(FRAME_SIZE, FRAME_SIZE, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D extract = frameImage.createGraphics();
+            extract.drawImage(
+               source,
+               0,
+               0,
+               FRAME_SIZE,
+               FRAME_SIZE,
+               column * FRAME_SIZE,
+               row * FRAME_SIZE,
+               (column + 1) * FRAME_SIZE,
+               (row + 1) * FRAME_SIZE,
+               null
+            );
+            extract.dispose();
+            BufferedImage scaled = frameImage;
 
-            while (bufferedImage4.getWidth() / 2 >= i) {
-               int i5 = bufferedImage4.getWidth() / 2;
-               BufferedImage bufferedImage5 = new BufferedImage(i5, i5, 3);
-               Graphics2D graphics2D2 = bufferedImage5.createGraphics();
-               graphics2D2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-               graphics2D2.drawImage(bufferedImage4, 0, 0, i5, i5, null);
-               graphics2D2.dispose();
-               bufferedImage4 = bufferedImage5;
+            while (scaled.getWidth() / 2 >= framePx) {
+               int half = scaled.getWidth() / 2;
+               BufferedImage next = new BufferedImage(half, half, BufferedImage.TYPE_INT_ARGB);
+               Graphics2D graphics = next.createGraphics();
+               graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+               graphics.drawImage(scaled, 0, 0, half, half, null);
+               graphics.dispose();
+               scaled = next;
             }
 
-            Graphics2D graphics2D3 = bufferedImage2.createGraphics();
-            if (bufferedImage4.getWidth() != i) {
-               Image image = bufferedImage4.getScaledInstance(i, i, 16);
-               graphics2D3.drawImage(image, i3 * i, i4 * i, null);
+            Graphics2D target = atlas.createGraphics();
+            if (scaled.getWidth() != framePx) {
+               Image image = scaled.getScaledInstance(framePx, framePx, Image.SCALE_AREA_AVERAGING);
+               target.drawImage(image, column * framePx, row * framePx, null);
             } else {
-               graphics2D3.drawImage(bufferedImage4, i3 * i, i4 * i, null);
+               target.drawImage(scaled, column * framePx, row * framePx, null);
             }
 
-            graphics2D3.dispose();
+            target.dispose();
          }
 
-         if (i < 80) {
-            sharpen(bufferedImage2, i < 48 ? 0.55F : 0.3F);
+         if (framePx < 80) {
+            sharpen(atlas, framePx < 48 ? 0.55F : 0.3F);
          }
 
-         LogoTextureCache.bleed(bufferedImage2);
-         return bufferedImage2;
+         LogoTextureCache.bleed(atlas);
+         return atlas;
       } catch (Throwable throwable) {
-         System.out.println("logo frames at " + i + " px failed: " + throwable);
+         System.out.println("logo frames at " + framePx + " px failed: " + throwable);
          return null;
       }
    }
