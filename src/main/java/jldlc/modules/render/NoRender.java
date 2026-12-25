@@ -220,4 +220,21 @@ public class NoRender extends Module {
          }
       }
    }
+
+   public static void restoreFogRules() {
+      try {
+         Field field = MappedFieldAccess.find(FogRenderer.class, "net.minecraft.class_758", "field_60586", "Ljava/util/List;");
+         if (field == null) {
+            return;
+         }
+         List list = (List)field.get(null);
+         for (int i = 0; i < list.size(); i++) {
+            Object item = list.get(i);
+            if (item instanceof ConditionalFogEnvironment conditional) {
+               list.set(i, conditional.delegate());
+            }
+         }
+      } catch (Throwable ignored) {
+      }
+   }
 }

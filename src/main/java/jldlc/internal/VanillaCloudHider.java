@@ -63,4 +63,9 @@ public final class VanillaCloudHider {
          }
       }
    }
+
+   public static void restoreAll() {
+      owners.clear();
+      applyVisibility(false);
+   }
 }

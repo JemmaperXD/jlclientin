@@ -1,7 +1,6 @@
 package jldlc.internal;
 
 import jldlc.Jldlc;
-import jldlc.config.ConfigManager;
 import jldlc.bot.BotScreen;
 import jldlc.cosmetic.Cosmetics;
 import jldlc.gui.screens.AltManagerScreen;
@@ -11,7 +10,9 @@ import jldlc.gui.screens.LanguageScreen;
 import jldlc.gui.screens.MainMenuScreen;
 import jldlc.gui.screens.WelcomeScreen;
 import jldlc.gui.screens.WheelScreen;
+import jldlc.modules.misc.ChatTweaks;
 import jldlc.modules.render.ItemPhysics;
+import jldlc.modules.render.NoRender;
 import jldlc.net.LyricsRepository;
 import jldlc.net.PartyManager;
 import net.minecraft.client.Minecraft;
@@ -27,6 +28,15 @@ public final class PayloadTeardown {
    }
 
    public static void run(Minecraft client) {
+      // Remove payload objects/classes from vanilla game fields before the
+      // loader is closed. Otherwise Minecraft later calls into unloaded payload
+      // classes (for example ChatTweaks' MergingChatList or hand renderer).
+      runQuietly(ChatTweaks::restore);
+      runQuietly(() -> MetricsRecorderHook.restore(client));
+      runQuietly(() -> CustomHandRenderer.restore(client));
+      runQuietly(NoRender::restoreFogRules);
+      runQuietly(VanillaCloudHider::restoreAll);
+
       // Stop all payload-owned work first.
       runQuietly(PartyManager::leave);
       runQuietly(TrainingCoordinator::stop);
@@ -58,9 +68,6 @@ public final class PayloadTeardown {
       runQuietly(() -> MenuBackdropRenderer.uninstall(client));
       if (client != null) {
          runQuietly(() -> SilentInventoryClicker.close(client));
-         if (ours(client.screen)) {
-            runQuietly(() -> client.setScreen(client.level == null ? new TitleScreen() : null));
-         }
          if (client.getOverlay() != null && client.getOverlay().getClass().getClassLoader() == Lifecycle.payloadLoader()) {
             runQuietly(() -> client.setOverlay(null));
          }
@@ -84,6 +91,11 @@ public final class PayloadTeardown {
          });
          runQuietly(() -> FabricCleanup.cleanupTextures(loader));
          runQuietly(() -> FabricCleanup.cleanupNetwork(client));
+         // Replace payload screens only after event listeners are gone, so the
+         // fresh TitleScreen doesn't get payload renderables attached.
+         if (ours(client.screen)) {
+            runQuietly(() -> client.setScreen(client.level == null ? new TitleScreen() : null));
+         }
       }
 
       runQuietly(() -> Jldlc.getInstance().teardown());

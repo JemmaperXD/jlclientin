@@ -47,4 +47,8 @@ public final class ConditionalFogEnvironment extends FogEnvironment {
    public boolean isApplicable(FogType arg, Entity arg2) {
       return this.delegate.isApplicable(arg, arg2);
    }
+
+   public FogEnvironment delegate() {
+      return this.delegate;
+   }
 }

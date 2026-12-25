@@ -42,6 +42,8 @@ public class ChatTweaks extends Module {
    private static Field scrollField;
    private static boolean failed;
    private static ChatComponent patchedChat;
+   private static List<GuiMessage> originalMessages;
+   private static List<Line> originalLines;
    public static GuiMessage lastMergedMessage;
    public static String lastMergedText;
    public static int lastRepeatCount;
@@ -113,10 +115,12 @@ public class ChatTweaks extends Module {
          List list = (List)messagesField.get(arg);
          List list2 = (List)linesField.get(arg);
          if (!(list instanceof MergingChatList)) {
+            originalMessages = list;
             messagesField.set(arg, new MergingChatList(list, arg));
          }
 
          if (!(list2 instanceof CappedChatList)) {
+            originalLines = list2;
             linesField.set(arg, new CappedChatList(list2));
          }
 
@@ -297,5 +301,37 @@ public class ChatTweaks extends Module {
       } else {
          return null;
       }
+   }
+
+   @SuppressWarnings({"rawtypes", "unchecked"})
+   public static void restore() {
+      try {
+         if (patchedChat != null) {
+            if (messagesField != null && originalMessages != null) {
+               Object current = messagesField.get(patchedChat);
+               if (current instanceof MergingChatList) {
+                  List copy = new java.util.ArrayList((List)current);
+                  originalMessages.clear();
+                  originalMessages.addAll(copy);
+                  messagesField.set(patchedChat, originalMessages);
+               }
+            }
+            if (linesField != null && originalLines != null) {
+               Object current = linesField.get(patchedChat);
+               if (current instanceof CappedChatList) {
+                  List copy = new java.util.ArrayList((List)current);
+                  originalLines.clear();
+                  originalLines.addAll(copy);
+                  linesField.set(patchedChat, originalLines);
+               }
+            }
+         }
+      } catch (Throwable ignored) {
+      }
+      patchedChat = null;
+      originalMessages = null;
+      originalLines = null;
+      lastMergedMessage = null;
+      lastMergedText = null;
    }
 }

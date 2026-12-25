@@ -35,6 +35,7 @@ public final class CustomHandRenderer extends ItemInHandRenderer {
    private static boolean broken;
    private static boolean installedLogged;
    private static Field handRendererField;
+   private static ItemInHandRenderer originalRenderer;
    private final Minecraft mc;
    private final ItemModelResolver itemModels;
 
@@ -71,6 +72,9 @@ public final class CustomHandRenderer extends ItemInHandRenderer {
 
             findFields();
             ItemInHandRenderer heldItemRenderer = (ItemInHandRenderer)obj;
+            if (originalRenderer == null) {
+               originalRenderer = heldItemRenderer;
+            }
             ItemModelResolver itemModel = (ItemModelResolver)vgq.get(heldItemRenderer);
             CustomHandRenderer vgj2 = new CustomHandRenderer(arg, arg.getEntityRenderDispatcher(), itemModel);
 
@@ -92,6 +96,20 @@ public final class CustomHandRenderer extends ItemInHandRenderer {
             System.out.println("hand tweaks unavailable, the game's hands stay: " + throwable);
          }
       }
+   }
+
+
+   public static void restore(Minecraft arg) {
+      try {
+         if (handRendererField != null && arg != null && arg.gameRenderer != null && originalRenderer != null) {
+            Object current = handRendererField.get(arg.gameRenderer);
+            if (current instanceof CustomHandRenderer) {
+               handRendererField.set(arg.gameRenderer, originalRenderer);
+            }
+         }
+      } catch (Throwable ignored) {
+      }
+      originalRenderer = null;
    }
 
    private static void findFields() throws ReflectiveOperationException {

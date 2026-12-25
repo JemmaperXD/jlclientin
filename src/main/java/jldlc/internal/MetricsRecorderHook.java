@@ -66,4 +66,16 @@ public final class MetricsRecorderHook implements MetricsRecorder {
          }
       }
    }
+
+   public static void restore(Minecraft arg) {
+      try {
+         if (recorderField != null && arg != null) {
+            Object current = recorderField.get(arg);
+            if (current instanceof MetricsRecorderHook hook) {
+               recorderField.set(arg, hook.delegate);
+            }
+         }
+      } catch (Throwable ignored) {
+      }
+   }
 }
