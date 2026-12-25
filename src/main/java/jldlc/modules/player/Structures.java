@@ -1,5 +1,6 @@
 package jldlc.modules.player;
 
+import jldlc.internal.JLog;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import jldlc.internal.GlassTheme;
 import jldlc.internal.ThemeManager;
@@ -311,7 +312,7 @@ public class Structures extends Module {
             return (Map<UUID, LerpingBossEvent>)bossBarField.get(client.gui.getBossOverlay());
          } catch (Throwable throwable) {
             bossBarUnavailable = true;
-            System.out.println("boss bars unavailable: " + throwable);
+            JLog.out.println("boss bars unavailable: " + throwable);
             return null;
          }
       } else {

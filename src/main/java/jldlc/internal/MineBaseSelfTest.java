@@ -111,7 +111,7 @@ public final class MineBaseSelfTest {
       lockCursor(arg);
       if (i == 1) {
          if (System.getenv("JLDLC_MINE_TRACE") != null) {
-            SupplyBaseRoutine.trace = string -> System.out.println("stash " + string);
+            SupplyBaseRoutine.trace = string -> JLog.out.println("stash " + string);
          }
 
          setModule("AimAssist", false);
@@ -131,7 +131,7 @@ public final class MineBaseSelfTest {
                .register(
                   (StartTick)argx -> {
                      if (argx.player != null && stage == 11 && stageTicks % 20 == 0 && System.getenv("JLDLC_MINE_TRACE") != null) {
-                        System.out
+                        JLog.out
                            .println(
                               "base test start-tick: use="
                                  + argx.options.keyUse.isDown()
@@ -178,7 +178,7 @@ public final class MineBaseSelfTest {
                   )
                   .isPresent();
                if (!recipeLoaded && (var2x || i > 1200)) {
-                  System.out.println("base test: XP recipe loaded=" + var2x);
+                  JLog.out.println("base test: XP recipe loaded=" + var2x);
                   registerTestCommands(integratedServer2);
                   recipeLoaded = true;
                }
@@ -241,7 +241,7 @@ public final class MineBaseSelfTest {
                         .append(' ');
                   }
 
-                  System.out
+                  JLog.out
                      .println(
                         "base test layout: "
                            + stringBuilder
@@ -329,12 +329,12 @@ public final class MineBaseSelfTest {
                   setSetting(module, "Включать авто-скупку", false);
                   setSetting(module, "Сообщения", true);
                   module.setEnabled(true);
-                  System.out.println("base test: AutoMine on");
+                  JLog.out.println("base test: AutoMine on");
                } else if (stageTicks > 30) {
                   AutoMine autoMine = (AutoMine)Jldlc.getInstance().getModuleManager().getByName("AutoMine");
                   String text2 = AutoMine.hudStatus();
                   if (stageTicks % 40 == 0) {
-                     System.out
+                     JLog.out
                         .println(
                            "base test t="
                               + stageTicks / 20.0
@@ -353,7 +353,7 @@ public final class MineBaseSelfTest {
 
                   boolean flag = stageTicks > 200 && !autoMine.debug().startsWith("BASE");
                   if (flag || stageTicks > 4800) {
-                     System.out.println("base test: base over: " + text2 + " " + autoMine.debug());
+                     JLog.out.println("base test: base over: " + text2 + " " + autoMine.debug());
                      autoMine.setEnabled(false);
                      checkAfterBase(arg, player);
                      enterStage(STAGES.contains("buyer") ? 20 : (STAGES.contains("trap") ? 30 : 99));
@@ -370,7 +370,7 @@ public final class MineBaseSelfTest {
                   }
 
                   if (buyer.tick(arg, player, System.currentTimeMillis())) {
-                     System.out
+                     JLog.out
                         .println(
                            "base test buyer: ok="
                               + buyer.ok()
@@ -422,12 +422,12 @@ public final class MineBaseSelfTest {
                      var2x.setBlockAndUpdate(pos4, Blocks.STONE.defaultBlockState());
                      var2x.setBlockAndUpdate(pos4.below(), Blocks.STONE.defaultBlockState());
                   });
-                  System.out.println("base test: stone put in the head at " + pos4.toShortString());
+                  JLog.out.println("base test: stone put in the head at " + pos4.toShortString());
                } else if (stageTicks > 32) {
                   walker.endTick(arg, player, usage);
                   if (stageTicks % 20 == 0) {
                      AABB box = player.getBoundingBox().deflate(0.001);
-                     System.out
+                     JLog.out
                         .println(
                            "base test trap: eye="
                               + player.getEyePosition()
@@ -442,7 +442,7 @@ public final class MineBaseSelfTest {
                               + " insideWall="
                               + player.isInWall()
                         );
-                     System.out
+                     JLog.out
                         .println(
                            "base test trap: sel="
                               + player.getInventory().getSelectedSlot()
@@ -467,7 +467,7 @@ public final class MineBaseSelfTest {
 
                   boolean flag2 = arg.level.getBlockState(trapPos).isAir() && arg.level.getBlockState(trapPos.below()).isAir();
                   if (flag2) {
-                     System.out.println("base test: dug out in " + (stageTicks - 30) + " ticks");
+                     JLog.out.println("base test: dug out in " + (stageTicks - 30) + " ticks");
                      check(stageTicks - 30 <= 40, "dig-out slow: " + (stageTicks - 30) + " ticks");
                      walkerActive = false;
                      walker.stop(arg);
@@ -482,10 +482,10 @@ public final class MineBaseSelfTest {
                break;
             default:
                for (String text : logs) {
-                  System.out.println("base log " + text);
+                  JLog.out.println("base log " + text);
                }
 
-               System.out
+               JLog.out
                   .println(
                      "base test "
                         + (failures == 0 ? "PASS" : "FAIL (" + failures + ")")
@@ -507,7 +507,7 @@ public final class MineBaseSelfTest {
    private static void checkAfterBase(Minecraft arg, LocalPlayer arg2) {
       Inventory playerInventory = arg2.getInventory();
       int i = InventoryLayoutPlanner.pickaxeDurability(arg2);
-      System.out
+      JLog.out
          .println(
             "base test: dur="
                + i
@@ -560,7 +560,7 @@ public final class MineBaseSelfTest {
 
             int i6 = world.getEntitiesOfClass(ItemEntity.class, new AABB(dumpChest).inflate(16.0), argxx -> true).size();
             int i7 = countItem(chestAt(world, xpChest), Items.EXPERIENCE_BOTTLE);
-            System.out
+            JLog.out
                .println(
                   "base test chests: dump diamond_block="
                      + var3x
@@ -668,7 +668,7 @@ public final class MineBaseSelfTest {
                            .append(' ');
                      }
 
-                     System.out
+                     JLog.out
                         .println(
                            "srv grid "
                               + stringBuilder
@@ -727,9 +727,9 @@ public final class MineBaseSelfTest {
             "{\"type\":\"minecraft:crafting_shaped\",\"category\":\"misc\",\"pattern\":[\" N \",\"NDN\",\" N \"],\"key\":{\"N\":\"minecraft:gold_nugget\",\"D\":\"minecraft:diamond\"},\"result\":{\"id\":\"minecraft:experience_bottle\",\"count\":5}}",
             StandardCharsets.UTF_8
          );
-         System.out.println("base test: datapack format " + i + " at " + path);
+         JLog.out.println("base test: datapack format " + i + " at " + path);
       } catch (Exception exception) {
-         System.out.println("base test: no datapack: " + exception);
+         JLog.out.println("base test: no datapack: " + exception);
       }
    }
 
@@ -876,7 +876,7 @@ public final class MineBaseSelfTest {
    private static void check(boolean bl, String string) {
       if (!bl) {
          failures++;
-         System.out.println("base test check failed: " + string);
+         JLog.out.println("base test check failed: " + string);
       }
    }
 

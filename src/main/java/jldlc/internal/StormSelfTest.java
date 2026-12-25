@@ -93,10 +93,10 @@ public final class StormSelfTest {
          } else {
             BlockPos pos = stormSite;
             if (pos == null) {
-               System.out.println("storm: no plains found");
+               JLog.out.println("storm: no plains found");
                return true;
             } else {
-               System.out.println("storm at " + pos.toShortString());
+               JLog.out.println("storm at " + pos.toShortString());
                command(
                   arg,
                   "tp @s "
@@ -152,7 +152,7 @@ public final class StormSelfTest {
          }
 
          if (i2 == -1) {
-            System.out.println("storm gpu " + StormRenderer.gpuReport());
+            JLog.out.println("storm gpu " + StormRenderer.gpuReport());
          }
 
          for (StormCameraShot gzj2 : shots) {
@@ -183,7 +183,7 @@ public final class StormSelfTest {
                         if (gzj2.extra.equals("Low")
                            || gzj2.extra.equals("Medium")
                            || gzj2.extra.equals("High")) {
-                           System.out
+                           JLog.out
                               .println(
                                  "storm "
                                     + gzj2.name
@@ -196,9 +196,9 @@ public final class StormSelfTest {
                         }
 
                         grabScreenshot(arg, "storm-" + gzj2.name);
-                        System.out.println("storm audio " + WeatherSoundEngine.report());
+                        JLog.out.println("storm audio " + WeatherSoundEngine.report());
                      } else if (i2 == gzj2.at + 2 && gzj2.extra.equals("rain")) {
-                        System.out
+                        JLog.out
                            .println(
                               "storm server rain gradient "
                                  + arg.level.getRainLevel(1.0F)
@@ -256,7 +256,7 @@ public final class StormSelfTest {
                stormSite = new BlockPos(pos2.getX(), i, pos2.getZ());
             }
          } catch (Throwable throwable) {
-            System.out.println("storm locate failed: " + throwable);
+            JLog.out.println("storm locate failed: " + throwable);
          }
 
          siteFound = true;
@@ -285,13 +285,13 @@ public final class StormSelfTest {
    }
 
    private static void grabScreenshot(Minecraft arg, String string) {
-      System.out.println("self test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

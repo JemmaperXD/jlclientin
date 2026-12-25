@@ -32,7 +32,7 @@ public final class ToggleSoundLoader {
 
          return vpi2;
       } catch (Exception exception) {
-         System.out.println("can't play the bundled sound " + text + ": " + exception);
+         JLog.out.println("can't play the bundled sound " + text + ": " + exception);
          return null;
       }
    }

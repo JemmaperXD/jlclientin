@@ -1,5 +1,6 @@
 package jldlc.splash;
 
+import jldlc.internal.JLog;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import jldlc.gui.screens.MainMenuScreen;
 import jldlc.gui.screens.WelcomeScreen;
@@ -191,7 +192,7 @@ public final class JldlcSplash extends LoadingOverlay {
                this.scene(ctx, mouseX, mouseY, age, dt, alpha, out);
             } catch (Throwable throwable) {
                this.broken = true;
-               System.out.println("splash render failed, plain fallback: " + throwable);
+               JLog.out.println("splash render failed, plain fallback: " + throwable);
                throwable.printStackTrace();
             }
          }

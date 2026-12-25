@@ -133,7 +133,7 @@ public final class ServerStatsTracker {
          } catch (Throwable throwable) {
             if (!warned) {
                warned = true;
-               System.out.println("can't watch the server's time updates (no TPS): " + throwable);
+               JLog.out.println("can't watch the server's time updates (no TPS): " + throwable);
             }
 
             return false;

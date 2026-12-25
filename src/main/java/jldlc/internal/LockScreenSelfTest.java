@@ -35,7 +35,7 @@ public final class LockScreenSelfTest {
          field.setAccessible(true);
          field.set(null, true);
       } catch (Exception exception) {
-         System.out.println("can't skip the lock screen: " + exception);
+         JLog.out.println("can't skip the lock screen: " + exception);
       }
    }
 
@@ -54,7 +54,7 @@ public final class LockScreenSelfTest {
       try {
          runStage(arg);
       } catch (Throwable throwable) {
-         System.out.println("lock test FAIL: " + throwable);
+         JLog.out.println("lock test FAIL: " + throwable);
          throwable.printStackTrace();
          stage = 99;
          arg.stop();
@@ -164,7 +164,7 @@ public final class LockScreenSelfTest {
                   throw new IllegalStateException("a long swipe didn't unlock");
                }
 
-               System.out.println("lock test PASS");
+               JLog.out.println("lock test PASS");
                stage = 99;
                arg.stop();
             }
@@ -190,7 +190,7 @@ public final class LockScreenSelfTest {
    }
 
    private static void snapshot(Minecraft arg, String string) {
-      System.out.println("lock test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("lock test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(arg.gameDirectory, "jldlc-" + string + ".png", arg.getMainRenderTarget(), 1, argx -> {});
    }
 }

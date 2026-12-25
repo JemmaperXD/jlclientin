@@ -181,7 +181,7 @@ public final class BundleSelfTest {
          case 270:
             KeyCodes.simulated = null;
             simulatedKeys.clear();
-            System.out
+            JLog.out
                .println(
                   "bundle test "
                      + (failures == 0 ? "PASS" : "FAIL (" + failures + ")")
@@ -190,7 +190,7 @@ public final class BundleSelfTest {
       }
 
       if (i > traceStartTick && i < traceStartTick + 8 && arg.player != null) {
-         System.out
+         JLog.out
             .println(
                "bundle t"
                   + i
@@ -333,7 +333,7 @@ public final class BundleSelfTest {
 
    private static void finish(String string) {
       recording = false;
-      System.out
+      JLog.out
          .println(
             "bundle "
                + string
@@ -350,7 +350,7 @@ public final class BundleSelfTest {
    private static void expect(String string, boolean bl, String string2) {
       if (!bl) {
          failures++;
-         System.out.println("bundle " + string + " FAIL " + string2);
+         JLog.out.println("bundle " + string + " FAIL " + string2);
       }
    }
 

@@ -89,11 +89,11 @@ public final class CustomHandRenderer extends ItemInHandRenderer {
             field.set(arg.gameRenderer, vgj2);
             if (!installedLogged) {
                installedLogged = true;
-               System.out.println("hand renderer ready (view model, hand shaders)");
+               JLog.out.println("hand renderer ready (view model, hand shaders)");
             }
          } catch (Throwable throwable) {
             broken = true;
-            System.out.println("hand tweaks unavailable, the game's hands stay: " + throwable);
+            JLog.out.println("hand tweaks unavailable, the game's hands stay: " + throwable);
          }
       }
    }
@@ -175,7 +175,7 @@ public final class CustomHandRenderer extends ItemInHandRenderer {
             this.renderHandsCustom(f, arg, arg2, arg3, i);
          } catch (Throwable throwable) {
             broken = true;
-            System.out.println("hand tweaks failed, back to the game's hands: " + throwable);
+            JLog.out.println("hand tweaks failed, back to the game's hands: " + throwable);
             super.renderHandsWithItems(f, arg, arg2, arg3, i);
          }
 

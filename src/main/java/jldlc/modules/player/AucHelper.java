@@ -1,5 +1,6 @@
 package jldlc.modules.player;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.NumberSetting;
 import jldlc.internal.HudManager;
@@ -1861,7 +1862,7 @@ public class AucHelper extends Module {
    }
 
    private void notifyUser(String string, boolean bl) {
-      System.out.println("AucHelper: " + string);
+      JLog.out.println("AucHelper: " + string);
       HudManager.alert(this.getName(), string, bl ? Icons.CHECK : Icons.INFO, bl);
    }
 }

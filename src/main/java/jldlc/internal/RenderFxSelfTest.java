@@ -121,7 +121,7 @@ public final class RenderFxSelfTest {
 
       if (i == i8 + 10) {
          Zombie zombie2 = findNearestZombie(arg);
-         System.out.println("fx soul: zombie " + (zombie2 != null));
+         JLog.out.println("fx soul: zombie " + (zombie2 != null));
          if (zombie2 != null) {
             SoulESP.onAttack(zombie2);
          }
@@ -425,13 +425,13 @@ public final class RenderFxSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out.println("self test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

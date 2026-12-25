@@ -1,5 +1,6 @@
 package jldlc.net;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.ActionButtonsSetting;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.NumberSetting;
@@ -480,7 +481,7 @@ public final class PartyManager {
                   ubj4.color = ubm2 != null ? ubm2.color : COLORS[0];
                   storeMark(ubj4);
                   sendMark(ubj4);
-                  System.out
+                  JLog.out
                      .println(
                         "party mark placed at "
                            + Math.round(ubj4.x)
@@ -960,7 +961,7 @@ public final class PartyManager {
                && !ubm2.name.equals(pretty(ubm2.code))
                && addedFriends.add(ubm2.name.toLowerCase(Locale.ROOT))
                && FriendList.add(ubm2.name)) {
-               System.out
+               JLog.out
                   .println(
                      "party member "
                         + ubm2.name
@@ -1089,7 +1090,7 @@ public final class PartyManager {
                   int i = json.has("e") ? json.get("e").getAsInt() : 1;
                   boolean flag = ubm2.code.equals(leaderCode);
                   if (secured() && !flag && i <= keyEpoch) {
-                     System.out
+                     JLog.out
                         .println(
                            "party key from "
                               + ubm2.name
@@ -1099,7 +1100,7 @@ public final class PartyManager {
                               + keyEpoch
                         );
                   } else {
-                     System.out
+                     JLog.out
                         .println(
                            "party key from "
                               + ubm2.name
@@ -1170,7 +1171,7 @@ public final class PartyManager {
          keyShareAt.put(ubm2.code, l);
          String text = uff(ubm2.code, ubm2.pub, keysByEpoch.get(keyEpoch), keyEpoch);
          if (text != null) {
-            System.out
+            JLog.out
                .println(
                   "party key sent to "
                      + ubm2.name
@@ -1249,7 +1250,7 @@ public final class PartyManager {
          for (PartyChatMessage ubx2 : (Iterable<PartyChatMessage>)(list)) {
             if (l - ubx2.at() < 15000L
                && openPayload("msg|" + partyId + "|" + ubx2.from(), ubx2.c()) != null) {
-               System.out
+               JLog.out
                   .println(
                      "party message from "
                         + pretty(ubx2.from())
@@ -1268,7 +1269,7 @@ public final class PartyManager {
    private static boolean decodeMessage(String text, String text2, long l) {
       PartyMemberInfo ubm2 = member(text);
       if (ubm2 == null) {
-         System.out
+         JLog.out
             .println(
                "party message from "
                   + pretty(text)
@@ -1283,7 +1284,7 @@ public final class PartyManager {
          long l2 = System.currentTimeMillis();
          if (l2 - lastDecryptFailAt > 3000L) {
             lastDecryptFailAt = l2;
-            System.out
+            JLog.out
                .println(
                   "party can't read "
                      + (ubm2 != null ? ubm2.name : pretty(text))
@@ -1370,7 +1371,7 @@ public final class PartyManager {
                } else {
                   storeMark(ubj2);
                   boolean flag = visible(ubj2);
-                  System.out
+                  JLog.out
                      .println(
                         "party mark from "
                            + ubj2.name
@@ -1531,7 +1532,7 @@ public final class PartyManager {
             bs2, "box|" + ownCode + "|" + text, json.toString().getBytes(StandardCharsets.UTF_8)
          );
       } catch (Exception exception) {
-         System.out
+         JLog.out
             .println("party box failed: " + exception);
          return null;
       }
@@ -1717,7 +1718,7 @@ public final class PartyManager {
                }
             }
          } catch (Exception exception) {
-            System.out
+            JLog.out
                .println(
                   "can't read party.json: "
                      + exception

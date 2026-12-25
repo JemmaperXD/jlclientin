@@ -32,7 +32,7 @@ public class MineRecorderHandler extends ChannelInboundHandlerAdapter {
             double d4 = Math.sqrt(d2 * d2 + d3 * d3);
             AutoMineSelfTest.packetTurns.add(d4);
             if (d4 > 30.0) {
-               System.out
+               JLog.out
                   .println(
                      String.format(
                         Locale.ROOT,
@@ -71,7 +71,7 @@ public class MineRecorderHandler extends ChannelInboundHandlerAdapter {
                () -> {
                   ServerPlayer player = this.val$server.getPlayerList().getPlayerByName(AutoMineSelfTest.playerName);
                   BlockState var3x = player.level().getBlockState(playerActionC2SPacket2.getPos());
-                  System.out
+                  JLog.out
                      .println(
                         String.format(
                            Locale.ROOT,

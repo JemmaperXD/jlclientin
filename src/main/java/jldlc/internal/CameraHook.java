@@ -104,7 +104,7 @@ public final class CameraHook extends Camera {
             unsafe.putObject(gameRenderer, l, new CameraHook());
          } catch (Throwable throwable) {
             installFailed = true;
-            System.out.println("[jldlc] third-person camera stays vanilla: " + throwable);
+            JLog.out.println("[jldlc] third-person camera stays vanilla: " + throwable);
          }
       }
    }

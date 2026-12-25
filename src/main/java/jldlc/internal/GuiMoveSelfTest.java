@@ -76,7 +76,7 @@ public final class GuiMoveSelfTest {
          int i2 = i3 % 170;
          if (i4 >= 2) {
             KeyCodes.simulated = null;
-            System.out
+            JLog.out
                .println(
                   "guimove test "
                      + (failures == 0 ? "PASS" : "FAIL (" + failures + ")")
@@ -120,7 +120,7 @@ public final class GuiMoveSelfTest {
             idleTicks = 0;
             distanceSum = 0.0;
             lastPos = player.position();
-            System.out
+            JLog.out
                .println(
                   "guimove "
                      + text
@@ -211,7 +211,7 @@ public final class GuiMoveSelfTest {
       }
 
       if (i == 131 && arg.screen == null) {
-         System.out
+         JLog.out
             .println(
                "guimove "
                   + text
@@ -233,7 +233,7 @@ public final class GuiMoveSelfTest {
 
    private static void report(String string, boolean bl, LocalPlayer arg) {
       double d = guiTicks == 0 ? 0.0 : distanceSum / guiTicks * 20.0;
-      System.out
+      JLog.out
          .println(
             "guimove "
                + string
@@ -256,27 +256,27 @@ public final class GuiMoveSelfTest {
                + arg.containerMenu.getCarried()
          );
       if (!violationLog.isEmpty()) {
-         System.out.println("guimove " + string + " violations:" + violationLog);
+         JLog.out.println("guimove " + string + " violations:" + violationLog);
       }
 
       if (clicksSeen.get() != clicksMade || closesSeen.get() != 1) {
          failures++;
-         System.out.println("guimove " + string + " FAIL packets lost or duplicated");
+         JLog.out.println("guimove " + string + " FAIL packets lost or duplicated");
       }
 
       if (bl) {
          if (violations.get() != 0) {
             failures++;
-            System.out.println("guimove " + string + " FAIL MultiActions would flag");
+            JLog.out.println("guimove " + string + " FAIL MultiActions would flag");
          }
 
          if (d < 4.0 || sprintTicks < guiTicks * 0.7) {
             failures++;
-            System.out.println("guimove " + string + " FAIL too slow in the inventory");
+            JLog.out.println("guimove " + string + " FAIL too slow in the inventory");
          }
       } else if (violations.get() == 0) {
          failures++;
-         System.out
+         JLog.out
             .println(
                "guimove "
                   + string
@@ -329,7 +329,7 @@ public final class GuiMoveSelfTest {
                }
             );
          recorderInstalled = true;
-         System.out.println("guimove recorder on " + channel.getClass().getSimpleName());
+         JLog.out.println("guimove recorder on " + channel.getClass().getSimpleName());
       }
    }
 

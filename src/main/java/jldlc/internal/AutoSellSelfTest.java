@@ -59,14 +59,14 @@ public final class AutoSellSelfTest {
       }
 
       if (startTick > 0 && i > startTick + 5 && (!module.isEnabled() || i > startTick + 1800)) {
-         System.out.println("auc test searches: " + searchQueries);
-         System.out.println("auc test sold: " + soldEntries);
+         JLog.out.println("auc test searches: " + searchQueries);
+         JLog.out.println("auc test sold: " + soldEntries);
          boolean flag = searchQueries.contains("талисман крушителя")
             && searchQueries.contains("золотое яблоко")
             && soldEntries.contains("talisman 949")
             && soldEntries.contains("apple16 909")
             && !module.isEnabled();
-         System.out
+         JLog.out
             .println(
                "auc test "
                   + (flag ? "PASS" : "FAIL")
@@ -95,7 +95,7 @@ public final class AutoSellSelfTest {
                                  ServerPlayer var1x = ((CommandSourceStack)commandContext.getSource()).getPlayerOrException();
                                  String var2x = StringArgumentType.getString(commandContext, "q");
                                  searchQueries.add(var2x);
-                                 System.out.println("auc test: ah search " + var2x);
+                                 JLog.out.println("auc test: ah search " + var2x);
                                  openAuctionMenu(var1x, var2x);
                                  return 1;
                               }))
@@ -117,7 +117,7 @@ public final class AutoSellSelfTest {
                                                 : var3x.getItem().toString()
                                           );
                                        soldEntries.add(text + " " + var2x);
-                                       System.out
+                                       JLog.out
                                           .println(
                                              "auc test: ah sell "
                                                 + var2x

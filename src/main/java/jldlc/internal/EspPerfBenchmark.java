@@ -141,7 +141,7 @@ public final class EspPerfBenchmark {
                         + (noScissorCases.contains(i4) ? " (old way)" : "")
                         + (vanillaOutlineCases.contains(i4) ? " (vanilla outline only)" : "")
                );
-            System.out
+            JLog.out
                .println(
                   "perf "
                      + text3

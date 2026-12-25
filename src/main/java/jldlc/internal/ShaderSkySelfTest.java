@@ -59,7 +59,7 @@ public final class ShaderSkySelfTest {
          } else if (i3 == 12) {
             SkyShaderRenderer.gpuMillis();
          } else if (i3 == 24) {
-            System.out
+            JLog.out
                .println(
                   "sky "
                      + skyModes[i2]
@@ -146,7 +146,7 @@ public final class ShaderSkySelfTest {
          ((WheelPage)module2).pick(2);
          arg.setScreen(null);
       } else if (i == skyPhaseEnd + 70) {
-         System.out
+         JLog.out
             .println(
                "sky wheel swap: offhand="
                   + arg.player.getOffhandItem().getHoverName().getString()
@@ -239,14 +239,14 @@ public final class ShaderSkySelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

@@ -93,7 +93,7 @@ public final class MotionBlurRenderer {
                return true;
             } catch (Throwable throwable3) {
                failed = true;
-               System.out.println("motion blur failed: " + throwable3);
+               JLog.out.println("motion blur failed: " + throwable3);
                throwable3.printStackTrace();
                return false;
             }

@@ -89,7 +89,7 @@ public final class GuiLookSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println(
             "self test " + string + " @ " + arg.getFps() + " fps"
          );
@@ -98,7 +98,7 @@ public final class GuiLookSelfTest {
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

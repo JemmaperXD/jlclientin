@@ -91,7 +91,7 @@ public final class AnimatedLogoRenderer {
             }
          } catch (Exception exception) {
             failed = true;
-            System.out.println("animated logo unavailable: " + exception);
+            JLog.out.println("animated logo unavailable: " + exception);
             return null;
          }
       }
@@ -286,7 +286,7 @@ public final class AnimatedLogoRenderer {
          LogoTextureCache.bleed(atlas);
          return atlas;
       } catch (Throwable throwable) {
-         System.out.println("logo frames at " + framePx + " px failed: " + throwable);
+         JLog.out.println("logo frames at " + framePx + " px failed: " + throwable);
          return null;
       }
    }

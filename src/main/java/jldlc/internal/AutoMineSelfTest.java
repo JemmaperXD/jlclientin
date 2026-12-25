@@ -217,13 +217,13 @@ public final class AutoMineSelfTest {
             miningActive = true;
          });
          if (TRACE) {
-            MinerWalker.trace = string -> System.out.println("dig " + string);
+            MinerWalker.trace = string -> JLog.out.println("dig " + string);
          }
 
          module.setEnabled(true);
          startTick = i;
          endTick = i + (sweepMode ? 2000 : (flag2 ? 1700 : 4000));
-         System.out.println("mine test: start " + mineMode);
+         JLog.out.println("mine test: start " + mineMode);
       }
 
       if (miningStarted && i > startTick && player != null) {
@@ -236,7 +236,7 @@ public final class AutoMineSelfTest {
             clientTurns.add(d4);
             if (d4 > 35.0) {
                String text2 = ((AutoMine)Jldlc.getInstance().getModuleManager().getByName("AutoMine")).debug();
-               System.out
+               JLog.out
                   .println(
                      String.format(
                            Locale.ROOT,
@@ -269,7 +269,7 @@ public final class AutoMineSelfTest {
             }
 
             lastDebugState = text4;
-            System.out.println("mine test t=" + (i - startTick) / 20.0 + "s " + text);
+            JLog.out.println("mine test t=" + (i - startTick) / 20.0 + "s " + text);
          }
 
          if (text.startsWith("WAIT") && !sawWait || text.startsWith("MINE") && !sawMine && i - startTick > 1300) {
@@ -287,7 +287,7 @@ public final class AutoMineSelfTest {
          }
 
          if ((i - startTick) % 200 == 0) {
-            System.out
+            JLog.out
                .println(
                   "mine test t="
                      + (i - startTick) / 20.0
@@ -312,14 +312,14 @@ public final class AutoMineSelfTest {
    }
 
    private static void reportResults(Minecraft arg, String string, boolean bl, boolean bl2) {
-      System.out.println("mine test end (dozer sim " + dozerMode + "): " + string);
+      JLog.out.println("mine test end (dozer sim " + dozerMode + "): " + string);
 
       for (String text : eventLog) {
-         System.out.println("mine log " + text);
+         JLog.out.println("mine log " + text);
       }
 
       for (MineArea gec2 : mines) {
-         System.out
+         JLog.out
             .println(
                "mine "
                   + gec2.id
@@ -334,7 +334,7 @@ public final class AutoMineSelfTest {
             );
       }
 
-      System.out
+      JLog.out
          .println(
             String.format(
                Locale.ROOT,
@@ -346,7 +346,7 @@ public final class AutoMineSelfTest {
       list2.sort(Double::compare);
       double d5 = list2.isEmpty() ? 0.0 : (Double)list2.get(list2.size() - 1);
       double d2 = list2.isEmpty() ? 0.0 : (Double)list2.get((int)(list2.size() * 0.95));
-      System.out
+      JLog.out
          .println(
             String.format(
                Locale.ROOT, "mine turns (client ticks): p95 %.1f max %.1f deg/tick", d2, d5
@@ -361,7 +361,7 @@ public final class AutoMineSelfTest {
       double d6 = list.isEmpty() ? 0.0 : (Double)list.get(list.size() - 1);
       double d3 = list.isEmpty() ? 0.0 : (Double)list.get((int)(list.size() * 0.95));
       long l = list.stream().filter(double_ -> double_ > 30.0).count();
-      System.out
+      JLog.out
          .println(
             String.format(
                Locale.ROOT,
@@ -394,7 +394,7 @@ public final class AutoMineSelfTest {
          int i3 = 289 * MINE_DEPTH;
          int i2 = arg.player == null ? 0 : arg.player.getInventory().countItem(Items.DIAMOND) - startDiamonds;
          double d4 = leftMineSeconds;
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -417,7 +417,7 @@ public final class AutoMineSelfTest {
          check(entityHits == 0, "hit the mob standing in the way " + entityHits + " times");
       } else if (bl2) {
          MineArea gec4 = mines.get(0);
-         System.out
+         JLog.out
             .println(
                "mine diamonds: "
                   + gec4.minedDiamonds
@@ -457,7 +457,7 @@ public final class AutoMineSelfTest {
          string.contains("thrown=") && !string.contains("thrown=0"),
          "junk not thrown: " + string
       );
-      System.out
+      JLog.out
          .println(
             "mine test "
                + (failures == 0 ? "PASS" : "FAIL (" + failures + ")")
@@ -477,7 +477,7 @@ public final class AutoMineSelfTest {
    private static void check(boolean bl, String string) {
       if (!bl) {
          failures++;
-         System.out.println("mine test check failed: " + string);
+         JLog.out.println("mine test check failed: " + string);
       }
    }
 
@@ -580,7 +580,7 @@ public final class AutoMineSelfTest {
                for (MineArea var7x : mines) {
                   if (var7x.inMine(arg3)) {
                      if (TRACE) {
-                        System.out.println("srv broke " + arg3.toShortString() + " t=" + serverTicks);
+                        JLog.out.println("srv broke " + arg3.toShortString() + " t=" + serverTicks);
                      }
 
                      deepestY = Math.min(deepestY, arg3.getY());
@@ -698,7 +698,7 @@ public final class AutoMineSelfTest {
                            double d2 = Math.sqrt(var6x * var6x + var8x * var8x);
                            AutoMineSelfTest.packetTurns.add(d2);
                            if (d2 > 30.0) {
-                              System.out
+                              JLog.out
                                  .println(
                                     String.format(
                                        Locale.ROOT,
@@ -736,7 +736,7 @@ public final class AutoMineSelfTest {
                            () -> {
                               ServerPlayer var2x = minecraftServer.getPlayerList().getPlayerByName(AutoMineSelfTest.playerName);
                               BlockState var3x = var2x.level().getBlockState(playerActionC2SPacket2.getPos());
-                              System.out
+                              JLog.out
                                  .println(
                                     String.format(
                                        Locale.ROOT,
@@ -892,7 +892,7 @@ public final class AutoMineSelfTest {
                }
 
                if (serverTicks % 100L == 0L) {
-                  System.out
+                  JLog.out
                      .println(
                         "mine sweep t="
                            + serverTicks / 20.0
@@ -1187,7 +1187,7 @@ public final class AutoMineSelfTest {
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 

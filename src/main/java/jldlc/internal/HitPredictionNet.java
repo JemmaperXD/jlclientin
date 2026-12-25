@@ -230,7 +230,7 @@ public final class HitPredictionNet {
             byte[] bs = byteArrayOutputStream.toByteArray();
             AsyncFileWriter.later("TriggerBot network", () -> CloudStore.putBytes("hitnet", bs));
          } catch (Exception exception) {
-            System.out.println("can't save the TriggerBot network: " + exception);
+            JLog.out.println("can't save the TriggerBot network: " + exception);
          }
       }
    }
@@ -258,7 +258,7 @@ public final class HitPredictionNet {
                }
             }
          } catch (Exception exception) {
-            System.out.println("can't read the TriggerBot network: " + exception);
+            JLog.out.println("can't read the TriggerBot network: " + exception);
          }
 
          this.freshNet();

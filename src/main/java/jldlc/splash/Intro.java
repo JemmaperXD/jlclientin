@@ -1,5 +1,6 @@
 package jldlc.splash;
 
+import jldlc.internal.JLog;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.pipeline.BlendFunction;
@@ -623,7 +624,7 @@ public final class Intro {
             return true;
          } catch (Throwable throwable7) {
             this.failed = true;
-            System.out.println("intro failed: " + throwable7);
+            JLog.out.println("intro failed: " + throwable7);
             return false;
          }
       } else {

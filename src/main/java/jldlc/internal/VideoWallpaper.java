@@ -287,7 +287,7 @@ public final class VideoWallpaper {
          return true;
       } catch (Throwable throwable5) {
          this.failed = true;
-         System.out.println("video " + this.name + " can't be drawn: " + throwable5);
+         JLog.out.println("video " + this.name + " can't be drawn: " + throwable5);
          return false;
       }
    }

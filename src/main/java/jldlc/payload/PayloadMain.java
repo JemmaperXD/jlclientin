@@ -1,5 +1,6 @@
 package jldlc.payload;
 
+import jldlc.internal.JLog;
 import jldlc.Jldlc;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -63,7 +64,7 @@ public final class PayloadMain implements Runnable {
          try {
             unhook.run();
          } catch (Throwable throwable) {
-            System.out.println("[jldlc] unhook failed: " + throwable);
+            JLog.out.println("[jldlc] unhook failed: " + throwable);
          }
       }
    }

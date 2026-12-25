@@ -303,7 +303,7 @@ public final class EntityFxRenderer {
             outlineSkipped = bl;
          } catch (Throwable throwable) {
             skipFailed = true;
-            System.out.println("vanilla outline pass can't be skipped: " + throwable);
+            JLog.out.println("vanilla outline pass can't be skipped: " + throwable);
          }
       }
    }
@@ -433,7 +433,7 @@ public final class EntityFxRenderer {
             }
          } catch (Throwable throwable5) {
             disabled = true;
-            System.out.println("entity fx fade failed, turned off: " + throwable5);
+            JLog.out.println("entity fx fade failed, turned off: " + throwable5);
          }
       }
    }
@@ -487,7 +487,7 @@ public final class EntityFxRenderer {
                commandEncoder.clearColorTexture(framebuffer2.getColorTexture(), 0);
             } catch (Throwable throwable) {
                disabled = true;
-               System.out.println("entity fx failed, turned off: " + throwable);
+               JLog.out.println("entity fx failed, turned off: " + throwable);
             } finally {
                lastCount = 0;
             }
@@ -759,7 +759,7 @@ public final class EntityFxRenderer {
             return bl;
          } catch (Throwable throwable) {
             umd = true;
-            System.out.println("outline depth unavailable, transparency off: " + throwable);
+            JLog.out.println("outline depth unavailable, transparency off: " + throwable);
             return false;
          }
       } else {

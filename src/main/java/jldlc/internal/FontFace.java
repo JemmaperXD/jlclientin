@@ -418,7 +418,7 @@ public final class FontFace {
                vfk2 = GlyphAtlas.build(this.name, font2, this.size, f, this.extraCharset + this.extraChars, this.vdu);
             } catch (Throwable throwable) {
                this.failed = true;
-               System.out.println("font " + this.name + " unavailable, using vanilla text: " + throwable);
+               JLog.out.println("font " + this.name + " unavailable, using vanilla text: " + throwable);
                return null;
             }
 

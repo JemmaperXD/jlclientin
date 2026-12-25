@@ -298,7 +298,7 @@ public final class HudManager {
             return (Map<?, ?>)bossBarMapField.get(bossBarHud);
          } catch (Throwable throwable) {
             bossBarFailed = true;
-            System.out.println("boss bars unknown, the HUD won't step around them: " + throwable);
+            JLog.out.println("boss bars unknown, the HUD won't step around them: " + throwable);
             return null;
          }
       } else {

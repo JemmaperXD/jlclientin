@@ -131,7 +131,7 @@ public final class FarmSelfTest {
       }
 
       if (i == 146) {
-         System.out.println("farm test: " + (failures == 0 ? "ALL PASSED" : failures + " FAILED"));
+         JLog.out.println("farm test: " + (failures == 0 ? "ALL PASSED" : failures + " FAILED"));
          return true;
       } else {
          return false;
@@ -154,7 +154,7 @@ public final class FarmSelfTest {
             }
          }
 
-         System.out.println("farm test: no card for " + class_.getSimpleName());
+         JLog.out.println("farm test: no card for " + class_.getSimpleName());
          return null;
       } else {
          return null;
@@ -394,7 +394,7 @@ public final class FarmSelfTest {
          boolean flag = text.chars().anyMatch(i -> i >= 1024 && i <= 1279);
          if (!flag) {
             i2++;
-            System.out
+            JLog.out
                .println(
                   "farm test: no Russian description for "
                      + module2.getName()
@@ -412,7 +412,7 @@ public final class FarmSelfTest {
          failures++;
       }
 
-      System.out
+      JLog.out
          .println(
             "farm test "
                + (bl ? "PASS " : "FAIL ")
@@ -441,14 +441,14 @@ public final class FarmSelfTest {
    }
 
    private static void snapshot(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

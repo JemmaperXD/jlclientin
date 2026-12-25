@@ -111,7 +111,7 @@ public final class VisualSelfTest {
             break;
          case 100:
             snapshot(arg, "v05b-esp-lightning");
-            System.out.println("visual esp cpu " + format(TargetESP.cpuMicros()) + " us/frame");
+            JLog.out.println("visual esp cpu " + format(TargetESP.cpuMicros()) + " us/frame");
             break;
          case 101:
             targetESP.setEnabled(false);
@@ -260,7 +260,7 @@ public final class VisualSelfTest {
             Module module4 = module.getByName("Zoom");
             ((EnumSetting)findSetting(module4, "Press")).set("Hold");
             module4.setEnabled(false);
-            System.out.println("visual zoom back: fov " + arg.options.fov().get());
+            JLog.out.println("visual zoom back: fov " + arg.options.fov().get());
             break;
          case 256:
             targetPlayer = spawnFakePlayer(arg, "Dream", 3.2, 0.0);
@@ -276,7 +276,7 @@ public final class VisualSelfTest {
             break;
          case 276:
             snapshot(arg, "v16-freecam");
-            System.out
+            JLog.out
                .println(
                   "visual freecam: camera "
                      + arg.getCameraEntity().getClass().getSimpleName()
@@ -300,7 +300,7 @@ public final class VisualSelfTest {
             break;
          case 295:
             snapshot(arg, "v17-freelook");
-            System.out
+            JLog.out
                .println(
                   "visual freelook: body yaw "
                      + format(arg.player.yBodyRot)
@@ -408,7 +408,7 @@ public final class VisualSelfTest {
                } else if (i4 == 79) {
                   double d = (System.nanoTime() - perfStartNanos) / 1.0E9;
                   double d2 = d * 1000.0 / Math.max(1L, frameCount);
-                  System.out
+                  JLog.out
                      .println(
                         "visual cost "
                            + text3
@@ -528,13 +528,13 @@ public final class VisualSelfTest {
    }
 
    private static void snapshot(Minecraft arg, String string) {
-      System.out.println("self test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

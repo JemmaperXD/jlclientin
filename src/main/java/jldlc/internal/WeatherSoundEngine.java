@@ -230,11 +230,11 @@ public final class WeatherSoundEngine {
 
             if (throwable3 instanceof LinkageError || throwable3 instanceof NullPointerException || throwable3 instanceof UnsupportedOperationException) {
                disabled = true;
-               System.out.println("weather sounds unavailable: " + throwable3);
+               JLog.out.println("weather sounds unavailable: " + throwable3);
                break;
             }
 
-            System.out.println("weather sound failed: " + throwable3);
+            JLog.out.println("weather sound failed: " + throwable3);
 
             try {
                Thread.sleep(3000L);
@@ -334,7 +334,7 @@ public final class WeatherSoundEngine {
             }
          }
       } catch (Exception exception) {
-         System.out.println("can't load weather sound " + string + ": " + exception);
+         JLog.out.println("can't load weather sound " + string + ": " + exception);
          return null;
       }
    }

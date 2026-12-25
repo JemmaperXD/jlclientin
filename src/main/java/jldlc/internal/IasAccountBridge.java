@@ -52,7 +52,7 @@ public final class IasAccountBridge {
          IAS.disclaimersStorage();
          IAS.saveStorage();
       } catch (Throwable throwable) {
-         System.out.println("IAS can't save the accounts: " + throwable);
+         JLog.out.println("IAS can't save the accounts: " + throwable);
       }
    }
 

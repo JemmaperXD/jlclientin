@@ -1,5 +1,6 @@
 package jldlc.modules.render;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.NumberSetting;
 import jldlc.internal.PhysicsItemRenderer;
 import jldlc.modules.Category;
@@ -73,7 +74,7 @@ public class ItemPhysics extends Module {
             EntityRendererRegistry.register(EntityType.ITEM, PhysicsItemRenderer::new);
             arg.getEntityRenderDispatcher().onResourceManagerReload(arg.getResourceManager());
          } catch (Throwable throwable) {
-            System.out.println("item physics unavailable: " + throwable);
+            JLog.out.println("item physics unavailable: " + throwable);
          }
       }
    }

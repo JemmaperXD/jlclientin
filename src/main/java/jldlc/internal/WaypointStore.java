@@ -215,7 +215,7 @@ public final class WaypointStore {
                   }
                }
             } catch (Exception exception) {
-               System.out.println("can't read waypoints: " + exception);
+               JLog.out.println("can't read waypoints: " + exception);
             }
          }
       }

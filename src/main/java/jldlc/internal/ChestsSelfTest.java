@@ -100,7 +100,7 @@ public final class ChestsSelfTest {
       }
 
       if (i == 60) {
-         System.out
+         JLog.out
             .println(
                "chest stealer: screen="
                   + (arg.screen == null ? "closed" : "open")
@@ -154,7 +154,7 @@ public final class ChestsSelfTest {
 
       if (i == 110) {
          snapshot(arg, "chest-sorter-after");
-         System.out.println("chest sorter: " + describeSlots(arg));
+         JLog.out.println("chest sorter: " + describeSlots(arg));
          arg.setScreen(null);
          setModuleEnabled(module, "ChestSorter", false);
       }
@@ -198,7 +198,7 @@ public final class ChestsSelfTest {
       }
 
       if (i == 150) {
-         System.out
+         JLog.out
             .println(
                "chest looter: screen="
                   + (arg.screen == null ? "closed" : "open")
@@ -247,7 +247,7 @@ public final class ChestsSelfTest {
          }
 
          List list = readMessages(chatHud2);
-         System.out
+         JLog.out
             .println(
                "chat tweaks: kept "
                   + list.size()
@@ -262,7 +262,7 @@ public final class ChestsSelfTest {
       }
 
       if (i == 166 || i == 169) {
-         System.out
+         JLog.out
             .println(
                "chat tweaks screen at "
                   + i
@@ -281,12 +281,12 @@ public final class ChestsSelfTest {
          double d = (Double)arg.options.chatScale().get();
          int i3 = (int)Math.floor((arg.getWindow().getGuiScaledHeight() - 40) / d);
          Object obj = method.invoke(null, 20.0, (i3 - 4) * d);
-         System.out.println("chat tweaks copy: '" + obj + "'");
+         JLog.out.println("chat tweaks copy: '" + obj + "'");
          arg.setScreen(null);
          ChatComponent chatHud = arg.gui.getChat();
          chatHud.clearMessages(true);
          chatHud.rescaleChat();
-         System.out.println("chat tweaks after clear: " + readMessages(chatHud).size() + " messages");
+         JLog.out.println("chat tweaks after clear: " + readMessages(chatHud).size() + " messages");
          setModuleEnabled(module, "ChatTweaks", false);
       }
 
@@ -302,7 +302,7 @@ public final class ChestsSelfTest {
          Entity entity = arg.hitResult instanceof EntityHitResult entityHitResult ? entityHitResult.getEntity() : null;
          Module module3 = module.getByName("TriggerBot");
          Object obj2 = invokeModule(module3, "findTarget", arg);
-         System.out
+         JLog.out
             .println(
                "through friends: crosshair on "
                   + describeEntity(entity)
@@ -368,7 +368,7 @@ public final class ChestsSelfTest {
             }
          }
 
-         System.out.println("chest test: no " + arg2 + " to hover");
+         JLog.out.println("chest test: no " + arg2 + " to hover");
       }
    }
 
@@ -498,13 +498,13 @@ public final class ChestsSelfTest {
    }
 
    private static void snapshot(Minecraft arg, String string) {
-      System.out.println("self test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

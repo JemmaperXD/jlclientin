@@ -129,7 +129,7 @@ public final class SoulEspGlassSelfTest {
          setEnumSetting(module2, "Style", "Angel");
          sendCommand(arg, "fill ~-5 ~ ~8 ~5 ~5 ~8 minecraft:air");
          HudManager.TARGET.enabled.set(true);
-         System.out
+         JLog.out
             .println(
                "glass test "
                   + (glassTicks > 100 ? "PASS" : "FAIL")
@@ -207,13 +207,13 @@ public final class SoulEspGlassSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out.println("self test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

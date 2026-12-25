@@ -87,12 +87,12 @@ public final class LookSelfTest {
             default:
                MenuStyleSettings.reset();
                setField("pickerOpen", false);
-               System.out.println("look test PASS");
+               JLog.out.println("look test PASS");
                arg.stop();
                tickCounter = Integer.MIN_VALUE;
          }
       } catch (Throwable throwable) {
-         System.out.println("look test FAIL: " + throwable);
+         JLog.out.println("look test FAIL: " + throwable);
          throwable.printStackTrace();
          arg.stop();
          tickCounter = Integer.MIN_VALUE;
@@ -106,7 +106,7 @@ public final class LookSelfTest {
    }
 
    private static void grabShot(Minecraft arg, String string) {
-      System.out.println("look test " + string);
+      JLog.out.println("look test " + string);
       Screenshot.grab(arg.gameDirectory, "jldlc-" + string + ".png", arg.getMainRenderTarget(), 1, argx -> {});
    }
 }

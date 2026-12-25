@@ -176,7 +176,7 @@ public final class MenuAvatars {
                uok2 = GpuImage.upload("avatar " + text, cropAndScale(bufferedImage, i), false);
             } catch (Throwable throwable) {
                failedSlots.add(string);
-               System.out.println("avatar " + string + " unavailable: " + throwable);
+               JLog.out.println("avatar " + string + " unavailable: " + throwable);
                return null;
             }
 

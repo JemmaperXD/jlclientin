@@ -29,7 +29,7 @@ public final class AnimationsSelfTest {
                }
             }
 
-            System.out.println("anim test: Animations on = " + module.isEnabled());
+            JLog.out.println("anim test: Animations on = " + module.isEnabled());
             break;
          case 20:
             arg.options.keyPlayerList.setDown(true);
@@ -91,7 +91,7 @@ public final class AnimationsSelfTest {
             break;
          case 170:
             arg.setScreen(null);
-            System.out.println("anim test PASS");
+            JLog.out.println("anim test PASS");
             return true;
       }
 
@@ -103,7 +103,7 @@ public final class AnimationsSelfTest {
    }
 
    private static void snapshot(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println(
             "self test "
                + string

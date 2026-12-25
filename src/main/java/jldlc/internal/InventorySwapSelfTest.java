@@ -315,7 +315,7 @@ public final class InventorySwapSelfTest {
          case 160:
             KeyCodes.simulated = null;
             simulatedKeys.clear();
-            System.out
+            JLog.out
                .println(
                   "totem test "
                      + (failures == 0 ? "PASS" : "FAIL (" + failures + ")")
@@ -726,7 +726,7 @@ public final class InventorySwapSelfTest {
             KeyCodes.simulated = null;
             simulatedKeys.clear();
             attacking = false;
-            System.out
+            JLog.out
                .println(
                   "tool test "
                      + (failures == 0 ? "PASS" : "FAIL (" + failures + ")")
@@ -861,7 +861,7 @@ public final class InventorySwapSelfTest {
 
    private static void trace(Minecraft arg, String string, int i) {
       LocalPlayer player = arg.player;
-      System.out
+      JLog.out
          .println(
             "swap "
                + string
@@ -909,7 +909,7 @@ public final class InventorySwapSelfTest {
    private static void check(String string, boolean bl, String string2) {
       if (!bl) {
          failures++;
-         System.out.println("swap " + string + " FAIL " + string2);
+         JLog.out.println("swap " + string + " FAIL " + string2);
       }
    }
 
@@ -919,7 +919,7 @@ public final class InventorySwapSelfTest {
 
    private static void report(String string, boolean bl) {
       recording = false;
-      System.out
+      JLog.out
          .println(
             "swap "
                + string
@@ -932,7 +932,7 @@ public final class InventorySwapSelfTest {
          );
       if (bl == (clicks.get() == 0)) {
          failures++;
-         System.out
+         JLog.out
             .println(
                "swap "
                   + string
@@ -945,7 +945,7 @@ public final class InventorySwapSelfTest {
 
       if (violations.get() != 0) {
          failures++;
-         System.out.println("swap " + string + " FAIL MultiActions would flag");
+         JLog.out.println("swap " + string + " FAIL MultiActions would flag");
       }
    }
 

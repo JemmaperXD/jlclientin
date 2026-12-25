@@ -58,7 +58,7 @@ public final class ClientAudioDevice {
             }
 
             String text = ALC10.alcGetString(l, 4101);
-            System.out
+            JLog.out
                .println(
                   "client sounds on their own output: "
                      + text

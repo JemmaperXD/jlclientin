@@ -101,10 +101,10 @@ public final class SummerSkySelfTest {
          if (!located) {
             return false;
          } else if (forestPos == null) {
-            System.out.println("summersky: no forest found");
+            JLog.out.println("summersky: no forest found");
             return true;
          } else {
-            System.out.println("summersky at " + forestPos.toShortString());
+            JLog.out.println("summersky at " + forestPos.toShortString());
             teleportTo(arg, 2);
             runCommand(arg, "time set 6000");
             ((EnumSetting)findSetting(module, "Season")).set("Summer");
@@ -132,7 +132,7 @@ public final class SummerSkySelfTest {
          }
 
          if (i2 == -1) {
-            System.out.println("summersky gpu " + CloudRenderer.gpuMillis() + " ms");
+            JLog.out.println("summersky gpu " + CloudRenderer.gpuMillis() + " ms");
          }
 
          for (MenuSceneCue haj2 : SHOTS) {
@@ -155,7 +155,7 @@ public final class SummerSkySelfTest {
                } else if (i2 == haj2.atTick - 2) {
                   look(arg, haj2.yawDeg, haj2.pitchDeg);
                } else if (i2 == haj2.atTick) {
-                  System.out
+                  JLog.out
                      .println(
                         "summersky " + haj2.sceneName + " gpu " + CloudRenderer.gpuMillis() + " ms"
                      );
@@ -221,7 +221,7 @@ public final class SummerSkySelfTest {
                forestPos = pos3;
             }
          } catch (Throwable throwable) {
-            System.out.println("summersky locate failed: " + throwable);
+            JLog.out.println("summersky locate failed: " + throwable);
          }
 
          located = true;
@@ -277,7 +277,7 @@ public final class SummerSkySelfTest {
    }
 
    private static void snapshot(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println(
             "self test "
                + string
@@ -286,7 +286,7 @@ public final class SummerSkySelfTest {
                + " fps"
          );
       Screenshot.grab(
-         arg.gameDirectory, "jldlc-" + string + ".png", arg.getMainRenderTarget(), 1, argx -> System.out.println("" + argx.getString())
+         arg.gameDirectory, "jldlc-" + string + ".png", arg.getMainRenderTarget(), 1, argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

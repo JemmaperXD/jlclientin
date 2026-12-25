@@ -156,13 +156,13 @@ public final class AssetPrefetcher {
                flag = false;
                break label94;
             } catch (Throwable throwable2) {
-               System.out.println("[jldlc] prefetch stopped: " + throwable2);
+               JLog.out.println("[jldlc] prefetch stopped: " + throwable2);
                flag = false;
             } finally {
                if (flag) {
                   executorService.shutdownNow();
                   finished = true;
-                  System.out
+                  JLog.out
                      .println(
                         "[jldlc] assets ready "
                            + progress()
@@ -175,7 +175,7 @@ public final class AssetPrefetcher {
 
             executorService.shutdownNow();
             finished = true;
-            System.out
+            JLog.out
                .println(
                   "[jldlc] assets ready "
                      + progress()
@@ -188,7 +188,7 @@ public final class AssetPrefetcher {
 
          executorService.shutdownNow();
          finished = true;
-         System.out
+         JLog.out
             .println(
                "[jldlc] assets ready "
                   + progress()
@@ -231,7 +231,7 @@ public final class AssetPrefetcher {
             }
          }
       } catch (Throwable throwable) {
-         System.out.println("[jldlc] cosmetics list unavailable: " + throwable);
+         JLog.out.println("[jldlc] cosmetics list unavailable: " + throwable);
       }
 
       return linkedHashSet;

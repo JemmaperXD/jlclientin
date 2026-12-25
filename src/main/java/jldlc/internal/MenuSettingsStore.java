@@ -99,7 +99,7 @@ public final class MenuSettingsStore {
             return;
          }
       } catch (Exception exception) {
-         System.out.println("can't read menu settings: " + exception);
+         JLog.out.println("can't read menu settings: " + exception);
          return;
       }
 
@@ -276,7 +276,7 @@ public final class MenuSettingsStore {
          );
          CloudStore.put("gui", byteArrayOutputStream.toString(StandardCharsets.ISO_8859_1));
       } catch (Exception exception) {
-         System.out.println("can't save menu settings: " + exception);
+         JLog.out.println("can't save menu settings: " + exception);
       }
    }
 }

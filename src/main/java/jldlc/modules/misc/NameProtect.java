@@ -1,5 +1,6 @@
 package jldlc.modules.misc;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.StringSetting;
 import jldlc.internal.FriendEntry;
@@ -113,13 +114,13 @@ public class NameProtect extends Module {
                }
             });
          } catch (Throwable throwable2) {
-            System.out.println("[jldlc] name protect: chat hooks unavailable: " + throwable2);
+            JLog.out.println("[jldlc] name protect: chat hooks unavailable: " + throwable2);
          }
 
          try {
             ItemTooltipCallback.EVENT.register((ItemTooltipCallback)(arg, arg2, arg3, list) -> protectTooltip(arg, list));
          } catch (Throwable throwable) {
-            System.out
+            JLog.out
                .println("[jldlc] name protect: tooltip hook unavailable: " + throwable);
          }
       }

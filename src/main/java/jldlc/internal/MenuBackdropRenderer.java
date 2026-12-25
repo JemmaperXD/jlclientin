@@ -37,7 +37,7 @@ public final class MenuBackdropRenderer extends PanoramaRenderer {
             }
          } catch (Throwable throwable) {
             failed = true;
-            System.out.println("menu backdrop unavailable, vanilla panorama stays: " + throwable);
+            JLog.out.println("menu backdrop unavailable, vanilla panorama stays: " + throwable);
          }
       }
    }
@@ -122,7 +122,7 @@ public final class MenuBackdropRenderer extends PanoramaRenderer {
                }
             } catch (Throwable throwable) {
                failed = true;
-               System.out.println("menu backdrop failed, back to the panorama: " + throwable);
+               JLog.out.println("menu backdrop failed, back to the panorama: " + throwable);
                super.render(arg, i, j, bl);
             }
          }

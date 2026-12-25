@@ -81,7 +81,7 @@ public final class TrainingCoordinator {
             }
          });
       } catch (Throwable throwable) {
-         System.out.println("mine recording hooks unavailable: " + throwable);
+         JLog.out.println("mine recording hooks unavailable: " + throwable);
       }
    }
 
@@ -601,7 +601,7 @@ public final class TrainingCoordinator {
                   tct2.error = tmt2.code;
                } catch (Throwable throwable) {
                   tct2.error = "error";
-                  System.out.println("neuro training failed: " + throwable);
+                  JLog.out.println("neuro training failed: " + throwable);
                   throwable.printStackTrace();
                }
 
@@ -649,7 +649,7 @@ public final class TrainingCoordinator {
             arg.error = tmt2.code;
          } catch (Throwable throwable) {
             arg.error = "error";
-            System.out.println("mine training failed: " + throwable);
+            JLog.out.println("mine training failed: " + throwable);
             throwable.printStackTrace();
          }
 
@@ -693,7 +693,7 @@ public final class TrainingCoordinator {
             arg.error = tmt2.code;
          } catch (Throwable throwable) {
             arg.error = "error";
-            System.out.println("walk training failed: " + throwable);
+            JLog.out.println("walk training failed: " + throwable);
             throwable.printStackTrace();
          }
 
@@ -725,7 +725,7 @@ public final class TrainingCoordinator {
                   arg.set("data.stamp", text);
                   arg.save();
                } catch (Throwable throwable) {
-                  System.out.println("neuro data analysis failed: " + throwable);
+                  JLog.out.println("neuro data analysis failed: " + throwable);
                } finally {
                   analyzing = null;
                }

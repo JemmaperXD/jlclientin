@@ -120,7 +120,7 @@ public final class SoundFileStore {
          scanState = new SoundScanState(text5, Map.copyOf(map), List.copyOf(list2));
          scanVersion++;
          if (!list.isEmpty()) {
-            System.out.println("sound files: " + map.keySet());
+            JLog.out.println("sound files: " + map.keySet());
          }
 
          return true;
@@ -178,7 +178,7 @@ public final class SoundFileStore {
          }
       } catch (Exception exception) {
          if (reportedErrors.add(path.getFileName() + "|" + exception.getMessage())) {
-            System.out.println("can't play " + path.getFileName() + ": " + exception.getMessage());
+            JLog.out.println("can't play " + path.getFileName() + ": " + exception.getMessage());
          }
 
          return null;

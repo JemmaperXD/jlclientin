@@ -1,5 +1,6 @@
 package jldlc.modules.render;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.EnumSetting;
 import jldlc.config.settings.KeybindSetting;
@@ -181,7 +182,7 @@ public class Zoom extends Module {
                originalScrollCallback = gLFWScrollCallback;
                hookedWindow = l;
             } catch (Throwable throwable) {
-               System.out
+               JLog.out
                   .println("[jldlc] wheel hook: " + throwable);
                hookedWindow = l;
             }

@@ -52,7 +52,7 @@ public final class VideoSelfTest {
       try {
          runStep(arg);
       } catch (Throwable throwable) {
-         System.out.println("video test FAIL: " + throwable);
+         JLog.out.println("video test FAIL: " + throwable);
          throwable.printStackTrace();
          step = 99;
          arg.stop();
@@ -119,7 +119,7 @@ public final class VideoSelfTest {
             } else if (subStep == 1 && quietSeconds(arg, "gui photo", 2.0F, 4)) {
                WallpaperManager.select(savedTab);
                arg.setScreen(null);
-               System.out.println("video test PASS");
+               JLog.out.println("video test PASS");
                step = 99;
                arg.stop();
             }
@@ -198,7 +198,7 @@ public final class VideoSelfTest {
             long l = operatingSystemMXBean.getProcessCpuTime();
             long l2 = System.nanoTime();
             if (lastCpuNanos > 0L) {
-               System.out
+               JLog.out
                   .println(
                      "video test quiet "
                         + string
@@ -236,7 +236,7 @@ public final class VideoSelfTest {
    }
 
    private static void capture(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println(
             "video test "
                + string

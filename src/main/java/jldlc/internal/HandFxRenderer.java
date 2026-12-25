@@ -165,7 +165,7 @@ public final class HandFxRenderer {
                   }
                } catch (Throwable throwable7) {
                   failed = true;
-                  System.out.println("hand shader failed, turned off: " + throwable7);
+                  JLog.out.println("hand shader failed, turned off: " + throwable7);
                }
             }
          }

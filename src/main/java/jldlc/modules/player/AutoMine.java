@@ -1,5 +1,6 @@
 package jldlc.modules.player;
 
+import jldlc.internal.JLog;
 import jldlc.Jldlc;
 import jldlc.config.settings.ActionButtonsSetting;
 import jldlc.config.settings.BoolSetting;
@@ -776,7 +777,7 @@ public class AutoMine extends Module {
                   this.tickState(arg, player, l);
                }
             } catch (RuntimeException runtimeException) {
-               System.out.println("AutoMine: " + runtimeException);
+               JLog.out.println("AutoMine: " + runtimeException);
                runtimeException.printStackTrace();
                this.walker.stop(arg);
                this.supplyRoutine.stop(arg);
@@ -2026,7 +2027,7 @@ public class AutoMine extends Module {
       if (this.botDriver != null) {
          this.botDriver.report("AutoMine: " + string, true);
       } else {
-         System.out.println("AutoMine: " + string);
+         JLog.out.println("AutoMine: " + string);
          HudManager.alert(this.getName(), string, arg, true);
       }
    }

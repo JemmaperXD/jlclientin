@@ -115,7 +115,7 @@ public final class BloomGradePass {
                runPass(commandEncoder, ShaderPipelineCatalog.BLUR_COPY, colorView, gpuTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             } catch (Throwable throwable5) {
                failed = true;
-               System.out.println("grading failed: " + throwable5);
+               JLog.out.println("grading failed: " + throwable5);
             }
          }
       }

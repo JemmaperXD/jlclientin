@@ -153,7 +153,7 @@ public final class NeuroAimSelfTest {
                   }
 
                   if (i4 >= recordTicks) {
-                     System.out
+                     JLog.out
                         .println(
                            "neuro test recorder: hits "
                               + TrainingCoordinator.recorder().hits
@@ -165,7 +165,7 @@ public final class NeuroAimSelfTest {
                               + pauseCounts
                         );
                      TrainingCoordinator.stop();
-                     System.out.println("neuro test " + humanStats.report());
+                     JLog.out.println("neuro test " + humanStats.report());
                      TrainingCoordinator.train(profile);
                      nextPhase(i);
                   }
@@ -173,7 +173,7 @@ public final class NeuroAimSelfTest {
                case 2:
                   TrainingJob tct2 = TrainingCoordinator.job();
                   if ((i - phaseStartTick) % 100 == 0) {
-                     System.out
+                     JLog.out
                         .println(
                            "neuro test training "
                               + tct2.progress.phase
@@ -188,12 +188,12 @@ public final class NeuroAimSelfTest {
 
                   if (tct2.done) {
                      if (tct2.result == null) {
-                        System.out.println("neuro test FAIL training: " + tct2.error);
+                        JLog.out.println("neuro test FAIL training: " + tct2.error);
                         return true;
                      }
 
                      AimModel tck2 = tct2.result;
-                     System.out
+                     JLog.out
                         .println(
                            String.format(
                               Locale.ROOT,
@@ -253,9 +253,9 @@ public final class NeuroAimSelfTest {
                   }
 
                   if (i2 >= 1600) {
-                     System.out.println("neuro test " + humanStats.report());
-                     System.out.println("neuro test " + modelStats.report());
-                     System.out
+                     JLog.out.println("neuro test " + humanStats.report());
+                     JLog.out.println("neuro test " + modelStats.report());
+                     JLog.out
                         .println(
                            String.format(
                               Locale.ROOT,
@@ -269,7 +269,7 @@ public final class NeuroAimSelfTest {
                      NeuroAim.get().setEnabled(false);
                      aimAssist().setEnabled(false);
                      boolean flag = modelStats.overshoots <= Math.max(2, humanStats.overshoots / 4) && modelStats.acquired >= modelStats.episodes * 0.8 && modelStats.offGrid == 0;
-                     System.out
+                     JLog.out
                         .println(
                            "neuro test "
                               + (flag ? "PASS" : "CHECK")
@@ -583,13 +583,13 @@ public final class NeuroAimSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out.println("self test " + string);
+      JLog.out.println("self test " + string);
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

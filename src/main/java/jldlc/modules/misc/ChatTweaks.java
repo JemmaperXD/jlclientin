@@ -1,5 +1,6 @@
 package jldlc.modules.misc;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.NumberSetting;
 import jldlc.internal.HudManager;
@@ -64,7 +65,7 @@ public class ChatTweaks extends Module {
             }
          }));
       } catch (Throwable throwable) {
-         System.out.println("join event unavailable, kept chat shows on the next message: " + throwable);
+         JLog.out.println("join event unavailable, kept chat shows on the next message: " + throwable);
       }
    }
 
@@ -127,7 +128,7 @@ public class ChatTweaks extends Module {
          patchedChat = arg;
       } catch (Throwable throwable) {
          failed = true;
-         System.out.println("chat tweaks unavailable: " + throwable);
+         JLog.out.println("chat tweaks unavailable: " + throwable);
       }
    }
 

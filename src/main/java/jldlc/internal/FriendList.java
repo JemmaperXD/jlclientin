@@ -235,7 +235,7 @@ public final class FriendList {
                   }
                }
             } catch (Exception exception) {
-               System.out.println("can't read friends: " + exception);
+               JLog.out.println("can't read friends: " + exception);
             }
          }
       }

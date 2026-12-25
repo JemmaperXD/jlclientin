@@ -136,7 +136,7 @@ public final class GuiThemeSearchSelfTest {
 
    private static void searchAll(Minecraft arg) throws Exception {
       if (!(arg.screen instanceof ClickGuiScreen clickGuiScreen)) {
-         System.out.println("search test: no menu");
+         JLog.out.println("search test: no menu");
       } else {
          Method method2 = ClickGuiScreen.class.getDeclaredMethod("setSearch", String.class);
          method2.setAccessible(true);
@@ -158,7 +158,7 @@ public final class GuiThemeSearchSelfTest {
                list.add(field2.get(obj) + (flag ? " (open)" : ""));
             }
 
-            System.out
+            JLog.out
                .println(
                   "search '"
                      + text
@@ -203,13 +203,13 @@ public final class GuiThemeSearchSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out.println("self test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

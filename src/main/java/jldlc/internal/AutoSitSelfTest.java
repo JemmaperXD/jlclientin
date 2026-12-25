@@ -67,7 +67,7 @@ public final class AutoSitSelfTest {
          sitController = new MinerWalker();
          sitController.onSit(() -> arg.getConnection().sendCommand("sit"));
          sitController.park(MineBounds.empty(stairsPos), stairsPos, true);
-         System.out
+         JLog.out
             .println(
                "sit test: stairs at "
                   + stairsPos.toShortString()
@@ -86,7 +86,7 @@ public final class AutoSitSelfTest {
          sitController.startTick(arg, player3);
          sitController.endTick(arg, player3, gwy);
          if (i % 10 == 0) {
-            System.out
+            JLog.out
                .println(
                   "sit test t="
                      + i
@@ -111,7 +111,7 @@ public final class AutoSitSelfTest {
          return false;
       } else {
          boolean flag = riddenTick > 0 && sitCount.get() >= 1 && sitPos != null && (sitPos.equals(stairsPos) || sitPos.equals(stairsPos.above()));
-         System.out
+         JLog.out
             .println(
                "sit test: /sit sent "
                   + sitCount.get()
@@ -121,7 +121,7 @@ public final class AutoSitSelfTest {
                   + stairsPos.toShortString()
                   + ")"
             );
-         System.out.println("sit test " + (flag ? "PASS" : "FAIL"));
+         JLog.out.println("sit test " + (flag ? "PASS" : "FAIL"));
          if (sitController != null) {
             sitController.stop(arg);
          }

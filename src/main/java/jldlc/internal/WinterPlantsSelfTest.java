@@ -87,7 +87,7 @@ public final class WinterPlantsSelfTest {
             WeatherRenderer.gpuMillis();
             break;
          case 70:
-            System.out.println("winterplants gpu day " + WeatherRenderer.gpuMillis() + " ms");
+            JLog.out.println("winterplants gpu day " + WeatherRenderer.gpuMillis() + " ms");
             aimAndSnap(arg, 0.0F, 28.0F, "day", i);
             break;
          case 85:
@@ -128,7 +128,7 @@ public final class WinterPlantsSelfTest {
             WeatherRenderer.gpuMillis();
             break;
          case 200:
-            System.out.println("winterplants gpu night " + WeatherRenderer.gpuMillis() + " ms");
+            JLog.out.println("winterplants gpu night " + WeatherRenderer.gpuMillis() + " ms");
             aimAndSnap(arg, 0.0F, 20.0F, "night-mobs", i);
             break;
          case 215:
@@ -149,7 +149,7 @@ public final class WinterPlantsSelfTest {
             WeatherRenderer.gpuMillis();
             break;
          case 274:
-            System.out.println("winterplants gpu day2 " + WeatherRenderer.gpuMillis() + " ms");
+            JLog.out.println("winterplants gpu day2 " + WeatherRenderer.gpuMillis() + " ms");
             break;
          case 275:
             module.setEnabled(false);
@@ -188,13 +188,13 @@ public final class WinterPlantsSelfTest {
    }
 
    private static void snap(Minecraft arg, String string) {
-      System.out.println("self test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

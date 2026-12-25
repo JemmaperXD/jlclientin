@@ -58,7 +58,7 @@ public final class LogoTextureCache {
                uok2 = GpuImage.upload("logo " + i, buildMip(sourceImage, i), false, true);
             } catch (Throwable throwable) {
                failed = true;
-               System.out.println("logo unavailable: " + throwable);
+               JLog.out.println("logo unavailable: " + throwable);
                return null;
             }
 

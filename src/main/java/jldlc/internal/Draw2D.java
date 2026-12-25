@@ -681,7 +681,7 @@ public final class Draw2D {
 
          if (renderStateField == null) {
             renderStateFieldMissing = true;
-            System.out.println("DrawContext render state field not found");
+            JLog.out.println("DrawContext render state field not found");
          }
       }
 

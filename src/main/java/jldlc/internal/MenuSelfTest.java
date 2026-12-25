@@ -54,7 +54,7 @@ public final class MenuSelfTest {
       try {
          runStep(arg);
       } catch (Throwable throwable) {
-         System.out.println("menu test FAIL: " + throwable);
+         JLog.out.println("menu test FAIL: " + throwable);
          throwable.printStackTrace();
          step = 99;
          arg.stop();
@@ -65,7 +65,7 @@ public final class MenuSelfTest {
       switch (step) {
          case 0:
             if (tickCount % 100 == 0) {
-               System.out
+               JLog.out
                   .println(
                      "menu test waiting: overlay "
                         + arg.getOverlay()
@@ -92,7 +92,7 @@ public final class MenuSelfTest {
             }
 
             if (arg.getOverlay() == null && arg.screen instanceof WelcomeScreen) {
-               System.out.println("menu test intro over after " + elapsed() + " s");
+               JLog.out.println("menu test intro over after " + elapsed() + " s");
                resetTimer();
                step = 2;
             } else if (elapsed() > 15.0F) {
@@ -222,7 +222,7 @@ public final class MenuSelfTest {
             }
 
             if (subStep >= fs.length && !(arg.getOverlay() instanceof JldlcSplash)) {
-               System.out.println("menu test PASS, reload gone after " + elapsed() + " s");
+               JLog.out.println("menu test PASS, reload gone after " + elapsed() + " s");
                step = 99;
                arg.stop();
             } else if (elapsed() > 12.0F) {
@@ -301,7 +301,7 @@ public final class MenuSelfTest {
    }
 
    private static void capture(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println("menu test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(arg.gameDirectory, "jldlc-" + string + ".png", arg.getMainRenderTarget(), 1, argx -> {});
    }

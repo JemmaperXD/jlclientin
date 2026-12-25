@@ -27,10 +27,10 @@ public final class DevInjectRunner {
             () -> {
                sleep(l);
                long var4x = System.currentTimeMillis();
-               System.out.println("dev inject: start() off the game's thread");
+               JLog.out.println("dev inject: start() off the game's thread");
                mod.start();
                mod.injected();
-               System.out
+               JLog.out
                   .println(
                      "dev inject: start() + injected() returned after "
                         + (System.currentTimeMillis() - var4x)

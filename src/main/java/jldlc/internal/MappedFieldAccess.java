@@ -18,7 +18,7 @@ public final class MappedFieldAccess {
          field2.setAccessible(true);
          return field2;
       } catch (RuntimeException | ReflectiveOperationException reflectiveOperationException) {
-         System.out
+         JLog.out
             .println("field " + string + "." + string2 + " not found: " + reflectiveOperationException);
          return null;
       }

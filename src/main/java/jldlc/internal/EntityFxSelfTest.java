@@ -206,14 +206,14 @@ public final class EntityFxSelfTest {
    }
 
    private static void snap(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

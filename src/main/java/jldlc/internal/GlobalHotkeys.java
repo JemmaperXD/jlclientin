@@ -69,7 +69,7 @@ public final class GlobalHotkeys {
             try {
                hzq2.action.run();
             } catch (RuntimeException runtimeException) {
-               System.out.println("hotkey " + hzq2.name + " failed: " + runtimeException);
+               JLog.out.println("hotkey " + hzq2.name + " failed: " + runtimeException);
             }
          }
       }

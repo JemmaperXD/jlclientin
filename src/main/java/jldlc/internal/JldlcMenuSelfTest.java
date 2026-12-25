@@ -104,12 +104,12 @@ public final class JldlcMenuSelfTest {
                }
 
                MenuStyleSettings.reset();
-               System.out.println("menu test PASS");
+               JLog.out.println("menu test PASS");
                arg.stop();
                ticks = Integer.MIN_VALUE;
          }
       } catch (Throwable throwable) {
-         System.out.println("menu test FAIL: " + throwable);
+         JLog.out.println("menu test FAIL: " + throwable);
          throwable.printStackTrace();
          arg.stop();
          ticks = Integer.MIN_VALUE;
@@ -129,7 +129,7 @@ public final class JldlcMenuSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out.println("menu test " + string);
+      JLog.out.println("menu test " + string);
       Screenshot.grab(arg.gameDirectory, "jldlc-" + string + ".png", arg.getMainRenderTarget(), 1, argx -> {});
    }
 }

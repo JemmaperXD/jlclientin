@@ -41,7 +41,7 @@ public final class VanillaButtonSkin {
             ScreenEvents.beforeRender(arg).register((BeforeRender)(argx, arg2, i, j, f) -> wrapScreenWidgets(argx));
          } catch (Throwable throwable) {
             disabled = true;
-            System.out.println("button skin off: " + throwable);
+            JLog.out.println("button skin off: " + throwable);
          }
       }
    }

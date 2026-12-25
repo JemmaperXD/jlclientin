@@ -56,7 +56,7 @@ public final class HudProfiler {
          }
 
          stringBuilder.append(String.format(Locale.ROOT, "%n    %8.1f  total", d));
-         System.out.println(stringBuilder);
+         JLog.out.println(stringBuilder);
       }
    }
 }

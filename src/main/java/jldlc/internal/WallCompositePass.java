@@ -97,7 +97,7 @@ public final class WallCompositePass {
                return null;
             }
          } catch (Throwable throwable5) {
-            System.out.println("composite failed: " + throwable5);
+            JLog.out.println("composite failed: " + throwable5);
             return null;
          }
       }

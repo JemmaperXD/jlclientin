@@ -184,7 +184,7 @@ public final class AuraStandsSelfTest {
          }
 
          KillAura.useStudio(useProfile1 ? null : tiq2);
-         System.out
+         JLog.out
             .println(
                "aura stands test: "
                   + (useProfile1 ? "Profile 1" : tiq2.name + " aura.f2m " + (tiq2.auraModel() != null))
@@ -341,7 +341,7 @@ public final class AuraStandsSelfTest {
       }
 
       double[] ds = AimSimilarityAnalyzer.onTarget(list);
-      System.out
+      JLog.out
          .println(
             String.format(
                Locale.ROOT,
@@ -355,7 +355,7 @@ public final class AuraStandsSelfTest {
          );
       double[] ds2 = AimSimilarityAnalyzer.overshootRates(list);
       reactionSamples.sort(Integer::compare);
-      System.out
+      JLog.out
          .println(
             String.format(
                Locale.ROOT,
@@ -371,7 +371,7 @@ public final class AuraStandsSelfTest {
          );
 
       for (String text : (Iterable<String>)(AimSimilarityAnalyzer.report(auraYawTurns, auraPitchTurns, list))) {
-         System.out.println("aura stands test " + text);
+         JLog.out.println("aura stands test " + text);
       }
    }
 

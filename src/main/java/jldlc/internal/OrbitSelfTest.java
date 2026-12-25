@@ -155,7 +155,7 @@ public final class OrbitSelfTest {
             PacketChannelHook.ensure(arg);
             Entity entity2 = findBot(arg);
             if (entity2 == null) {
-               System.out.println("orbit test FAIL no bot");
+               JLog.out.println("orbit test FAIL no bot");
                return true;
             } else {
                if (arg.mouseHandler.isMouseGrabbed()) {
@@ -199,7 +199,7 @@ public final class OrbitSelfTest {
                      lastAttackState = null;
                      readySinceTick = -1;
                      running = true;
-                     System.out.println("orbit phase " + gmx2.gmy);
+                     JLog.out.println("orbit phase " + gmx2.gmy);
                   }
 
                   if (--turnChangeCountdown <= 0) {
@@ -427,7 +427,7 @@ public final class OrbitSelfTest {
       }
 
       if (TRACE_ENABLED) {
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -482,7 +482,7 @@ public final class OrbitSelfTest {
             double d2 = gnl2.turns.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
             double d3 = gnl2.turns.isEmpty() ? 0.0 : gnl2.turns.get((int)(gnl2.turns.size() * 0.95));
             double d4 = gnl2.turns.isEmpty() ? 0.0 : gnl2.turns.get(gnl2.turns.size() - 1);
-            System.out
+            JLog.out
                .println(
                   String.format(
                      Locale.ROOT,
@@ -501,7 +501,7 @@ public final class OrbitSelfTest {
                      gnl2.ticks == 0 ? 0.0 : 100.0 * gnl2.aimedTicks / gnl2.ticks
                   )
                );
-            System.out
+            JLog.out
                .println(
                   String.format(
                      Locale.ROOT,
@@ -521,7 +521,7 @@ public final class OrbitSelfTest {
                      gnl2.jumpsChanceHit
                   )
                );
-            System.out
+            JLog.out
                .println(
                   String.format(
                      Locale.ROOT,
@@ -533,7 +533,7 @@ public final class OrbitSelfTest {
                      gnl2.nearTicks
                   )
                );
-            System.out
+            JLog.out
                .println(
                   String.format(
                      Locale.ROOT,
@@ -557,7 +557,7 @@ public final class OrbitSelfTest {
          }
       }
 
-      System.out
+      JLog.out
          .println(
             String.format(
                Locale.ROOT,

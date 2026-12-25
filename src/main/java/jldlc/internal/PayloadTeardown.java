@@ -99,7 +99,8 @@ public final class PayloadTeardown {
       }
 
       runQuietly(() -> Jldlc.getInstance().teardown());
-      System.out.println(
+      runQuietly(JLog::flush);
+      JLog.out.println(
          "[jldlc] payload disabled: events=" + events + " hud=" + hud + " renderers=" + renderers
       );
    }

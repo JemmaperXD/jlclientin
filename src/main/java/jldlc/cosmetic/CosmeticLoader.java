@@ -1,5 +1,6 @@
 package jldlc.cosmetic;
 
+import jldlc.internal.JLog;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -56,7 +57,7 @@ public final class CosmeticLoader {
                   out.add(parse(doc));
                }
             } catch (Throwable throwable) {
-               System.out.println("cosmetic " + id + " skipped: " + throwable);
+               JLog.out.println("cosmetic " + id + " skipped: " + throwable);
             }
          }
 
@@ -77,7 +78,7 @@ public final class CosmeticLoader {
 
          return json;
       } catch (Exception exception) {
-         System.out.println("can't read cosmetic " + name + ": " + exception);
+         JLog.out.println("can't read cosmetic " + name + ": " + exception);
          return null;
       }
    }
@@ -808,7 +809,7 @@ public final class CosmeticLoader {
             item.loaded = true;
          } catch (Throwable throwable) {
             item.failed = true;
-            System.out.println("cosmetic " + item.id + " textures failed: " + throwable);
+            JLog.out.println("cosmetic " + item.id + " textures failed: " + throwable);
          }
       }
    }
@@ -822,7 +823,7 @@ public final class CosmeticLoader {
 
          return nativeImage;
       } catch (Exception exception) {
-         System.out.println("can't read cosmetic texture " + name + ": " + exception);
+         JLog.out.println("can't read cosmetic texture " + name + ": " + exception);
          return null;
       }
    }

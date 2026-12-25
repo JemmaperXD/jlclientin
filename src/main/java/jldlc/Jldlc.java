@@ -1,5 +1,6 @@
 package jldlc;
 
+import jldlc.internal.JLog;
 import jldlc.config.ConfigManager;
 import jldlc.cosmetic.Cosmetics;
 import jldlc.gui.screens.ClickGuiScreen;
@@ -166,27 +167,27 @@ public final class Jldlc {
             EntityFxRenderer.endMain();
          });
       } catch (Throwable throwable12) {
-         System.out.println("[jldlc] world render hook unavailable: " + throwable12);
+         JLog.out.println("[jldlc] world render hook unavailable: " + throwable12);
       }
 
       try {
          Cosmetics.install();
       } catch (Throwable throwable11) {
-         System.out.println("[jldlc] cosmetics unavailable: " + throwable11);
+         JLog.out.println("[jldlc] cosmetics unavailable: " + throwable11);
       }
 
       try {
          WorldRenderEvents.AFTER_ENTITIES.register((AfterEntities)context -> EntityFxRenderer.afterEntities());
          EntityFxRenderer.fadeHookReady();
       } catch (Throwable throwable10) {
-         System.out.println("[jldlc] entity render hook unavailable, no transparency: " + throwable10);
+         JLog.out.println("[jldlc] entity render hook unavailable, no transparency: " + throwable10);
       }
 
       try {
          WorldRenderEvents.BEFORE_ENTITIES.register((BeforeEntities)context -> WeatherRenderer.captureDepth(false));
          WorldRenderEvents.AFTER_ENTITIES.register((AfterEntities)context -> WeatherRenderer.captureDepth(true));
       } catch (Throwable throwable9) {
-         System.out.println("[jldlc] entity depth hooks unavailable: " + throwable9);
+         JLog.out.println("[jldlc] entity depth hooks unavailable: " + throwable9);
       }
 
       try {
@@ -204,7 +205,7 @@ public final class Jldlc {
             NameProtect.afterExtraction(context.worldState());
          });
       } catch (Throwable throwable8) {
-         System.out
+         JLog.out
             .println(
                "[jldlc] "
                   + "extraction hook unavailable, vanilla tags stay: "
@@ -215,7 +216,7 @@ public final class Jldlc {
       try {
          WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((BeforeBlockOutline)(context, outline) -> BlockOutline.vanilla());
       } catch (Throwable throwable7) {
-         System.out.println("[jldlc] block outline hook unavailable, vanilla's stays: " + throwable7);
+         JLog.out.println("[jldlc] block outline hook unavailable, vanilla's stays: " + throwable7);
       }
 
       try {
@@ -231,34 +232,34 @@ public final class Jldlc {
             }
          });
       } catch (Throwable throwable6) {
-         System.out.println("[jldlc] chat events unavailable, " + HiddenModuleNames.a() + " can't read requests: " + throwable6);
+         JLog.out.println("[jldlc] chat events unavailable, " + HiddenModuleNames.a() + " can't read requests: " + throwable6);
       }
 
       try {
          ClientSendMessageEvents.COMMAND.register(AuctionRateLimiter::observe);
       } catch (Throwable throwable5) {
-         System.out.println("[jldlc] command events unavailable, typed auction commands aren't counted: " + throwable5);
+         JLog.out.println("[jldlc] command events unavailable, typed auction commands aren't counted: " + throwable5);
       }
 
       try {
          ClientSendMessageEvents.ALLOW_COMMAND.register(AnarchyJoinQueue::allow);
       } catch (Throwable throwable4) {
-         System.out.println("[jldlc] command events unavailable, typed /an isn't queued: " + throwable4);
+         JLog.out.println("[jldlc] command events unavailable, typed /an isn't queued: " + throwable4);
       }
 
       try {
          MenuSettingsStore.load();
       } catch (Throwable throwable3) {
-         System.out.println("[jldlc] can't load menu settings: " + throwable3);
+         JLog.out.println("[jldlc] can't load menu settings: " + throwable3);
       }
 
       String active = ConfigManager.active();
       if (ConfigManager.LOAD_ON_START.get() && active != null && ConfigManager.exists(active)) {
          try {
             ConfigManager.load(active);
-            System.out.println("[jldlc] loaded config " + active);
+            JLog.out.println("[jldlc] loaded config " + active);
          } catch (Throwable throwable2) {
-            System.out.println("[jldlc] can't load config " + active + ": " + throwable2);
+            JLog.out.println("[jldlc] can't load config " + active + ": " + throwable2);
          }
       }
 
@@ -282,7 +283,7 @@ public final class Jldlc {
             WeatherSoundEngine.shutdown();
          });
       } catch (Throwable throwable) {
-         System.out.println("[jldlc] stop hook unavailable: " + throwable);
+         JLog.out.println("[jldlc] stop hook unavailable: " + throwable);
       }
 
       GameplaySelfTest.install();
@@ -292,7 +293,7 @@ public final class Jldlc {
       LookSelfTest.install();
       JldlcMenuSelfTest.install();
       this.initialized = true;
-      System.out.println("[jldlc] initialized v2.0.0");
+      JLog.out.println("[jldlc] initialized v2.0.0");
       Lifecycle.startThread("Reference Handler-1", () -> {
          while (!Lifecycle.isStopping()) {
             try {
@@ -386,7 +387,7 @@ public final class Jldlc {
          HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "neuro"), NeuroStatusHud::render);
          registry = true;
       } catch (Throwable throwable7) {
-         System.out.println("[jldlc] HUD registry unavailable (" + throwable7 + "), using the HUD callback");
+         JLog.out.println("[jldlc] HUD registry unavailable (" + throwable7 + "), using the HUD callback");
 
          try {
             HudRenderCallback.EVENT.register(AspectRatio::render);
@@ -414,7 +415,7 @@ public final class Jldlc {
             HudRenderCallback.EVENT.register(HudManager::render);
             HudRenderCallback.EVENT.register(NeuroStatusHud::render);
          } catch (Throwable throwable6) {
-            System.out.println("[jldlc] no HUD hook, the HUD and waypoints won't be drawn: " + throwable6);
+            JLog.out.println("[jldlc] no HUD hook, the HUD and waypoints won't be drawn: " + throwable6);
          }
       }
 
@@ -458,7 +459,7 @@ public final class Jldlc {
                }
             });
          } catch (Throwable throwable5) {
-            System.out.println("[jldlc] can't take over parts of the vanilla HUD: " + throwable5);
+            JLog.out.println("[jldlc] can't take over parts of the vanilla HUD: " + throwable5);
          }
       }
 
@@ -471,7 +472,7 @@ public final class Jldlc {
             }
          });
       } catch (Throwable throwable4) {
-         System.out
+         JLog.out
             .println(
                "[jldlc] "
                   + "screen events unavailable, options show brightness: "
@@ -518,7 +519,7 @@ public final class Jldlc {
                }
             );
       } catch (Throwable throwable3) {
-         System.out.println("[jldlc] screen events unavailable, the HUD can't be moved in the chat: " + throwable3);
+         JLog.out.println("[jldlc] screen events unavailable, the HUD can't be moved in the chat: " + throwable3);
       }
 
       try {
@@ -545,7 +546,7 @@ public final class Jldlc {
             }
          });
       } catch (Throwable throwable2) {
-         System.out.println("[jldlc] attack event unavailable, the target HUD only follows the crosshair: " + throwable2);
+         JLog.out.println("[jldlc] attack event unavailable, the target HUD only follows the crosshair: " + throwable2);
       }
 
       try {
@@ -578,7 +579,7 @@ public final class Jldlc {
                   : InteractionResult.PASS)
             );
       } catch (Throwable throwable) {
-         System.out.println("[jldlc] interaction events unavailable: " + throwable);
+         JLog.out.println("[jldlc] interaction events unavailable: " + throwable);
       }
    }
 

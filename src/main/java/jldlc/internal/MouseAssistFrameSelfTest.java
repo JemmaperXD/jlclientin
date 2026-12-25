@@ -89,7 +89,7 @@ public final class MouseAssistFrameSelfTest {
                   double d2 = (Double)arg.options.sensitivity().get() * 0.6 + 0.2;
                   double d = movedPixels * d2 * d2 * d2 * 8.0 * 0.15;
                   float f = arg.player.getYRot() - startYaw;
-                  System.out
+                  JLog.out
                      .printf(
                         "mouseframe %s: turned %.3f deg, vanilla %.3f deg, ratio %.3f%n",
                         text,

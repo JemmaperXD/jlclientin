@@ -1,5 +1,6 @@
 package jldlc.config;
 
+import jldlc.internal.JLog;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -284,7 +285,7 @@ public final class ConfigManager {
          try {
             save(active);
          } catch (IOException iOException) {
-            System.out.println("auto-save of " + active + " failed: " + iOException);
+            JLog.out.println("auto-save of " + active + " failed: " + iOException);
          }
       }
    }

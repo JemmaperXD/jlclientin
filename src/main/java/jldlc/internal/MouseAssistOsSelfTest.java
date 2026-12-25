@@ -76,7 +76,7 @@ public final class MouseAssistOsSelfTest {
                   }
                } else if (i3 == 28) {
                   float f = arg.player.getYRot() - startYaw;
-                  System.out
+                  JLog.out
                      .printf(
                         "mousereal %s: turned %.3f deg, focused=%s locked=%s%n",
                         scenarios[i2],

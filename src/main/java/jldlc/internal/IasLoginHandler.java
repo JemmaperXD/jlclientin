@@ -59,7 +59,7 @@ public final class IasLoginHandler implements LoginHandler {
          );
       }
 
-      System.out.println("IAS login failed: " + throwable);
+      JLog.out.println("IAS login failed: " + throwable);
       this.client.execute(() -> this.screen.failed(text));
    }
 }

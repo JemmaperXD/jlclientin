@@ -20,7 +20,7 @@ public final class AuraStudioSelfTest {
 
       if (i == 20) {
          NeuroProfile tiq2 = NeuroProfile.open(PROFILE_NAME);
-         System.out
+         JLog.out
             .println(
                "aura studio test profile "
                   + PROFILE_NAME
@@ -40,9 +40,9 @@ public final class AuraStudioSelfTest {
       }
 
       if (i == 65) {
-         System.out.println("self test aura-studio");
+         JLog.out.println("self test aura-studio");
          Screenshot.grab(
-            arg.gameDirectory, "jldlc-aura-studio.png", arg.getMainRenderTarget(), 1, argx -> System.out.println("" + argx.getString())
+            arg.gameDirectory, "jldlc-aura-studio.png", arg.getMainRenderTarget(), 1, argx -> JLog.out.println("" + argx.getString())
          );
       }
 

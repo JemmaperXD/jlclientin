@@ -169,7 +169,7 @@ public final class WeatherAudioEngine {
             this.filter = EXTEfx.alGenFilters();
             EXTEfx.alFilteri(this.filter, 32769, 1);
          } catch (Throwable throwable2) {
-            System.out.println("weather sounds without filters: " + throwable2);
+            JLog.out.println("weather sounds without filters: " + throwable2);
             this.filter = 0;
          }
 
@@ -177,7 +177,7 @@ public final class WeatherAudioEngine {
             try {
                this.initReverb();
             } catch (Throwable throwable) {
-               System.out.println("weather sounds without reverb: " + throwable);
+               JLog.out.println("weather sounds without reverb: " + throwable);
                this.nearSlot = 0;
                this.farSlot = 0;
             }

@@ -271,7 +271,7 @@ public final class CloudRenderer {
                return true;
             } catch (Throwable throwable15) {
                failed = true;
-               System.out.println("summer sky failed: " + throwable15);
+               JLog.out.println("summer sky failed: " + throwable15);
                throwable15.printStackTrace();
                return false;
             }

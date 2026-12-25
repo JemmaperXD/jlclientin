@@ -1,5 +1,6 @@
 package jldlc.modules.render;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.NumberSetting;
 import jldlc.config.settings.ThemeSetting;
@@ -87,7 +88,7 @@ public class HitColor extends Module {
                }
             } catch (Throwable throwable) {
                unavailable = true;
-               System.out.println("hit colour unavailable: " + throwable);
+               JLog.out.println("hit colour unavailable: " + throwable);
                return false;
             }
          }

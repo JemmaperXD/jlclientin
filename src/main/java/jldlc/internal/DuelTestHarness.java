@@ -218,7 +218,7 @@ public final class DuelTestHarness {
          } else {
             Entity entity2 = findBot(arg);
             if (entity2 == null) {
-               System.out.println("duel test FAIL no bot");
+               JLog.out.println("duel test FAIL no bot");
                return true;
             } else {
                if (arg.mouseHandler.isMouseGrabbed()) {
@@ -257,13 +257,13 @@ public final class DuelTestHarness {
                      SparringBot.strafing = true;
                      SparringBot.active = true;
                      running = true;
-                     System.out.println("duel phase " + fot2.fou);
+                     JLog.out.println("duel phase " + fot2.fou);
                   }
 
                   ftf[i2] = SparringBot.hits - phaseStartHits;
                   ftg[i2] = SparringBot.critHits - phaseStartCrits;
                   if (TRACE && crosshairReady && lastAttackTick != tickCounter) {
-                     System.out.println("duel skip " + fot2.fou + " " + hitTrace);
+                     JLog.out.println("duel skip " + fot2.fou + " " + hitTrace);
                   }
 
                   crosshairReady = false;
@@ -302,7 +302,7 @@ public final class DuelTestHarness {
          }
 
          if (System.getenv("JLDLC_DUEL_AURA_TRACE") != null || Math.sqrt(d2 * d2 + d3 * d3) > 30.0) {
-            System.out
+            JLog.out
                .println(
                   String.format(
                      Locale.ROOT,
@@ -402,7 +402,7 @@ public final class DuelTestHarness {
       }
 
       if (i == 59 && offTick >= 0) {
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -455,7 +455,7 @@ public final class DuelTestHarness {
          Entity entity = arg.level.getEntity(botEntityId);
          if (entity != null) {
             if (System.getenv("JLDLC_DUEL_AURA_TRACE") != null) {
-               System.out
+               JLog.out
                   .println(
                      String.format(
                         Locale.ROOT,
@@ -573,7 +573,7 @@ public final class DuelTestHarness {
                if (fpc4 != null && fpc4.serverCrit == null) {
                   fpc4.serverCrit = fpf2.crit;
                   if (fpc4.clientCrit && !fpf2.crit) {
-                     System.out
+                     JLog.out
                         .println(
                            String.format(
                               Locale.ROOT,
@@ -948,7 +948,7 @@ public final class DuelTestHarness {
          String text2 = System.getenv("JLDLC_DUEL_AURA_MODEL");
          NeuroProfile tiq2 = text2 == null ? null : NeuroProfile.open(text2);
          KillAura.useStudio(tiq2);
-         System.out
+         JLog.out
             .println(
                "duel AURA model: "
                   + (
@@ -1068,7 +1068,7 @@ public final class DuelTestHarness {
          is[3] += i6;
          is[4] += i9;
          double d10 = PHASES[i].fov / 20.0;
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -1087,7 +1087,7 @@ public final class DuelTestHarness {
                   f
                )
             );
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -1102,7 +1102,7 @@ public final class DuelTestHarness {
                )
             );
          if (PHASES[i].fow) {
-            System.out
+            JLog.out
                .println(
                   String.format(
                      Locale.ROOT,
@@ -1119,7 +1119,7 @@ public final class DuelTestHarness {
          }
 
          int[] is3 = reactionHist[i];
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -1136,7 +1136,7 @@ public final class DuelTestHarness {
                   is3[5]
                )
             );
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -1151,7 +1151,7 @@ public final class DuelTestHarness {
                   ftg[i]
                )
             );
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -1166,7 +1166,7 @@ public final class DuelTestHarness {
 
       allTurns.sort(Double::compare);
       double d6 = allTurns.isEmpty() ? 0.0 : allTurns.get((int)(allTurns.size() * 0.95));
-      System.out
+      JLog.out
          .println(
             String.format(
                Locale.ROOT,
@@ -1184,7 +1184,7 @@ public final class DuelTestHarness {
          double d7 = sentTurns.isEmpty() ? 0.0 : sentTurns.get((int)(sentTurns.size() * 0.95));
          double d8 = sentTurns.isEmpty() ? 0.0 : sentTurns.get(sentTurns.size() - 1);
          double d9 = sentTurns.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -1198,7 +1198,7 @@ public final class DuelTestHarness {
                )
             );
          if (TOGGLE_TEST) {
-            System.out
+            JLog.out
                .println(
                   String.format(
                      Locale.ROOT,
@@ -1215,7 +1215,7 @@ public final class DuelTestHarness {
          hitHeights.sort(Double::compare);
          if (!hitHeights.isEmpty()) {
             int i12 = hitHeights.size();
-            System.out
+            JLog.out
                .println(
                   String.format(
                      Locale.ROOT,
@@ -1230,7 +1230,7 @@ public final class DuelTestHarness {
                );
          }
 
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -1253,16 +1253,16 @@ public final class DuelTestHarness {
          }
 
          for (String text : (Iterable<String>)(AimSimilarityAnalyzer.report(fpz, pitchDeltaBatches, list))) {
-            System.out.println("duel AURA motion " + text);
+            JLog.out.println("duel AURA motion " + text);
          }
       }
 
       try {
          Path path = Path.of("jldlc-duel.csv");
          Files.writeString(path, stringBuilder.toString(), StandardCharsets.UTF_8);
-         System.out.println("duel csv " + path.toAbsolutePath());
+         JLog.out.println("duel csv " + path.toAbsolutePath());
       } catch (IOException iOException) {
-         System.out.println("duel csv failed " + iOException);
+         JLog.out.println("duel csv failed " + iOException);
       }
    }
 

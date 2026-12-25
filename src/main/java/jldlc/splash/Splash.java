@@ -1,5 +1,6 @@
 package jldlc.splash;
 
+import jldlc.internal.JLog;
 import jldlc.gui.screens.MainMenuScreen;
 import jldlc.internal.MenuBackdropRenderer;
 import jldlc.internal.MenuArtCache;
@@ -110,7 +111,7 @@ public final class Splash {
             }
          } catch (Throwable throwable) {
             failed = true;
-            System.out.println("splash disabled: " + throwable);
+            JLog.out.println("splash disabled: " + throwable);
          }
       } else {
          ClientLoad.frame();

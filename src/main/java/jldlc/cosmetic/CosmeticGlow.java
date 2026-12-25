@@ -1,5 +1,6 @@
 package jldlc.cosmetic;
 
+import jldlc.internal.JLog;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
@@ -263,7 +264,7 @@ public final class CosmeticGlow {
             }
          } catch (Throwable throwable7) {
             failed = true;
-            System.out.println("cosmetic glow failed, turned off: " + throwable7);
+            JLog.out.println("cosmetic glow failed, turned off: " + throwable7);
             return;
          } finally {
             begin();

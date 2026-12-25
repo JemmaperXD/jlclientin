@@ -146,7 +146,7 @@ public final class OptionOverride<T> {
                }
             });
          } catch (RuntimeException | ReflectiveOperationException reflectiveOperationException) {
-            System.out
+            JLog.out
                .println("an option is saved as it is while a module changes it: " + reflectiveOperationException);
          }
       }
@@ -155,7 +155,7 @@ public final class OptionOverride<T> {
    private static void markBroken(Throwable throwable) {
       if (!broken) {
          broken = true;
-         System.out.println("options unavailable: " + throwable);
+         JLog.out.println("options unavailable: " + throwable);
       }
    }
 }

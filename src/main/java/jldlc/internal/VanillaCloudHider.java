@@ -59,7 +59,7 @@ public final class VanillaCloudHider {
             }
          } catch (Throwable throwable) {
             broken = true;
-            System.out.println("can't hide clouds: " + throwable);
+            JLog.out.println("can't hide clouds: " + throwable);
          }
       }
    }

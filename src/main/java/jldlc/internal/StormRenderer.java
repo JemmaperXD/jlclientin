@@ -445,7 +445,7 @@ public final class StormRenderer {
    private static void fail(String string, Throwable throwable) {
       failed = true;
       uploaded = false;
-      System.out.println("storm " + string + " failed: " + throwable);
+      JLog.out.println("storm " + string + " failed: " + throwable);
       throwable.printStackTrace();
    }
 

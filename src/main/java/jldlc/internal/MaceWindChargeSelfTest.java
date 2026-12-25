@@ -74,7 +74,7 @@ public final class MaceWindChargeSelfTest {
          );
          check(playerInventory2.getItem(5).is(Items.MACE), "hotbar: the mace moved");
          Jldlc.getInstance().getModuleManager().getByName("AutoMace").setEnabled(false);
-         System.out
+         JLog.out
             .println(
                "wind mace test "
                   + (
@@ -105,7 +105,7 @@ public final class MaceWindChargeSelfTest {
       arg.player.xRotO = 89.0F;
       arg.gameMode.useItem(arg.player, InteractionHand.MAIN_HAND);
       arg.player.swing(InteractionHand.MAIN_HAND);
-      System.out
+      JLog.out
          .println(
             "wind mace test: thrown, cooldown "
                + arg.player.getCooldowns().isOnCooldown(new ItemStack(Items.WIND_CHARGE))
@@ -116,7 +116,7 @@ public final class MaceWindChargeSelfTest {
       boolean flag = arg.getMainHandItem().is(Items.MACE);
       maceSeen = maceSeen | (flag && !arg.onGround());
       if (i % 5 == 0) {
-         System.out
+         JLog.out
             .println(
                "wind mace test "
                   + string
@@ -137,7 +137,7 @@ public final class MaceWindChargeSelfTest {
    private static void check(boolean bl, String string) {
       if (!bl) {
          failures++;
-         System.out.println("wind mace test check failed: " + string);
+         JLog.out.println("wind mace test check failed: " + string);
       }
    }
 

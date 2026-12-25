@@ -1,5 +1,6 @@
 package jldlc.modules.render;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.NumberSetting;
 import jldlc.internal.EasingFunctions;
@@ -69,7 +70,7 @@ public class Animations extends Module {
             HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, hudElement -> wrapTabElement(hudElement));
             HudElementRegistry.replaceElement(VanillaHudElements.CHAT, hudElement -> wrapChatElement(hudElement));
          } catch (Throwable throwable) {
-            System.out.println("tab / chat animations unavailable: " + throwable);
+            JLog.out.println("tab / chat animations unavailable: " + throwable);
          }
       }
    }
@@ -80,7 +81,7 @@ public class Animations extends Module {
             try {
                renderTab(arg, arg2, hudElement);
             } catch (Throwable throwable) {
-               System.out.println("tab animation failed: " + throwable);
+               JLog.out.println("tab animation failed: " + throwable);
                instance.tabSetting.set(false);
             }
          } else {
@@ -143,7 +144,7 @@ public class Animations extends Module {
                f = chatSlideOffset(Minecraft.getInstance());
             } catch (Throwable throwable) {
                chatAnimationFailed = true;
-               System.out.println("chat animation unavailable: " + throwable);
+               JLog.out.println("chat animation unavailable: " + throwable);
             }
 
             if (f < 0.05F) {

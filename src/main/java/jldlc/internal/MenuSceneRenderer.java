@@ -98,7 +98,7 @@ public final class MenuSceneRenderer {
             return true;
          } catch (Throwable throwable) {
             this.failed = true;
-            System.out.println("menu background failed: " + throwable);
+            JLog.out.println("menu background failed: " + throwable);
             throwable.printStackTrace();
             return false;
          }

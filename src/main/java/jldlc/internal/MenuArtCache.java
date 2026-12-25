@@ -68,7 +68,7 @@ public final class MenuArtCache {
                   );
                } catch (Throwable throwable) {
                   failed.add(string);
-                  System.out
+                  JLog.out
                      .println(
                         "menu picture "
                            + string
@@ -207,7 +207,7 @@ public final class MenuArtCache {
       try {
          BufferedImage bufferedImage = readImage(string);
          if (bufferedImage == null) {
-            System.out.println("menu picture " + string + " is missing");
+            JLog.out.println("menu picture " + string + " is missing");
             return null;
          } else {
             int i = Math.max(1920, Math.min(2560, bufferedImage.getWidth()));
@@ -219,7 +219,7 @@ public final class MenuArtCache {
             return new BufferedImage[]{bufferedImage2, bufferedImage3};
          }
       } catch (Throwable throwable) {
-         System.out.println("menu picture " + string + " can't be read: " + throwable);
+         JLog.out.println("menu picture " + string + " can't be read: " + throwable);
          return null;
       }
    }

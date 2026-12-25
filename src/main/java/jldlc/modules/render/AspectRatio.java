@@ -1,5 +1,6 @@
 package jldlc.modules.render;
 
+import jldlc.internal.JLog;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -127,7 +128,7 @@ public class AspectRatio extends Module {
                }
             } catch (Throwable throwable5) {
                this.failed = true;
-               System.out.println("[jldlc] aspect ratio unavailable: " + throwable5);
+               JLog.out.println("[jldlc] aspect ratio unavailable: " + throwable5);
             }
          }
       }

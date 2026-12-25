@@ -122,7 +122,7 @@ public final class GameplaySelfTest {
          && !"video".equals(scene)
          && !"look".equals(scene)
          && !"jldlcmenu".equals(scene)) {
-         System.out.println("self test armed");
+         JLog.out.println("self test armed");
          ClientTickEvents.END_CLIENT_TICK.register(GameplaySelfTest::onTick);
       }
    }
@@ -680,7 +680,7 @@ public final class GameplaySelfTest {
                }
          }
       } catch (Throwable throwable) {
-         System.out.println("self test failed: " + throwable);
+         JLog.out.println("self test failed: " + throwable);
          throwable.printStackTrace();
          arg.stop();
          step = 99;
@@ -781,7 +781,7 @@ public final class GameplaySelfTest {
             break;
          case 160:
             screenshot(arg, "06-hud-markers");
-            System.out
+            JLog.out
                .println(
                   "self test HUD cpu "
                      + String.format("%.1f", HudManager.cpuMicros())
@@ -971,7 +971,7 @@ public final class GameplaySelfTest {
             break;
          case 660:
             screenshot(arg, "21-island-compact");
-            System.out
+            JLog.out
                .println(
                   "self test HUD cpu "
                      + String.format("%.1f", HudManager.cpuMicros())
@@ -1287,7 +1287,7 @@ public final class GameplaySelfTest {
             break;
          case 94:
             screenshot(arg, "37-friend-key");
-            System.out
+            JLog.out
                .println(
                   "self test friends "
                      + FriendList.all().size()
@@ -1366,7 +1366,7 @@ public final class GameplaySelfTest {
             break;
          case 24:
             screenshot(arg, "50-esp-ghosts");
-            System.out
+            JLog.out
                .println(
                   "self test steady HUD cpu "
                      + String.format("%.1f", HudManager.cpuMicros())
@@ -1446,18 +1446,18 @@ public final class GameplaySelfTest {
             arg.options.keyUp.setDown(true);
             break;
          case 144:
-            System.out.println("self test AutoSprint walking: sprinting " + arg.player.isSprinting());
+            JLog.out.println("self test AutoSprint walking: sprinting " + arg.player.isSprinting());
             arg.options.keyUp.setDown(false);
             break;
          case 150:
             screenshot(arg, "58-hud-armor-cooldowns");
-            System.out
+            JLog.out
                .println(
                   "self test HUD cpu "
                      + String.format("%.1f", HudManager.cpuMicros())
                      + " us/frame"
                );
-            System.out.println("self test sprinting " + arg.player.isSprinting());
+            JLog.out.println("self test sprinting " + arg.player.isSprinting());
             break;
          case 151:
             resetHudSize(HudManager.ARMOR);
@@ -1499,7 +1499,7 @@ public final class GameplaySelfTest {
                } else if (i3 == 69) {
                   double d = (System.nanoTime() - timingStartNanos) / 1.0E9;
                   double d2 = d * 1000.0 / Math.max(1L, hudFrames);
-                  System.out
+                  JLog.out
                      .println(
                         "self test cost "
                            + STAGE_LABELS[i2]
@@ -1717,7 +1717,7 @@ public final class GameplaySelfTest {
          case 390:
             checkWindResult(arg, "D", Items.MACE, 3, 7, 5, 5.0, 8.0);
             boolSetting2.set(true);
-            System.out
+            JLog.out
                .println(
                   "wind test "
                      + (windFailures == 0 ? "PASS" : "FAIL (" + windFailures + ")")
@@ -1739,7 +1739,7 @@ public final class GameplaySelfTest {
          int i = (tick - 40) / 70;
          if (tick >= 40) {
             if (i >= JUMP_OFFSET_TICKS.length) {
-               System.out.println("windjump done");
+               JLog.out.println("windjump done");
                arg.stop();
                step = 99;
             } else {
@@ -1769,7 +1769,7 @@ public final class GameplaySelfTest {
                }
 
                if (i5 >= Math.min(-1, i3 - 1) && i5 <= Math.max(i3, 0) + 8) {
-                  System.out
+                  JLog.out
                      .println(
                         "windjump "
                            + (flag ? "o=" + i3 : "stand")
@@ -1785,7 +1785,7 @@ public final class GameplaySelfTest {
                }
 
                if (i5 == 45) {
-                  System.out
+                  JLog.out
                      .println(
                         "windjump RESULT "
                            + (flag ? "o=" + i3 : "stand")
@@ -1864,7 +1864,7 @@ public final class GameplaySelfTest {
             checkPearlResult(arg, "C", 20);
             if (arg.options.keyUp.isDown()) {
                pearlFailures++;
-               System.out.println("pearl C FAIL forward still held");
+               JLog.out.println("pearl C FAIL forward still held");
             }
             break;
          case 215:
@@ -1876,12 +1876,12 @@ public final class GameplaySelfTest {
          case 226:
             if (KeyPearl.busy()) {
                pearlFailures++;
-               System.out.println("pearl D FAIL busy without a pearl");
+               JLog.out.println("pearl D FAIL busy without a pearl");
             } else {
-               System.out.println("pearl D ok");
+               JLog.out.println("pearl D ok");
             }
 
-            System.out
+            JLog.out
                .println(
                   "pearl test " + (pearlFailures == 0 ? "PASS" : "FAIL (" + pearlFailures + ")")
                );
@@ -1906,7 +1906,7 @@ public final class GameplaySelfTest {
       LocalPlayer player = arg.player;
       player.getInventory().setSelectedSlot(0);
       player.setXRot(-35.0F);
-      System.out
+      JLog.out
          .println(
             "pearl press: held="
                + player.getMainHandItem().getItem()
@@ -1920,7 +1920,7 @@ public final class GameplaySelfTest {
 
    private static void logPearlStatus(Minecraft arg, String string) {
       LocalPlayer player = arg.player;
-      System.out
+      JLog.out
          .println(
             "pearl "
                + string
@@ -1968,7 +1968,7 @@ public final class GameplaySelfTest {
          pearlFailures++;
       }
 
-      System.out
+      JLog.out
          .println(
             "pearl "
                + string
@@ -2019,10 +2019,10 @@ public final class GameplaySelfTest {
             checkStructures(arg, "trap expired", -1, 0);
             if (("; " + structures2.describe()).contains("; TRAP@")) {
                structureFailures++;
-               System.out.println("structures FAIL trap still tracked");
+               JLog.out.println("structures FAIL trap still tracked");
             }
 
-            System.out
+            JLog.out
                .println(
                   "structures test "
                      + (structureFailures == 0 ? "PASS" : "FAIL (" + structureFailures + ")")
@@ -2173,7 +2173,7 @@ public final class GameplaySelfTest {
             break;
          case 690:
             screenshot(arg, "fog-12-off-again");
-            System.out.println("fog test done");
+            JLog.out.println("fog test done");
             arg.stop();
             step = 99;
       }
@@ -2346,7 +2346,7 @@ public final class GameplaySelfTest {
             WeatherRenderer.gpuMillis();
             break;
          case 80:
-            System.out.println("wet gpu " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
+            JLog.out.println("wet gpu " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
             aimShot(arg, -90.0F, 12.0F, "east");
             break;
          case 96:
@@ -2408,7 +2408,7 @@ public final class GameplaySelfTest {
             aimShot(arg, -90.0F, 12.0F, "winter-day");
             break;
          case 285:
-            System.out.println("season gpu winter " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
+            JLog.out.println("season gpu winter " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
             break;
          case 290:
             aimShot(arg, 150.0F, 8.0F, "winter-trees");
@@ -2437,7 +2437,7 @@ public final class GameplaySelfTest {
             aimShot(arg, 150.0F, 8.0F, "autumn-day");
             break;
          case 405:
-            System.out.println("season gpu autumn " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
+            JLog.out.println("season gpu autumn " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
             break;
          case 410:
             command(arg, "time set 18000");
@@ -2511,7 +2511,7 @@ public final class GameplaySelfTest {
             WeatherRenderer.gpuMillis();
             break;
          case 90:
-            System.out.println("winter gpu " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
+            JLog.out.println("winter gpu " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
             aimShot(arg, -90.0F, 14.0F, "day-east");
             break;
          case 110:
@@ -2551,7 +2551,7 @@ public final class GameplaySelfTest {
             aimShot(arg, -100.0F, 10.0F, "sunset");
             break;
          case 282:
-            System.out.println("winter gpu sunset " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
+            JLog.out.println("winter gpu sunset " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
             command(arg, "time set 18000");
             break;
          case 310:
@@ -2566,7 +2566,7 @@ public final class GameplaySelfTest {
             aimShot(arg, -60.0F, 6.0F, "heavy");
             break;
          case 357:
-            System.out
+            JLog.out
                .println("winter gpu heavy " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
             break;
          case 360:
@@ -2578,7 +2578,7 @@ public final class GameplaySelfTest {
             WeatherRenderer.gpuMillis();
             break;
          case 440:
-            System.out.println("winter gpu ground " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
+            JLog.out.println("winter gpu ground " + formatDouble(WeatherRenderer.gpuMillis()) + " ms");
             break;
          case 445:
             module.setEnabled(false);
@@ -2588,7 +2588,7 @@ public final class GameplaySelfTest {
    }
 
    private static void logFogGpu(String string) {
-      System.out.println("fog gpu " + string + " " + formatDouble(VolumetricFogRenderer.gpuMillis()) + " ms");
+      JLog.out.println("fog gpu " + string + " " + formatDouble(VolumetricFogRenderer.gpuMillis()) + " ms");
    }
 
    private static void runBrightTest(Minecraft arg) throws Exception {
@@ -2643,7 +2643,7 @@ public final class GameplaySelfTest {
                brightFailures++;
             }
 
-            System.out
+            JLog.out
                .println(
                   "bright custom time "
                      + (flag4 ? "ok" : "FAIL")
@@ -2662,7 +2662,7 @@ public final class GameplaySelfTest {
                brightFailures++;
             }
 
-            System.out
+            JLog.out
                .println(
                   "bright gamma back "
                      + (flag3 ? "ok" : "FAIL")
@@ -2688,7 +2688,7 @@ public final class GameplaySelfTest {
                brightFailures++;
             }
 
-            System.out
+            JLog.out
                .println(
                   "bright saved gamma "
                      + (flag2 ? "ok" : "FAIL")
@@ -2709,7 +2709,7 @@ public final class GameplaySelfTest {
                brightFailures++;
             }
 
-            System.out
+            JLog.out
                .println(
                   "bright server time back "
                      + (flag ? "ok" : "FAIL")
@@ -2717,7 +2717,7 @@ public final class GameplaySelfTest {
                      + l
                );
             screenshot(arg, "bright-time-off");
-            System.out
+            JLog.out
                .println(
                   "bright test "
                      + (brightFailures == 0 ? "PASS" : "FAIL (" + brightFailures + ")")
@@ -2734,7 +2734,7 @@ public final class GameplaySelfTest {
          brightFailures++;
       }
 
-      System.out
+      JLog.out
          .println(
             "bright "
                + string
@@ -2779,7 +2779,7 @@ public final class GameplaySelfTest {
          structureFailures++;
       }
 
-      System.out
+      JLog.out
          .println(
             "structures "
                + string
@@ -2818,7 +2818,7 @@ public final class GameplaySelfTest {
       firedPitch = Float.NaN;
       startY = player.getY();
       peakY = startY;
-      System.out
+      JLog.out
          .println(
             "wind press: onGround="
                + player.onGround()
@@ -2834,7 +2834,7 @@ public final class GameplaySelfTest {
 
    private static void logWindStatus(Minecraft arg, String string) {
       LocalPlayer player = arg.player;
-      System.out
+      JLog.out
          .println(
             "wind "
                + string
@@ -2902,7 +2902,7 @@ public final class GameplaySelfTest {
          windFailures++;
       }
 
-      System.out
+      JLog.out
          .println(
             "wind "
                + string
@@ -2925,7 +2925,7 @@ public final class GameplaySelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println(
             "self test "
                + string
@@ -2939,7 +2939,7 @@ public final class GameplaySelfTest {
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 

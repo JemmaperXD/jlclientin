@@ -105,7 +105,7 @@ public final class GuiPaintSelfTest {
             break;
          case 122:
             screenshot(arg, "p05-color-editor");
-            System.out
+            JLog.out
                .println(
                   "paint preset="
                      + ThemeManager.PRESET.get()
@@ -129,7 +129,7 @@ public final class GuiPaintSelfTest {
             break;
          case 160:
             screenshot(arg, "p07-hud-colors-game");
-            System.out
+            JLog.out
                .println(
                   "paint menu colours outside the HUD: window="
                      + hexColor(ThemeManager.window)
@@ -169,7 +169,7 @@ public final class GuiPaintSelfTest {
          case 195:
             Object obj2 = arg.options.narrator().get();
             arg.options.narrator().set(savedNarrator);
-            System.out
+            JLog.out
                .println(
                   "paint ctrl+b: narrator "
                      + savedNarrator
@@ -183,11 +183,11 @@ public final class GuiPaintSelfTest {
                      + arg.options.narratorHotkey().get()
                      + ")"
                );
-            System.out.println("paint pauseOnLostFocus=" + arg.options.pauseOnLostFocus);
+            JLog.out.println("paint pauseOnLostFocus=" + arg.options.pauseOnLostFocus);
             arg.setWindowActive(false);
             break;
          case 225:
-            System.out
+            JLog.out
                .println(
                   "paint focus lost 1.5 s: screen="
                      + (arg.screen == null ? "none" : arg.screen.getClass().getSimpleName())
@@ -232,7 +232,7 @@ public final class GuiPaintSelfTest {
          case 265:
          case 271:
          case 277:
-            System.out
+            JLog.out
                .println(
                   "paint sound (master "
                      + arg.options.getSoundSourceOptionInstance(SoundSource.MASTER).get()
@@ -242,7 +242,7 @@ public final class GuiPaintSelfTest {
             break;
          case 274:
             ClientSoundPlayer.play("Hero", true, 0.6F);
-            System.out
+            JLog.out
                .println(
                   "paint sound files: "
                      + SoundFileStore.extras()
@@ -271,7 +271,7 @@ public final class GuiPaintSelfTest {
             double d2 = Math.toDegrees(Math.atan2(vec.z, vec.x)) - 90.0;
             double d3 = Math.abs(Mth.wrapDegrees(d2 - arg.player.getYRot()));
             double d = Math.abs(Mth.wrapDegrees(d2 - yawBeforeAim));
-            System.out
+            JLog.out
                .println(
                   "paint aim360: "
                      + Math.round(d)
@@ -462,10 +462,10 @@ public final class GuiPaintSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
-         arg.gameDirectory, "jldlc-" + string + ".png", arg.getMainRenderTarget(), 1, argx -> System.out.println("" + argx.getString())
+         arg.gameDirectory, "jldlc-" + string + ".png", arg.getMainRenderTarget(), 1, argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

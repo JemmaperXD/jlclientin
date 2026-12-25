@@ -136,7 +136,7 @@ public final class AutoMaceSelfTest {
          }
 
          if (huskId < 0) {
-            System.out.println("automace test FAIL no husk");
+            JLog.out.println("automace test FAIL no husk");
             return true;
          } else {
             disableModule("TriggerBot");
@@ -320,7 +320,7 @@ public final class AutoMaceSelfTest {
          if (arg3.phase().equals("silent")) {
             maxCamDrift[caseIndex] = Math.max(maxCamDrift[caseIndex], d5);
             if (!flag && System.getenv("JLDLC_MACE_TRACE") != null) {
-               System.out
+               JLog.out
                   .println(
                      String.format(
                         Locale.ROOT,
@@ -345,7 +345,7 @@ public final class AutoMaceSelfTest {
             }
 
             if (d6 > 0.5 && System.getenv("JLDLC_MACE_TRACE") != null) {
-               System.out
+               JLog.out
                   .println(
                      String.format(
                         Locale.ROOT,
@@ -382,7 +382,7 @@ public final class AutoMaceSelfTest {
          if (doneTicks > 24 || caseTick > (arg3.phase().equals("burst") ? 440 : 140)) {
             viewReturned[caseIndex] = d5 < 1.5;
             slotReturned[caseIndex] = arg2.getInventory().getSelectedSlot() == (arg3.sweep() > 0 ? 0 : 1);
-            System.out
+            JLog.out
                .println(
                   String.format(
                      Locale.ROOT,
@@ -457,7 +457,7 @@ public final class AutoMaceSelfTest {
                   i++;
                }
 
-               System.out
+               JLog.out
                   .println(
                      "automace height "
                         + (flag2 ? "ok" : "FAIL")
@@ -523,7 +523,7 @@ public final class AutoMaceSelfTest {
                         }
                      }
 
-                     System.out
+                     JLog.out
                         .println(
                            "automace sweep landing-"
                               + i13
@@ -582,7 +582,7 @@ public final class AutoMaceSelfTest {
                      i++;
                   }
 
-                  System.out
+                  JLog.out
                      .println(
                         "automace "
                            + text
@@ -630,7 +630,7 @@ public final class AutoMaceSelfTest {
             d8 += d9;
          }
 
-         System.out
+         JLog.out
             .println(
                String.format(
                   Locale.ROOT,
@@ -643,7 +643,7 @@ public final class AutoMaceSelfTest {
             );
       }
 
-      System.out
+      JLog.out
          .println(
             "automace test "
                + (i == 0 ? "PASS" : "FAIL (" + i + ")")
@@ -713,7 +713,7 @@ public final class AutoMaceSelfTest {
                      }
 
                      fallDistances[i] = arg.fallDistance;
-                     System.out
+                     JLog.out
                         .println(
                            String.format(
                               Locale.ROOT,

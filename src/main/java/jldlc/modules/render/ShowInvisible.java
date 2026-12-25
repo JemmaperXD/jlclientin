@@ -1,5 +1,6 @@
 package jldlc.modules.render;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.NumberSetting;
 import jldlc.cosmetic.Cosmetics;
@@ -123,7 +124,7 @@ public class ShowInvisible extends Module {
             return bipedEntityRenderState;
          } catch (Throwable throwable) {
             solidArmorUnavailable = true;
-            System.out
+            JLog.out
                .println(
                   "[jldlc] solid armour unavailable: "
                      + throwable

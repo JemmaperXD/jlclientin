@@ -74,12 +74,12 @@ public final class SeasonScenerySelfTest {
             if (i2 == 2) {
                BlockPos pos = biomePos;
                if (pos == null) {
-                  System.out.println("scenery: no " + gsp2.name + " biome found");
+                  JLog.out.println("scenery: no " + gsp2.name + " biome found");
                   startTick = startTick - (760 + 30 * (yaws.length + 2));
                   return false;
                }
 
-               System.out.println("scenery " + gsp2.name + " at " + pos.toShortString());
+               JLog.out.println("scenery " + gsp2.name + " at " + pos.toShortString());
                sendCommand(
                   arg,
                   "tp @s "
@@ -155,7 +155,7 @@ public final class SeasonScenerySelfTest {
                biomePos = new BlockPos(pos2.getX(), i, pos2.getZ());
             }
          } catch (Throwable throwable) {
-            System.out.println("scenery locate failed: " + throwable);
+            JLog.out.println("scenery locate failed: " + throwable);
          }
 
          searchDone = true;
@@ -184,7 +184,7 @@ public final class SeasonScenerySelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out
+      JLog.out
          .println(
             "scenery "
                + string

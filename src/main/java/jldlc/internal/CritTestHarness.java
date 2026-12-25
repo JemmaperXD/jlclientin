@@ -97,7 +97,7 @@ public final class CritTestHarness {
             int i7 = 0;
 
             for (int i5 : PHASE_ORDER) {
-               System.out
+               JLog.out
                   .println(
                      "crit test phase "
                         + PHASE_NAMES[i5]
@@ -117,7 +117,7 @@ public final class CritTestHarness {
 
             if (SWEEP_ENV) {
                for (int i8 = 5; i8 <= 10; i8++) {
-                  System.out
+                  JLog.out
                      .println(
                         "crit sweep jump tick +"
                            + i8
@@ -129,7 +129,7 @@ public final class CritTestHarness {
                }
             }
 
-            System.out
+            JLog.out
                .println(
                   "crit test RESULT attacks="
                      + i6
@@ -139,7 +139,7 @@ public final class CritTestHarness {
                      + (i6 - i7)
                );
             if (glanceCount > 0) {
-               System.out.println("crit test glance: glances=" + glanceCount + " hit=" + glanceHitCount);
+               JLog.out.println("crit test glance: glances=" + glanceCount + " hit=" + glanceHitCount);
             }
 
             return true;
@@ -217,7 +217,7 @@ public final class CritTestHarness {
                   );
                }
 
-               System.out
+               JLog.out
                   .println(
                      "mace test "
                         + (maceFailures == 0 ? "PASS" : "FAIL (" + maceFailures + ")")
@@ -271,7 +271,7 @@ public final class CritTestHarness {
          maceFailures++;
       }
 
-      System.out
+      JLog.out
          .println(
             "mace "
                + string
@@ -357,7 +357,7 @@ public final class CritTestHarness {
          }
 
          if (entity2 == null) {
-            System.out.println("crit test FAIL no golem");
+            JLog.out.println("crit test FAIL no golem");
             testTick = -1;
             return true;
          } else {
@@ -421,7 +421,7 @@ public final class CritTestHarness {
                      }
 
                      if (!flag || maceMode) {
-                        System.out
+                        JLog.out
                            .println(
                               String.format(
                                  Locale.ROOT,

@@ -558,7 +558,7 @@ public final class BotClient implements BotDriver {
       if (this.canReportError()) {
          this.chat.system("Ошибка пакета " + arg.getClass().getSimpleName() + ": " + throwable);
          if (Boolean.getBoolean("jldlc.selftest")) {
-            throwable.printStackTrace(System.out);
+            throwable.printStackTrace(JLog.out);
          }
       }
    }
@@ -716,7 +716,7 @@ public final class BotClient implements BotDriver {
             if (this.canReportError()) {
                this.chat.system("Ошибка тика: " + throwable);
                if (Boolean.getBoolean("jldlc.selftest")) {
-                  throwable.printStackTrace(System.out);
+                  throwable.printStackTrace(JLog.out);
                   return;
                }
             }

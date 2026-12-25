@@ -111,7 +111,7 @@ public final class SkyShaderRenderer {
                return true;
             } catch (Throwable throwable5) {
                failed = true;
-               System.out.println("shader sky failed: " + throwable5);
+               JLog.out.println("shader sky failed: " + throwable5);
                throwable5.printStackTrace();
                return false;
             }

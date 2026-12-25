@@ -183,7 +183,7 @@ public final class VolumetricFogRenderer {
                return true;
             } catch (Throwable throwable9) {
                failed = true;
-               System.out.println("volumetric fog failed: " + throwable9);
+               JLog.out.println("volumetric fog failed: " + throwable9);
                throwable9.printStackTrace();
                return false;
             }

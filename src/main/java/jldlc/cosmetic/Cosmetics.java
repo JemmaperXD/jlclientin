@@ -1,5 +1,6 @@
 package jldlc.cosmetic;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.EnumSetting;
 import jldlc.config.settings.NumberSetting;
@@ -358,7 +359,7 @@ public final class Cosmetics {
          try {
             mc.getEntityRenderDispatcher().onResourceManagerReload(mc.getResourceManager());
          } catch (Throwable throwable) {
-            System.out.println("cosmetics renderer reload failed: " + throwable);
+            JLog.out.println("cosmetics renderer reload failed: " + throwable);
          }
       }
    }
@@ -799,7 +800,7 @@ public final class Cosmetics {
             CosmeticParticles.clear();
          }
       } catch (Throwable throwable) {
-         System.out.println("cosmetics world pass failed: " + throwable);
+         JLog.out.println("cosmetics world pass failed: " + throwable);
       }
    }
 

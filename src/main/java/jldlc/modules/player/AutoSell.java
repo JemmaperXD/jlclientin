@@ -1,5 +1,6 @@
 package jldlc.modules.player;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.NumberSetting;
 import jldlc.internal.HudManager;
@@ -1925,7 +1926,7 @@ public class AutoSell extends Module {
    }
 
    private void alert(String string, boolean bl) {
-      System.out.println("AutoSell: " + string);
+      JLog.out.println("AutoSell: " + string);
       HudManager.alert(this.getName(), string, bl ? Icons.CHECK : Icons.INFO, bl);
    }
 }

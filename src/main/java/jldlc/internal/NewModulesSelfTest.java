@@ -216,7 +216,7 @@ public final class NewModulesSelfTest {
             break;
          case 290:
             setModule("AspectRatio", false);
-            System.out
+            JLog.out
                .println(
                   "self test newmods: "
                      + (failures == 0 ? "ALL PASS" : failures + " FAIL")
@@ -237,7 +237,7 @@ public final class NewModulesSelfTest {
          failures++;
       }
 
-      System.out
+      JLog.out
          .println(
             "self test newmods "
                + (bl ? "PASS " : "FAIL ")
@@ -250,12 +250,12 @@ public final class NewModulesSelfTest {
    private static Module setModule(String string, boolean bl) {
       Module module2 = Jldlc.getInstance().getModuleManager().getByName(string);
       if (module2 == null) {
-         System.out.println("self test newmods FAIL no module " + string);
+         JLog.out.println("self test newmods FAIL no module " + string);
          failures++;
          return null;
       } else {
          module2.setEnabled(bl);
-         System.out.println("self test newmods " + string + " enabled=" + module2.isEnabled());
+         JLog.out.println("self test newmods " + string + " enabled=" + module2.isEnabled());
          return module2;
       }
    }
@@ -288,7 +288,7 @@ public final class NewModulesSelfTest {
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

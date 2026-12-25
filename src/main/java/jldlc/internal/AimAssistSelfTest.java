@@ -268,7 +268,7 @@ public final class AimAssistSelfTest {
             ds[(int)(ds.length * 0.9)],
             ds[ds.length - 1]
          );
-      System.out
+      JLog.out
          .println(
             String.format(
                Locale.ROOT,
@@ -283,7 +283,7 @@ public final class AimAssistSelfTest {
             )
          );
       boolean flag = acquired >= turnsTotal * 0.8 && offGridCount == 0 && maxTurn < 60.0 && turnedWhileOff < 0.5;
-      System.out.println("aim test " + (flag ? "PASS" : "FAIL"));
+      JLog.out.println("aim test " + (flag ? "PASS" : "FAIL"));
       return true;
    }
 

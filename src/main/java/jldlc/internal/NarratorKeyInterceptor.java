@@ -32,7 +32,7 @@ public final class NarratorKeyInterceptor {
          try {
             arg.options.save();
          } catch (Throwable throwable) {
-            System.out.println("can't give options.txt its pause-on-focus back: " + throwable);
+            JLog.out.println("can't give options.txt its pause-on-focus back: " + throwable);
          }
       }
    }
@@ -50,7 +50,7 @@ public final class NarratorKeyInterceptor {
 
                previousCallback = GLFW.glfwSetKeyCallback(l, callback);
             } catch (Throwable throwable) {
-               System.out.println("can't take Ctrl+B from the narrator: " + throwable);
+               JLog.out.println("can't take Ctrl+B from the narrator: " + throwable);
             }
          }
       }

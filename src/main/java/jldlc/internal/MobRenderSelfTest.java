@@ -82,7 +82,7 @@ public final class MobRenderSelfTest {
             break;
          case 80:
             screenshot(arg, "mob-esp-outline");
-            System.out
+            JLog.out
                .println(
                   "mob test entity fx failed: "
                      + readStaticFlag("jldlc.internal.EntityFxRenderer", "failed")
@@ -142,7 +142,7 @@ public final class MobRenderSelfTest {
             arg.options.keyUp.setDown(false);
             break;
          case 100:
-            System.out.println("mob test pet: turning in place");
+            JLog.out.println("mob test pet: turning in place");
       }
 
       if (i >= 100 && i < 140) {
@@ -150,7 +150,7 @@ public final class MobRenderSelfTest {
       }
 
       if (i == 1 || i == 19 || i % 10 == 0 && i <= 160) {
-         System.out
+         JLog.out
             .println(
                "mob test pet t"
                   + i
@@ -162,7 +162,7 @@ public final class MobRenderSelfTest {
       }
 
       if (i >= 170) {
-         System.out.println("mob test done");
+         JLog.out.println("mob test done");
          return true;
       } else {
          return false;
@@ -252,13 +252,13 @@ public final class MobRenderSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out.println("self test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

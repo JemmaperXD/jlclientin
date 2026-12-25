@@ -61,7 +61,7 @@ public final class CosmeticsSelfTest {
          homeX = Math.floor(arg.player.getX()) + 0.5;
          homeY = Math.floor(arg.player.getY());
          homeZ = Math.floor(arg.player.getZ()) + 0.5;
-         System.out.println("cosmetics loaded: " + Cosmetics.items().size());
+         JLog.out.println("cosmetics loaded: " + Cosmetics.items().size());
       }
 
       byte b = 20;
@@ -96,7 +96,7 @@ public final class CosmeticsSelfTest {
       if (flag && i == i2 + avatarPhaseTicks()) {
          arg.setScreen(null);
          Cosmetics.clearAll();
-         System.out.println("cosmetics test avatar phase done");
+         JLog.out.println("cosmetics test avatar phase done");
          return true;
       } else {
          int i5 = i2 + avatarPhaseTicks();
@@ -195,7 +195,7 @@ public final class CosmeticsSelfTest {
 
          if (i == i6 + 30) {
             partyOk = partyLookupOk();
-            System.out
+            JLog.out
                .println(
                   "cosmetics status code '"
                      + Cosmetics.code()
@@ -235,7 +235,7 @@ public final class CosmeticsSelfTest {
                field2.setAccessible(true);
                field2.set(null, "Cosmetics");
             } catch (Exception exception) {
-               System.out.println("tab field: " + exception);
+               JLog.out.println("tab field: " + exception);
             }
 
             arg.setScreen(new ClickGuiScreen());
@@ -250,7 +250,7 @@ public final class CosmeticsSelfTest {
             List list = Cosmetics.items();
             boolean flag3 = !flagOf("jldlc.cosmetic.CosmeticGlow", "failed");
             boolean flag2 = list.size() >= 30 && partyOk && remoteOk && flag3;
-            System.out
+            JLog.out
                .println(
                   "cosmetics test "
                      + (flag2 ? "PASS" : "FAIL")
@@ -410,7 +410,7 @@ public final class CosmeticsSelfTest {
          if (cosmeticItem != null) {
             Cosmetics.toggle(cosmeticItem);
          } else {
-            System.out.println("cosmetic missing " + text);
+            JLog.out.println("cosmetic missing " + text);
          }
       }
    }
@@ -442,7 +442,7 @@ public final class CosmeticsSelfTest {
                .equals(PartyManager.cosmeticsOf("JldlcBot"))
             && PartyManager.cosmeticsOf("Nobody") == null;
       } catch (Exception exception) {
-         System.out.println("party inject failed: " + exception);
+         JLog.out.println("party inject failed: " + exception);
          return false;
       }
    }
@@ -454,7 +454,7 @@ public final class CosmeticsSelfTest {
          field.setAccessible(true);
          Map map = (Map)field.get(null);
          boolean flag = entity != null && map.containsKey(entity.getId());
-         System.out
+         JLog.out
             .println(
                "cosmetics remote bot "
                   + (entity == null ? "missing" : entity.getName().getString())
@@ -463,7 +463,7 @@ public final class CosmeticsSelfTest {
             );
          return flag;
       } catch (Exception exception) {
-         System.out.println("motion check failed: " + exception);
+         JLog.out.println("motion check failed: " + exception);
          return false;
       }
    }
@@ -493,13 +493,13 @@ public final class CosmeticsSelfTest {
    }
 
    private static void snap(Minecraft arg, String string) {
-      System.out.println("self test " + string + " @ " + arg.getFps() + " fps");
+      JLog.out.println("self test " + string + " @ " + arg.getFps() + " fps");
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

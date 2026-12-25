@@ -135,7 +135,7 @@ public final class CollectorCatalog {
                }
             }
          } catch (Exception exception) {
-            System.out.println("can't read collector list: " + exception);
+            JLog.out.println("can't read collector list: " + exception);
          }
       }
    }

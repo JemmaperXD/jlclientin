@@ -1,5 +1,6 @@
 package jldlc.modules.render;
 
+import jldlc.internal.JLog;
 import jldlc.config.settings.BoolSetting;
 import jldlc.internal.ConditionalFogEnvironment;
 import jldlc.internal.MappedFieldAccess;
@@ -216,7 +217,7 @@ public class NoRender extends Module {
                }
             }
          } catch (Throwable throwable) {
-            System.out.println("fog rules can't be changed: " + throwable);
+            JLog.out.println("fog rules can't be changed: " + throwable);
          }
       }
    }

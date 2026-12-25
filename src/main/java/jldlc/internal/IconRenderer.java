@@ -70,7 +70,7 @@ public final class IconRenderer {
             vjb2 = IconAtlas.build(i);
          } catch (Throwable throwable) {
             unavailable = true;
-            System.out.println("icons unavailable: " + throwable);
+            JLog.out.println("icons unavailable: " + throwable);
             return null;
          }
 

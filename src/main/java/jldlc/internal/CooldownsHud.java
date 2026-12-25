@@ -45,7 +45,7 @@ public final class CooldownsHud extends HudListPanel<CooldownEntry> {
          } catch (Throwable throwable) {
             if (!reflectionFailed) {
                reflectionFailed = true;
-               System.out.println("cooldowns unavailable: " + throwable);
+               JLog.out.println("cooldowns unavailable: " + throwable);
             }
          }
       }

@@ -1,5 +1,6 @@
 package jldlc.modules.render;
 
+import jldlc.internal.JLog;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.EnumSetting;
@@ -250,7 +251,7 @@ public class Weather extends Module {
             }
          } catch (Throwable throwable) {
             this.splashRemovalFailed = true;
-            System.out.println("can't hide vanilla rain splashes: " + throwable);
+            JLog.out.println("can't hide vanilla rain splashes: " + throwable);
          }
       }
    }

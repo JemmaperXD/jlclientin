@@ -1,5 +1,6 @@
 package jldlc.splash;
 
+import jldlc.internal.JLog;
 import com.mojang.blaze3d.systems.RenderSystem;
 import jldlc.cosmetic.CosmeticItem;
 import jldlc.cosmetic.Cosmetics;
@@ -76,7 +77,7 @@ public final class ClientLoad implements ReloadInstance {
       try {
          Cosmetics.items();
       } catch (Throwable throwable) {
-         System.out.println("[jldlc] cosmetics list not ready: " + throwable);
+         JLog.out.println("[jldlc] cosmetics list not ready: " + throwable);
       }
 
       Minecraft mc = Minecraft.getInstance();
@@ -106,7 +107,7 @@ public final class ClientLoad implements ReloadInstance {
 
                boot.run();
             } catch (Throwable var7x) {
-               System.out.println("[jldlc] boot failed: " + var7x);
+               JLog.out.println("[jldlc] boot failed: " + var7x);
                var7x.printStackTrace();
             } finally {
                if (overlay && !shown) {
@@ -139,7 +140,7 @@ public final class ClientLoad implements ReloadInstance {
       try {
          WarmupSteps.steps(steps);
       } catch (Throwable throwable) {
-         System.out.println("[jldlc] menu warm-up skipped: " + throwable);
+         JLog.out.println("[jldlc] menu warm-up skipped: " + throwable);
       }
 
       try {
@@ -150,7 +151,7 @@ public final class ClientLoad implements ReloadInstance {
             });
          }
       } catch (Throwable throwable2) {
-         System.out.println("[jldlc] cosmetics warm-up skipped: " + throwable2);
+         JLog.out.println("[jldlc] cosmetics warm-up skipped: " + throwable2);
       }
 
       STEPS.addAll(steps);
@@ -170,7 +171,7 @@ public final class ClientLoad implements ReloadInstance {
          long start = System.nanoTime();
          long now = System.currentTimeMillis();
          if (now - warmSince > 25000L) {
-            System.out.println("[jldlc] warm-up cut short, " + STEPS.size() + " left for first use");
+            JLog.out.println("[jldlc] warm-up cut short, " + STEPS.size() + " left for first use");
             STEPS.clear();
          }
 
@@ -209,7 +210,7 @@ public final class ClientLoad implements ReloadInstance {
       if (phase != ClientLoad.Phase.DONE) {
          phase = ClientLoad.Phase.DONE;
          stage = "";
-         System.out
+         JLog.out
             .println("[jldlc] client ready, " + stepsDone + "/" + stepsTotal + " things warmed up in " + (System.currentTimeMillis() - warmSince) + " ms");
          DONE.complete(null);
       }

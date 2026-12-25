@@ -25,7 +25,7 @@ public final class GlowSpriteCache {
             texture = GpuImage.upload("glow", bufferedImage, false, true);
          } catch (Throwable throwable) {
             failed = true;
-            System.out.println("glow sprite unavailable: " + throwable);
+            JLog.out.println("glow sprite unavailable: " + throwable);
          }
       }
 

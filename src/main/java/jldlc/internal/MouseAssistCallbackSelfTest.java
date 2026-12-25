@@ -49,7 +49,7 @@ public final class MouseAssistCallbackSelfTest {
             arg,
             "summon minecraft:zombie ~1.5 ~ ~3 {NoAI:1b,Silent:1b,PersistenceRequired:1b}"
          );
-         System.out.println("mouse sens " + arg.options.sensitivity().get());
+         JLog.out.println("mouse sens " + arg.options.sensitivity().get());
          return false;
       } else {
          forceActive(arg);
@@ -86,7 +86,7 @@ public final class MouseAssistCallbackSelfTest {
                   double d2 = (Double)arg.options.sensitivity().get() * 0.6 + 0.2;
                   double d3 = d * d2 * d2 * d2 * 8.0 * 0.15;
                   float f = arg.player.getYRot() - startYaw;
-                  System.out
+                  JLog.out
                      .printf(
                         "mouse %s: turned %.3f deg, vanilla %.3f deg, ratio %.3f%n",
                         scenarios[i2],

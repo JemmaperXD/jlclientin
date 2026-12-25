@@ -185,7 +185,7 @@ public final class WallpaperManager {
                   }
                });
             } catch (IOException iOException) {
-               System.out.println("can't list " + path2 + ": " + iOException);
+               JLog.out.println("can't list " + path2 + ": " + iOException);
             }
          }
       }
@@ -367,7 +367,7 @@ public final class WallpaperManager {
                pendingKey = null;
             } else if (bufferedImage == null) {
                arg.failed = true;
-               System.out.println("can't load wallpaper " + arg.name);
+               JLog.out.println("can't load wallpaper " + arg.name);
             } else {
                if (currentTexture != null) {
                   retire(currentTexture);
@@ -443,7 +443,7 @@ public final class WallpaperManager {
             return ImageIO.read(arg.file.toFile());
          }
       } catch (Exception exception) {
-         System.out.println("can't read " + arg.name + ": " + exception);
+         JLog.out.println("can't read " + arg.name + ": " + exception);
          return null;
       }
    }

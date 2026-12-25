@@ -153,7 +153,7 @@ public final class LiveWallpaperRenderer {
             return true;
          } catch (Throwable throwable5) {
             failed = true;
-            System.out.println("live wallpaper failed: " + throwable5);
+            JLog.out.println("live wallpaper failed: " + throwable5);
             throwable5.printStackTrace();
             return false;
          }

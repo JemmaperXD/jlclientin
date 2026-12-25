@@ -17,7 +17,7 @@ public class PartyRelayListener implements RelayListener {
          try {
             PartyManager.handleMessage(jsonObject);
          } catch (RuntimeException runtimeException) {
-            System.out.println("party message failed: " + runtimeException);
+            JLog.out.println("party message failed: " + runtimeException);
          }
       }
    }

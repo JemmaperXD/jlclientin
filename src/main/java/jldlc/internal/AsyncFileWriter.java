@@ -14,7 +14,7 @@ public final class AsyncFileWriter {
          try {
             arg.run();
          } catch (Exception exception) {
-            System.out.println("can't save " + string + ": " + exception);
+            JLog.out.println("can't save " + string + ": " + exception);
          }
       });
    }

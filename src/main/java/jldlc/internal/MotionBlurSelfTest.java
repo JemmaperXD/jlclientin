@@ -102,7 +102,7 @@ public final class MotionBlurSelfTest {
             MotionBlurRenderer.gpuMillis();
             break;
          case 65:
-            System.out
+            JLog.out
                .println("motion still gpu " + format(MotionBlurRenderer.gpuMillis()) + " ms (pass skipped)");
       }
 
@@ -132,7 +132,7 @@ public final class MotionBlurSelfTest {
       }
 
       if (i == 330) {
-         System.out
+         JLog.out
             .println(
                "motion walk gpu "
                   + format(MotionBlurRenderer.gpuMillis())
@@ -199,7 +199,7 @@ public final class MotionBlurSelfTest {
          }
 
          if (i == k) {
-            System.out
+            JLog.out
                .println(
                   "motion "
                      + string
@@ -221,7 +221,7 @@ public final class MotionBlurSelfTest {
             try {
                Files.writeString(arg.gameDirectory.toPath().resolve("jldlc-motion-" + string + ".csv"), csv);
             } catch (IOException iOException) {
-               System.out.println("motion csv failed: " + iOException);
+               JLog.out.println("motion csv failed: " + iOException);
             }
          }
       }
@@ -266,9 +266,9 @@ public final class MotionBlurSelfTest {
    private static void screenshot(Minecraft arg, String string) {
       shotCount++;
       String text = "jldlc-motion-" + shotCount + "-" + string + ".png";
-      System.out
+      JLog.out
          .println("motion shot " + text + " @ " + arg.getFps() + " fps");
-      Screenshot.grab(arg.gameDirectory, text, arg.getMainRenderTarget(), 1, argx -> System.out.println("" + argx.getString()));
+      Screenshot.grab(arg.gameDirectory, text, arg.getMainRenderTarget(), 1, argx -> JLog.out.println("" + argx.getString()));
    }
 
    private static void sendCommand(Minecraft arg, String string) {

@@ -80,7 +80,7 @@ public final class AimModel {
          try (InputStream inputStream = AimModelBlob.open()) {
             cachedProfile = read(inputStream);
          } catch (Exception exception) {
-            System.out.println("can't read the aim model: " + exception);
+            JLog.out.println("can't read the aim model: " + exception);
             cachedProfile = null;
          }
       }
@@ -95,7 +95,7 @@ public final class AimModel {
          try (InputStream inputStream = LegacyAimModelResource.open()) {
             cachedOldProfile = read(inputStream);
          } catch (Exception exception) {
-            System.out.println("can't read the old aim model: " + exception);
+            JLog.out.println("can't read the old aim model: " + exception);
             cachedOldProfile = null;
          }
       }

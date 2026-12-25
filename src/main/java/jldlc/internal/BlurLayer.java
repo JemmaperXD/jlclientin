@@ -133,7 +133,7 @@ public final class BlurLayer {
                   this.rememberCamera();
                   return true;
                } catch (Throwable throwable) {
-                  System.out.println("blur (" + this.label + ") failed: " + throwable);
+                  JLog.out.println("blur (" + this.label + ") failed: " + throwable);
                   this.resultView = null;
                   return false;
                }

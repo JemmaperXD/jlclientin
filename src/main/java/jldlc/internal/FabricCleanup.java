@@ -90,7 +90,7 @@ public final class FabricCleanup {
             }
          }
       } catch (Throwable throwable) {
-         System.out.println("[jldlc] event cleanup unavailable: " + throwable);
+         JLog.out.println("[jldlc] event cleanup unavailable: " + throwable);
       }
       return removed;
    }
@@ -203,7 +203,7 @@ public final class FabricCleanup {
             HUD_ORIGINALS.clear();
          }
       } catch (Throwable throwable) {
-         System.out.println("[jldlc] HUD cleanup unavailable: " + throwable);
+         JLog.out.println("[jldlc] HUD cleanup unavailable: " + throwable);
       }
       return changed;
    }
@@ -322,7 +322,7 @@ public final class FabricCleanup {
             }
          }
       } catch (Throwable throwable) {
-         System.out.println("[jldlc] texture cleanup unavailable: " + throwable);
+         JLog.out.println("[jldlc] texture cleanup unavailable: " + throwable);
       }
       return removed;
    }

@@ -68,7 +68,7 @@ public final class PacketChannelHook {
          return (Channel)channelField.get(arg);
       } catch (RuntimeException | ReflectiveOperationException reflectiveOperationException) {
          hookFailed = true;
-         System.out.println("packet hook unavailable: " + reflectiveOperationException);
+         JLog.out.println("packet hook unavailable: " + reflectiveOperationException);
          return null;
       }
    }

@@ -51,7 +51,7 @@ public final class FontRegistry {
 
             font2 = Font.createFont(0, inputStream);
          } catch (Throwable throwable) {
-            System.out.println("can't load font " + arg + ": " + throwable);
+            JLog.out.println("can't load font " + arg + ": " + throwable);
             font2 = null;
          }
 

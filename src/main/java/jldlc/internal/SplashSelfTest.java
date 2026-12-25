@@ -41,7 +41,7 @@ public final class SplashSelfTest {
             break;
          case 1:
             if (arg.getOverlay() == null) {
-               System.out.println("splash test boot overlay gone after " + elapsed() + " s");
+               JLog.out.println("splash test boot overlay gone after " + elapsed() + " s");
                step = 2;
                settleTicks = 0;
             }
@@ -72,7 +72,7 @@ public final class SplashSelfTest {
             }
 
             if (shotIndex >= shotTimes.length && arg.getOverlay() == null) {
-               System.out.println("splash test preview gone after " + f2 + " s");
+               JLog.out.println("splash test preview gone after " + f2 + " s");
                if (withWelcome) {
                   capture(arg, "splash-welcome-screen", f2);
                   setLanguageChosen(true);
@@ -82,7 +82,7 @@ public final class SplashSelfTest {
                step = 4;
                settleTicks = 0;
             } else if (f2 > 20.0F) {
-               System.out.println("splash test FAIL, preview still up after 20 s");
+               JLog.out.println("splash test FAIL, preview still up after 20 s");
                step = 9;
                arg.stop();
             }
@@ -98,11 +98,11 @@ public final class SplashSelfTest {
             float f = elapsed();
             if (arg.getOverlay() instanceof JldlcSplash && settleTicks > 0) {
                settleTicks = -1;
-               System.out.println("splash test real reload adopted");
+               JLog.out.println("splash test real reload adopted");
             }
 
             if (settleTicks < 0 && arg.getOverlay() == null) {
-               System.out
+               JLog.out
                   .println(
                      "splash test PASS, real reload overlay gone after "
                         + f
@@ -111,7 +111,7 @@ public final class SplashSelfTest {
                step = 9;
                arg.stop();
             } else if (f > 40.0F) {
-               System.out.println("splash test FAIL, real reload: " + arg.getOverlay());
+               JLog.out.println("splash test FAIL, real reload: " + arg.getOverlay());
                step = 9;
                arg.stop();
             }
@@ -124,7 +124,7 @@ public final class SplashSelfTest {
          field.setAccessible(true);
          field.setBoolean(null, bl);
       } catch (ReflectiveOperationException reflectiveOperationException) {
-         System.out.println("splash test can't set the language state: " + reflectiveOperationException);
+         JLog.out.println("splash test can't set the language state: " + reflectiveOperationException);
       }
    }
 
@@ -134,12 +134,12 @@ public final class SplashSelfTest {
          field.setAccessible(true);
          field.setInt(null, 99);
       } catch (ReflectiveOperationException reflectiveOperationException) {
-         System.out.println("splash test can't park the self test: " + reflectiveOperationException);
+         JLog.out.println("splash test can't park the self test: " + reflectiveOperationException);
       }
    }
 
    private static void capture(Minecraft arg, String string, float f) {
-      System.out
+      JLog.out
          .println(
             "splash test "
                + string

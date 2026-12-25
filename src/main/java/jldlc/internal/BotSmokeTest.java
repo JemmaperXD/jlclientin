@@ -462,7 +462,7 @@ public final class BotSmokeTest {
    }
 
    private static void log(String string) {
-      System.out.println("bots: " + string);
+      JLog.out.println("bots: " + string);
    }
 
    private static void screenshot(Minecraft arg, String string) {
@@ -472,7 +472,7 @@ public final class BotSmokeTest {
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

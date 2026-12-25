@@ -136,7 +136,7 @@ public final class ShatterGpuRenderer {
                   return true;
                } catch (Throwable throwable5) {
                   failed = true;
-                  System.out.println("shatter pass failed: " + throwable5);
+                  JLog.out.println("shatter pass failed: " + throwable5);
                   throwable5.printStackTrace();
                   return false;
                }

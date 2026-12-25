@@ -138,7 +138,7 @@ public final class WeatherRenderer {
                entityMaskWanted = false;
                terrainMaskReady = false;
                entityMaskReady = false;
-               System.out.println("weather entity mask failed: " + throwable);
+               JLog.out.println("weather entity mask failed: " + throwable);
             }
          }
       }
@@ -184,7 +184,7 @@ public final class WeatherRenderer {
                }
             } catch (Throwable throwable3) {
                failed = true;
-               System.out.println("season particles failed: " + throwable3);
+               JLog.out.println("season particles failed: " + throwable3);
                throwable3.printStackTrace();
             }
          }
@@ -252,7 +252,7 @@ public final class WeatherRenderer {
                }
             } catch (Throwable throwable5) {
                failed = true;
-               System.out.println("season grade failed: " + throwable5);
+               JLog.out.println("season grade failed: " + throwable5);
                throwable5.printStackTrace();
             }
          }
@@ -366,7 +366,7 @@ public final class WeatherRenderer {
                return true;
             } catch (Throwable throwable7) {
                failed = true;
-               System.out.println("weather pass failed: " + throwable7);
+               JLog.out.println("weather pass failed: " + throwable7);
                throwable7.printStackTrace();
                return false;
             }
@@ -437,7 +437,7 @@ public final class WeatherRenderer {
             nativeImage.close();
          } catch (Throwable throwable3) {
             failed = true;
-            System.out.println("weather heights failed: " + throwable3);
+            JLog.out.println("weather heights failed: " + throwable3);
          }
       }
    }

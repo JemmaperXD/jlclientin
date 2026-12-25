@@ -1,5 +1,6 @@
 package jldlc.gui.screens;
 
+import jldlc.internal.JLog;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import jldlc.config.settings.EnumSetting;
 import jldlc.config.settings.NumberSetting;
@@ -1330,7 +1331,7 @@ public final class MainMenuScreen extends Screen {
       try {
          Util.getPlatform().openUri(URI.create(string));
       } catch (Exception exception) {
-         System.out.println("can't open " + string + ": " + exception);
+         JLog.out.println("can't open " + string + ": " + exception);
       }
    }
 

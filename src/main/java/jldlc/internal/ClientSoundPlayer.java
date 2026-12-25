@@ -143,14 +143,14 @@ public final class ClientSoundPlayer {
 
             if (throwable3 instanceof LinkageError || throwable3 instanceof NullPointerException || throwable3 instanceof UnsupportedOperationException) {
                disabled = true;
-               System.out.println("client sounds unavailable: " + throwable3);
+               JLog.out.println("client sounds unavailable: " + throwable3);
                break;
             }
 
             long l2 = System.currentTimeMillis();
             if (l2 - lastErrorMillis > 30000L) {
                lastErrorMillis = l2;
-               System.out.println("client sound failed: " + throwable3);
+               JLog.out.println("client sound failed: " + throwable3);
             }
          }
       }

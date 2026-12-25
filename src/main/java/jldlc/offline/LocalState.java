@@ -1,5 +1,6 @@
 package jldlc.offline;
 
+import jldlc.internal.JLog;
 import jldlc.internal.CloudConfig;
 import jldlc.internal.Lifecycle;
 import jldlc.net.CloudStore;
@@ -77,7 +78,7 @@ public final class LocalState {
 
             Lifecycle.addShutdownHook("jldlc local save", LocalState::save);
          } catch (Exception exception) {
-            System.err.println("[jldlc] Local settings: " + exception);
+            JLog.err.println("[jldlc] Local settings: " + exception);
          }
       }
    }
@@ -110,7 +111,7 @@ public final class LocalState {
                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
             }
          } catch (Exception exception) {
-            System.err.println("[jldlc] Could not save local settings: " + exception);
+            JLog.err.println("[jldlc] Could not save local settings: " + exception);
          }
       }
    }

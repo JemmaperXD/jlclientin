@@ -102,7 +102,7 @@ public final class SwingAnimationsSelfTest {
       if (i == i4 + 60) {
          sendCommand(arg, "gamemode creative");
          module.getByName("SwingAnimations").setEnabled(false);
-         System.out.println("swing test done");
+         JLog.out.println("swing test done");
          return true;
       } else {
          return false;
@@ -149,13 +149,13 @@ public final class SwingAnimationsSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out.println("self test " + string);
+      JLog.out.println("self test " + string);
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }

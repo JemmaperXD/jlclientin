@@ -612,13 +612,13 @@ public final class ShaderPipelineCatalog {
          CompiledRenderPipeline compiledRenderPipeline = RenderSystem.getDevice().precompilePipeline(renderPipeline, JLDLC_SHADER_SOURCE);
          boolean flag = compiledRenderPipeline.isValid();
          if (!flag && REPORTED_FAILURES.put(renderPipeline, Boolean.TRUE) == null) {
-            System.out.println("pipeline " + renderPipeline.getLocation() + " failed to compile, using fallback");
+            JLog.out.println("pipeline " + renderPipeline.getLocation() + " failed to compile, using fallback");
          }
 
          return flag;
       } catch (Throwable throwable) {
          if (REPORTED_FAILURES.put(renderPipeline, Boolean.TRUE) == null) {
-            System.out.println("pipeline " + renderPipeline.getLocation() + " unavailable: " + throwable);
+            JLog.out.println("pipeline " + renderPipeline.getLocation() + " unavailable: " + throwable);
          }
 
          return false;
@@ -657,7 +657,7 @@ public final class ShaderPipelineCatalog {
          String text;
          try (InputStream inputStream = ShaderPipelineCatalog.class.getResourceAsStream(string)) {
             if (inputStream == null) {
-               System.out.println("missing shader " + string);
+               JLog.out.println("missing shader " + string);
                return null;
             }
 
@@ -666,7 +666,7 @@ public final class ShaderPipelineCatalog {
 
          return text;
       } catch (IOException iOException) {
-         System.out.println("can't read shader " + string + ": " + iOException);
+         JLog.out.println("can't read shader " + string + ": " + iOException);
          return null;
       }
    }

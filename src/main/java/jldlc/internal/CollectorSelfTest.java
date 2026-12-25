@@ -89,7 +89,7 @@ public final class CollectorSelfTest {
       }
 
       if (i > 60 && i % 100 == 0) {
-         System.out
+         JLog.out
             .println(
                "collector test t="
                   + i
@@ -110,13 +110,13 @@ public final class CollectorSelfTest {
          && AutoCollector.collecting() == null;
       if (startTick > 0 && (flag || i > 2460)) {
          for (String text2 : purchases) {
-            System.out.println("collector bought " + text2);
+            JLog.out.println("collector bought " + text2);
          }
 
          boolean flag2 = purchases.size() == 2
             && purchases.contains("golden_apple x16 @50")
             && purchases.contains("totem_of_undying x1 @200");
-         System.out
+         JLog.out
             .println(
                "collector test "
                   + (flag2 ? "PASS" : "FAIL")
@@ -244,13 +244,13 @@ public final class CollectorSelfTest {
    }
 
    private static void screenshot(Minecraft arg, String string) {
-      System.out.println("self test " + string);
+      JLog.out.println("self test " + string);
       Screenshot.grab(
          arg.gameDirectory,
          "jldlc-" + string + ".png",
          arg.getMainRenderTarget(),
          1,
-         argx -> System.out.println("" + argx.getString())
+         argx -> JLog.out.println("" + argx.getString())
       );
    }
 }
