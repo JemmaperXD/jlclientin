@@ -3,6 +3,7 @@ package jldlc.modules.player;
 import jldlc.config.settings.BoolSetting;
 import jldlc.config.settings.EnumSetting;
 import jldlc.config.settings.KeybindSetting;
+import jldlc.config.settings.NumberSetting;
 import jldlc.gui.screens.WheelScreen;
 import jldlc.internal.CameraHook;
 import jldlc.internal.WheelPage;
@@ -65,6 +66,9 @@ public class ServerHelper extends Module {
    private final KeybindSetting wheelKey = this.add(new KeybindSetting("Item wheel"));
    private final BoolSetting maceAfterCharge = new BoolSetting("Булава после заряда", true);
    private final BoolSetting timedJump = new BoolSetting("Прыжок в тайминг", true);
+   private final NumberSetting useDelay = this.add(
+      new NumberSetting("Задержка использования", 0.0, 0.0, 1000.0, 25.0).suffix("ms")
+   );
    private final List<QuickUseItem> quickItems = new ArrayList<>();
    private final InputHold inputHold = new InputHold(true);
    private final BundleBorrower bundleBorrower = new BundleBorrower();
@@ -98,6 +102,8 @@ public class ServerHelper extends Module {
    private static final long ozk = 120L;
    private static final long ozl = 220L;
    private int delayTicks;
+   private long useReadyAt;
+   private boolean waitingUse;
    private long lockoutUntil;
    private QuickUseItem queuedItem;
    private float targetPitch;
@@ -559,6 +565,8 @@ public class ServerHelper extends Module {
             this.maceSlot = -1;
             this.aimRestored = false;
             this.delayTicks = 0;
+            this.waitingUse = false;
+            this.useReadyAt = 0L;
             if (this.inHotbar) {
                this.phase = ItemUsePhase.SELECT;
             } else if (this.canClickInventory(player)) {
@@ -568,6 +576,7 @@ public class ServerHelper extends Module {
 
                this.phase = ItemUsePhase.USE;
                this.delayTicks = randomInt(0, 1);
+               this.beginUseDelay();
             } else {
                this.phase = ItemUsePhase.PREPARE;
             }
@@ -629,6 +638,15 @@ public class ServerHelper extends Module {
 
                   this.phase = ItemUsePhase.USE;
                   this.delayTicks = 0;
+                  if (flag) {
+                     this.beginUseDelay();
+                  }
+
+                  if (this.waitingUse) {
+                     this.aimForSelf(player);
+                     return;
+                  }
+
                   if (flag && randomInt(0, 1) > 0) {
                      this.aimForSelf(player);
                   } else {
@@ -640,6 +658,19 @@ public class ServerHelper extends Module {
                   this.aimForSelf(player);
                   break;
                case USE:
+                  if (this.waitingUse) {
+                     if (System.currentTimeMillis() < this.useReadyAt) {
+                        if (!this.inHotbar) {
+                           this.holdInput(arg, player);
+                        }
+
+                        this.aimForSelf(player);
+                        return;
+                     }
+
+                     this.waitingUse = false;
+                  }
+
                   if (this.delayTicks > 0) {
                      this.delayTicks--;
                      if (!this.inHotbar) {
@@ -682,6 +713,7 @@ public class ServerHelper extends Module {
                if (this.takeOutItem(arg)) {
                   this.phase = ItemUsePhase.USE;
                   this.delayTicks = randomInt(0, 1);
+                  this.beginUseDelay();
                }
             } else if (++this.timeoutTicks > 10) {
                this.cancel();
@@ -730,6 +762,17 @@ public class ServerHelper extends Module {
                this.inputHold.release(arg);
             }
          }
+      }
+   }
+
+   private void beginUseDelay() {
+      double ms = this.useDelay.get();
+      if (ms > 0.5) {
+         this.useReadyAt = System.currentTimeMillis() + Math.round(ms);
+         this.waitingUse = true;
+      } else {
+         this.useReadyAt = 0L;
+         this.waitingUse = false;
       }
    }
 
@@ -866,6 +909,8 @@ public class ServerHelper extends Module {
       this.phase = null;
       this.maceSlot = -1;
       this.delayTicks = 0;
+      this.waitingUse = false;
+      this.useReadyAt = 0L;
       this.viewYawOffset = 0.0F;
       this.viewPitchOffset = 0.0F;
       CameraHook.releaseView();

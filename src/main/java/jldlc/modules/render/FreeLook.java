@@ -24,6 +24,10 @@ public class FreeLook extends Module {
    private float viewPitch;
    private float playerYaw;
    private float playerPitch;
+   private float playerHeadYaw;
+   private float playerHeadYawO;
+   private float playerBodyYaw;
+   private float playerBodyYawO;
    private float smoothYaw;
    private float smoothPitch;
    private CameraType savedCameraType;
@@ -71,6 +75,7 @@ public class FreeLook extends Module {
          }
 
          CameraHook.distance(this.viewSetting.is("First person") ? 0.0F : (float)this.distanceSetting.get());
+         CameraHook.freeCamera(this.viewYaw, this.viewPitch);
          this.smoothLook(arg.player);
       }
    }
@@ -92,10 +97,14 @@ public class FreeLook extends Module {
 
    @Override
    public void onStartTick(Minecraft arg) {
-      if (this.engaged) {
+      if (this.engaged && arg.player != null) {
          LocalPlayer player = arg.player;
          this.playerYaw = player.getYRot();
          this.playerPitch = player.getXRot();
+         this.playerHeadYaw = player.yHeadRot;
+         this.playerHeadYawO = player.yHeadRotO;
+         this.playerBodyYaw = player.yBodyRot;
+         this.playerBodyYawO = player.yBodyRotO;
          player.setYRot(this.viewYaw);
          player.setXRot(this.viewPitch);
          player.yRotO = this.viewYaw;
@@ -105,7 +114,7 @@ public class FreeLook extends Module {
 
    @Override
    public void onEndTick(Minecraft arg) {
-      if (this.engaged) {
+      if (this.engaged && arg.player != null) {
          LocalPlayer player = arg.player;
          this.viewYaw = player.getYRot();
          this.viewPitch = player.getXRot();
@@ -113,8 +122,13 @@ public class FreeLook extends Module {
          player.setXRot(this.playerPitch);
          player.yRotO = this.playerYaw;
          player.xRotO = this.playerPitch;
-         this.smoothYaw = this.playerYaw;
-         this.smoothPitch = this.playerPitch;
+         player.yHeadRot = this.playerHeadYaw;
+         player.yHeadRotO = this.playerHeadYawO;
+         player.yBodyRot = this.playerBodyYaw;
+         player.yBodyRotO = this.playerBodyYawO;
+         this.smoothYaw = this.viewYaw;
+         this.smoothPitch = this.viewPitch;
+         CameraHook.freeCamera(this.viewYaw, this.viewPitch);
       }
    }
 
@@ -141,6 +155,7 @@ public class FreeLook extends Module {
          this.savedCameraType = arg.options.getCameraType();
          this.appliedCameraType = this.cameraType();
          arg.options.setCameraType(this.appliedCameraType);
+         CameraHook.freeCamera(this.viewYaw, this.viewPitch);
       }
    }
 
@@ -148,12 +163,17 @@ public class FreeLook extends Module {
       if (this.engaged) {
          this.engaged = false;
          CameraHook.distance(0.0F);
+         CameraHook.clearFreeCamera();
          LocalPlayer player = arg.player;
          if (player != null) {
-            player.setYRot(this.viewYaw);
-            player.setXRot(this.viewPitch);
-            player.yRotO = this.viewYaw;
-            player.xRotO = this.viewPitch;
+            player.setYRot(this.playerYaw);
+            player.setXRot(this.playerPitch);
+            player.yRotO = this.playerYaw;
+            player.xRotO = this.playerPitch;
+            player.yHeadRot = this.playerHeadYaw;
+            player.yHeadRotO = this.playerHeadYawO;
+            player.yBodyRot = this.playerBodyYaw;
+            player.yBodyRotO = this.playerBodyYawO;
          }
 
          if (this.savedCameraType != null) {

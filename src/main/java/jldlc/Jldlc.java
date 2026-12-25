@@ -157,6 +157,7 @@ public final class Jldlc {
          return;
       }
       this.moduleManager = new ModuleManager();
+      ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
       TrainingCoordinator.install();
 
       try {
@@ -324,8 +325,11 @@ public final class Jldlc {
       if (mc == null) {
          return;
       }
+      // The injected tick hook runs at the HEAD of Minecraft.tick() (same
+      // point as Fabric's START_CLIENT_TICK). END_CLIENT_TICK is registered
+      // on the Fabric event so modules keep the exact original start/end
+      // timing across the whole game tick.
       this.onStartTick(mc);
-      this.onEndTick(mc);
    }
 
    public void teardown() {

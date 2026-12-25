@@ -24,6 +24,9 @@ public final class CameraHook extends Camera {
    private static float viewOffsetX;
    private static float viewOffsetY;
    private static boolean viewOffsetActive;
+   private static boolean freeCameraActive;
+   private static float freeCameraYaw;
+   private static float freeCameraPitch;
    private static long lastNanoTime;
    private static boolean originalSmartCull = true;
 
@@ -42,6 +45,16 @@ public final class CameraHook extends Camera {
 
    public static void releaseView() {
       viewOffsetActive = false;
+   }
+
+   public static void freeCamera(float yaw, float pitch) {
+      freeCameraActive = true;
+      freeCameraYaw = yaw;
+      freeCameraPitch = Math.max(-90.0F, Math.min(90.0F, pitch));
+   }
+
+   public static void clearFreeCamera() {
+      freeCameraActive = false;
    }
 
    private void applyViewOffset() {
@@ -104,15 +117,21 @@ public final class CameraHook extends Camera {
          }
 
          originalCamera = null;
+         clearFreeCamera();
          setSmartCull(arg, false);
       }
    }
 
    public void setup(Level arg, Entity arg2, boolean bl, boolean bl2, float f) {
       Minecraft client = Minecraft.getInstance();
+      boolean free = freeCameraActive && arg2 != null && arg2 == client.player;
       if (!bl || arg2 == null || EmergencyShutdown.armed() || arg2 instanceof LivingEntity living && living.isSleeping()) {
          this.detached = bl;
          super.setup(arg, arg2, bl, bl2, f);
+         if (free) {
+            this.setRotation(freeCameraYaw, freeCameraPitch);
+         }
+
          if (!bl && arg2 == client.player) {
             this.applyViewOffset();
          }
@@ -121,6 +140,10 @@ public final class CameraHook extends Camera {
       } else {
          super.setup(arg, arg2, false, bl2, f);
          this.detached = true;
+         if (free) {
+            this.setRotation(freeCameraYaw, freeCameraPitch);
+         }
+
          if (arg2 == client.player) {
             this.applyViewOffset();
          }
