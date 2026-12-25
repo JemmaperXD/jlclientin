@@ -316,6 +316,18 @@ public final class Jldlc {
    public void injected() {
    }
 
+   /** Called once per frame after vanilla mouse movement has been applied. */
+   public void onInjectedFrame() {
+      if (EmergencyShutdown.armed() || Lifecycle.isStopping()) {
+         return;
+      }
+      Minecraft mc = Minecraft.getInstance();
+      if (mc == null || this.moduleManager == null || mc.player == null || mc.level == null) {
+         return;
+      }
+      this.moduleManager.onFrame(mc);
+   }
+
    /** Called once per game tick from the injected Minecraft bridge. */
    public void onInjectedTick() {
       if (EmergencyShutdown.armed() || Lifecycle.isStopping()) {

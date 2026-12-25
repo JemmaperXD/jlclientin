@@ -74,15 +74,14 @@ public class FreeLook extends Module {
       }
    }
 
-   @Override
-   public void onStartTick(Minecraft arg) {
+   /**
+    * Runs once per rendered frame right after vanilla applied accumulated
+    * mouse movement to the player, so free look updates at full FPS instead
+    * of once per game tick.
+    */
+   public void onFrame(Minecraft arg) {
       if (this.engaged && arg.player != null) {
          LocalPlayer player = arg.player;
-         // Minecraft applies accumulated mouse movement in
-         // MouseHandler.handleAccumulatedMovement(), which runs after the
-         // previous tick and before this one. That leaves the mouse delta on
-         // the player's rotation here; fold it into the free camera and put
-         // the real player rotation back untouched.
          float deltaYaw = Mth.wrapDegrees(player.getYRot() - this.playerYaw);
          float deltaPitch = player.getXRot() - this.playerPitch;
          double sensitivity = this.sensitivitySetting.get();
@@ -93,19 +92,6 @@ public class FreeLook extends Module {
          player.yRotO = this.playerYaw;
          player.xRotO = this.playerPitch;
          CameraHook.freeCamera(this.viewYaw, this.viewPitch);
-      }
-   }
-
-   @Override
-   public void onEndTick(Minecraft arg) {
-      if (this.engaged && arg.player != null) {
-         LocalPlayer player = arg.player;
-         // Keep the player's own rotation (and therefore head/body) fixed;
-         // other modules may have touched it during the tick.
-         player.setYRot(this.playerYaw);
-         player.setXRot(this.playerPitch);
-         player.yRotO = this.playerYaw;
-         player.xRotO = this.playerPitch;
       }
    }
 

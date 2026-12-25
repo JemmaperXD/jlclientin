@@ -208,6 +208,12 @@ public class ModuleManager {
       return null;
    }
 
+   public void onFrame(Minecraft arg) {
+      if (this.freeLook.isEnabled()) {
+         this.freeLook.onFrame(arg);
+      }
+   }
+
    public void onStartTick(Minecraft arg) {
       for (Module module : this.modules) {
          if (module.isEnabled() || module.ticksWhenOff()) {
@@ -218,13 +224,9 @@ public class ModuleManager {
 
    public void onEndTick(Minecraft arg) {
       for (Module module : this.modules) {
-         if ((module.isEnabled() || module.ticksWhenOff()) && module != this.freeLook) {
+         if (module.isEnabled() || module.ticksWhenOff()) {
             module.onEndTick(arg);
          }
-      }
-
-      if (this.freeLook.isEnabled()) {
-         this.freeLook.onEndTick(arg);
       }
    }
 

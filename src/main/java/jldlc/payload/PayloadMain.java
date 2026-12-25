@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class PayloadMain implements Runnable {
    private static volatile AtomicReference<Runnable> BRIDGE;
+   private static volatile AtomicReference<Runnable> FRAME_BRIDGE;
    private static volatile Runnable UNHOOK;
    private static volatile PayloadMain INSTANCE;
    private final Jldlc client;
@@ -25,6 +26,16 @@ public final class PayloadMain implements Runnable {
       INSTANCE = this;
       this.client = Jldlc.getInstance();
       this.client.start();
+      Object frame = System.getProperties().get("jldlc.frame");
+      if (frame instanceof AtomicReference<?> ref) {
+         FRAME_BRIDGE = (AtomicReference<Runnable>)ref;
+         FRAME_BRIDGE.set(new Runnable() {
+            @Override
+            public void run() {
+               PayloadMain.this.client.onInjectedFrame();
+            }
+         });
+      }
    }
 
    public static PayloadMain getInstance() {
@@ -36,6 +47,11 @@ public final class PayloadMain implements Runnable {
       AtomicReference<Runnable> bridge = BRIDGE;
       if (bridge != null) {
          bridge.set(null);
+      }
+
+      AtomicReference<Runnable> frame = FRAME_BRIDGE;
+      if (frame != null) {
+         frame.set(null);
       }
    }
 
