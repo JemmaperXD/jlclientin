@@ -152,6 +152,18 @@ public final class MenuBackground {
          list.add(new MenuBackground("video:" + objs2[0], (String)objs2[1], (String)objs2[2], vividColor((Integer)objs2[3]), (MenuParticles)objs2[4], 16777215, -1, false));
       }
 
+      list.add(
+         new MenuBackground(
+            "furry-cherry",
+            "Furry in Cherry Forest",
+            "Фурри в вишневом лесу",
+            vividColor(0xE985AB),
+            MenuParticles.PETALS,
+            16777215,
+            -1,
+            false
+         )
+      );
       VALUES = (MenuBackground[])list.toArray(new MenuBackground[0]);
       int i = 0;
 

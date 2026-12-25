@@ -26,6 +26,7 @@ public final class AssetPrefetcher {
       "menu/winter.jpg",
       "menu/waterfall.jpg",
       "menu/waterfall.png",
+      "menu/furry-cherry.jpg",
       "avatars/cat.png",
       "avatars/monkey.png",
       "avatars/pug.png",
