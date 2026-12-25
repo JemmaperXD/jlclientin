@@ -31,3 +31,11 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xmaxerrs', '2000']
 }
+
+// The payload is injected by jlinjector, never loaded as a normal Fabric mod.
+// Keeping fabric.mod.json out of the final JAR also prevents Fabric Loader
+// from accidentally exposing payload classes through the game's parent loader
+// if the JAR ends up in mods/.
+tasks.named('processResources') {
+    exclude 'fabric.mod.json'
+}

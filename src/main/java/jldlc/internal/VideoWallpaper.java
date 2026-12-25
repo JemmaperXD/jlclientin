@@ -217,6 +217,7 @@ public final class VideoWallpaper {
 
       retiredTargets.clear();
       retiredFrames.clear();
+      instances.clear();
    }
 
    private boolean wiz() {

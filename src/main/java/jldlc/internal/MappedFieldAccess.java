@@ -1,7 +1,6 @@
 package jldlc.internal;
 
 import java.lang.reflect.Field;
-import net.fabricmc.loader.api.FabricLoader;
 
 public final class MappedFieldAccess {
    private MappedFieldAccess() {
@@ -9,9 +8,12 @@ public final class MappedFieldAccess {
 
    public static Field find(Class<?> class_, String string, String string2, String string3) {
       try {
-         String text = FabricLoader.getInstance()
-            .getMappingResolver()
-            .mapFieldName("intermediary", string, string2, string3);
+         Class<?> fabric = Class.forName("net.fabricmc.loader.api.FabricLoader");
+         Object instance = fabric.getMethod("getInstance").invoke(null);
+         Object resolver = fabric.getMethod("getMappingResolver").invoke(instance);
+         String text = (String)resolver.getClass()
+            .getMethod("mapFieldName", String.class, String.class, String.class, String.class)
+            .invoke(resolver, "intermediary", string, string2, string3);
          Field field2 = class_.getDeclaredField(text);
          field2.setAccessible(true);
          return field2;

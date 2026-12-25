@@ -29,7 +29,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map.Entry;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
 public final class ConfigManager {
@@ -45,10 +44,22 @@ public final class ConfigManager {
 
    public static Path gameDir() {
       try {
-         return FabricLoader.getInstance().getGameDir();
-      } catch (Throwable throwable) {
-         return Minecraft.getInstance().gameDirectory.toPath();
+         Minecraft client = Minecraft.getInstance();
+         if (client != null && client.gameDirectory != null) {
+            return client.gameDirectory.toPath();
+         }
+      } catch (Throwable ignored) {
       }
+      try {
+         Class<?> fabric = Class.forName("net.fabricmc.loader.api.FabricLoader");
+         Object instance = fabric.getMethod("getInstance").invoke(null);
+         Object dir = fabric.getMethod("getGameDir").invoke(instance);
+         if (dir instanceof Path path) {
+            return path;
+         }
+      } catch (Throwable ignored) {
+      }
+      return Path.of(System.getProperty("user.dir"));
    }
 
    public static int version() {

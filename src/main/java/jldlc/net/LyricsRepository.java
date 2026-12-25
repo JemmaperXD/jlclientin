@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import jldlc.internal.Lifecycle;
 import jldlc.internal.LyricParser;
 
 import java.io.BufferedReader;
@@ -52,13 +53,17 @@ public final class LyricsRepository {
       }
    };
    private static final Set<String> IN_FLIGHT = new HashSet<>();
-   private static final ExecutorService WORKER = Executors.newFixedThreadPool(2, runnable -> {
-      Thread thread = new Thread(runnable, "jldlc Lyrics lookup");
-      thread.setDaemon(true);
-      return thread;
-   });
+   private static final ExecutorService WORKER = Lifecycle.newFixedThreadPool("jldlc Lyrics lookup", 2);
 
    private LyricsRepository() {
+   }
+
+   public static synchronized void shutdown() {
+      WORKER.shutdownNow();
+      synchronized (LOCK) {
+         CACHE.clear();
+         IN_FLIGHT.clear();
+      }
    }
 
    /**

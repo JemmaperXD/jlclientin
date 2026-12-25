@@ -23,12 +23,7 @@ public final class AnimatedLogoRenderer {
    private static final int FRAME_SIZE = 128;
    private static final float FRAMES_PER_SECOND = 20.0F;
    private static final int TEXTURE_CACHE_LIMIT = 4;
-   private static final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
-      Thread thread = new Thread(runnable, "jldlc logo frames");
-      thread.setDaemon(true);
-      thread.setPriority(1);
-      return thread;
-   });
+   private static final ExecutorService executor = Lifecycle.newSingleThreadExecutor("jldlc logo frames", 1);
    private static BufferedImage sheet;
    private static GpuImage baseTexture;
    private static final Map<Integer, GpuImage> atlases = new LinkedHashMap<>();
@@ -153,6 +148,33 @@ public final class AnimatedLogoRenderer {
             }
          }
       }
+   }
+
+   public static synchronized void shutdown() {
+      if (baseTexture != null) {
+         try {
+            baseTexture.close();
+         } catch (Throwable ignored) {
+         }
+         baseTexture = null;
+      }
+      for (GpuImage image : atlases.values()) {
+         try {
+            image.close();
+         } catch (Throwable ignored) {
+         }
+      }
+      atlases.clear();
+      for (Entry<GpuImage, Long> entry : retired.entrySet()) {
+         try {
+            entry.getKey().close();
+         } catch (Throwable ignored) {
+         }
+      }
+      retired.clear();
+      pending.clear();
+      sheet = null;
+      executor.shutdownNow();
    }
 
    private static void releaseRetired() {

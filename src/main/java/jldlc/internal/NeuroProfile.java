@@ -253,14 +253,14 @@ public final class NeuroProfile {
    }
 
    private void uploadRecording(String string, UploadBytesSource arg, Map<String, String> map) {
-      if (CloudFiles.online()) {
-         CompletableFuture.runAsync(() -> {
+      if (CloudFiles.online() && !Lifecycle.isStopping()) {
+         Lifecycle.startThread("jldlc neuro upload", () -> {
             try {
                byte[] bs = arg.get();
                CloudFiles.put(string, bs, map).exceptionally(throwable -> false);
             } catch (IOException iOException) {
             }
-         });
+         }, 1);
       }
    }
 

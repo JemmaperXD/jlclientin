@@ -40,8 +40,7 @@ public final class MprisBackend implements NowPlayingBackend {
          }
 
          this.running = true;
-         this.thread = new Thread(this::pollLoop, "jldlc NowPlaying MPRIS");
-         this.thread.setDaemon(true);
+         this.thread = Lifecycle.newThread("jldlc NowPlaying MPRIS", this::pollLoop);
          this.thread.start();
       }
    }

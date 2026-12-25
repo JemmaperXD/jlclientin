@@ -39,13 +39,8 @@ public final class WindowsMediaBackend implements NowPlayingBackend {
          }
 
          this.running = true;
-         this.commands = Executors.newSingleThreadExecutor(runnable -> {
-            Thread thread = new Thread(runnable, "jldlc NowPlaying command");
-            thread.setDaemon(true);
-            return thread;
-         });
-         this.reader = new Thread(this::readLoop, "jldlc NowPlaying WinRT");
-         this.reader.setDaemon(true);
+         this.commands = Lifecycle.newSingleThreadExecutor("jldlc NowPlaying command");
+         this.reader = Lifecycle.newThread("jldlc NowPlaying WinRT", this::readLoop);
          this.reader.start();
       }
    }
@@ -250,8 +245,10 @@ public final class WindowsMediaBackend implements NowPlayingBackend {
             this.commands.shutdownNow();
             this.commands = null;
          }
-
-         this.reader = null;
+         if (this.reader != null) {
+            this.reader.interrupt();
+            this.reader = null;
+         }
       }
    }
 }

@@ -14,6 +14,7 @@ import jldlc.gui.screens.WheelScreen;
 import jldlc.modules.Module;
 import jldlc.modules.ModuleManager;
 import jldlc.net.PartyManager;
+import jldlc.payload.PayloadMain;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -35,42 +36,49 @@ public final class EmergencyShutdown {
 
    public static synchronized void trigger() {
       if (!triggered) {
+         // 1. Stop the injected tick bridge immediately.
+         runQuietly(PayloadMain::clearBridge);
+
+         // Flush settings before the module graph is disabled.
          runQuietly(ConfigManager::autoSaveLater);
          runQuietly(MenuSettingsStore::saveLater);
+         runQuietly(AsyncFileWriter::flush);
+
          triggered = true;
          triggeredAt = System.currentTimeMillis();
-         Minecraft client = Minecraft.getInstance();
+
+         // 2. Disable every module (calls each module's onDisable()).
          runQuietly(() -> {
-            ModuleManager var0x = Jldlc.getInstance().getModuleManager();
-            if (var0x != null) {
-               for (Module module : var0x.getModules()) {
+            ModuleManager manager = Jldlc.getInstance().getModuleManager();
+            if (manager != null) {
+               for (Module module : manager.getModules()) {
                   runQuietly(() -> module.setEnabledSilently(false));
                }
             }
          });
-         runQuietly(() -> HudManager.ENABLED.set(false));
-         runQuietly(Cosmetics::clearAll);
-         runQuietly(PartyManager::leave);
-         runQuietly(TrainingCoordinator::stop);
-         runQuietly(() -> PacketGateManager.setActive(false));
-         runQuietly(OptionOverride::releaseAll);
-         runQuietly(() -> NarratorKeyInterceptor.shutdown(client));
-         runQuietly(NowPlaying::shutdown);
-         runQuietly(ClientSoundPlayer::shutdown);
-         runQuietly(WeatherSoundEngine::shutdown);
-         if (client != null) {
-            client.execute(() -> {
-               runQuietly(() -> MenuBackdropRenderer.uninstall(client));
-               runQuietly(() -> CameraHook.uninstall(client));
-               runQuietly(EntityFxRenderer::restoreVanilla);
-               runQuietly(VideoWallpaper::stopAll);
-               runQuietly(() -> {
-                  if (ours(client.screen)) {
-                     client.setScreen(client.level == null ? new TitleScreen() : null);
-                  }
-               });
-            });
+
+         // 3-5. Executors, threads, ThreadLocals, events and registries.
+         Minecraft client = Minecraft.getInstance();
+         if (client != null && !client.isSameThread()) {
+            java.util.concurrent.CompletableFuture<Void> done = new java.util.concurrent.CompletableFuture<>();
+            runQuietly(() -> client.execute(() -> {
+               try {
+                  PayloadTeardown.run(client);
+               } finally {
+                  done.complete(null);
+               }
+            }));
+            try {
+               done.get(4L, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (Throwable ignored) {
+               PayloadTeardown.run(client);
+            }
+         } else {
+            PayloadTeardown.run(client);
          }
+
+         // 6-8. Ask the agent to remove the transformer, restore bytecode and close the loader.
+         runQuietly(PayloadMain::requestUnhook);
       }
    }
 

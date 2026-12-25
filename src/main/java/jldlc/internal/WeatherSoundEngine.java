@@ -143,6 +143,7 @@ public final class WeatherSoundEngine {
       }
 
       if (thread != null) {
+         thread.interrupt();
          try {
             thread.join(1000L);
          } catch (InterruptedException interruptedException) {
@@ -157,9 +158,8 @@ public final class WeatherSoundEngine {
    }
 
    private static synchronized void ensureThread() {
-      if (thread == null && !stopping) {
-         thread = new Thread(WeatherSoundEngine::runLoop, "jldlc weather sounds");
-         thread.setDaemon(true);
+      if (thread == null && !stopping && !Lifecycle.isStopping()) {
+         thread = Lifecycle.newThread("jldlc weather sounds", WeatherSoundEngine::runLoop);
          thread.start();
       }
    }

@@ -34,12 +34,7 @@ public final class BotCameraRenderer {
    private static final double ENTITY_RANGE = 56.0;
    private static final long RENDER_INTERVAL_NANOS = 45000000L;
    private static final int THREAD_COUNT = Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors() - 1));
-   private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(THREAD_COUNT, runnable -> {
-      Thread thread = new Thread(runnable, "jldlc bot camera");
-      thread.setDaemon(true);
-      thread.setPriority(5);
-      return thread;
-   });
+   private static final ExecutorService EXECUTOR = Lifecycle.newFixedThreadPool("jldlc bot camera", THREAD_COUNT, 5);
    public static final Map<BlockState, BlockVisualInfo> BLOCK_RENDER_CACHE = new ConcurrentHashMap<>();
    private static final Map<TextureAtlasSprite, PixelImage> SPRITE_CACHE = new ConcurrentHashMap<>();
    private static final long SPRITE_IMAGE_OFFSET = spriteImageOffset();
@@ -153,6 +148,19 @@ public final class BotCameraRenderer {
       }
 
       return this.ready ? this.cameraTexture : null;
+   }
+
+   static void shutdown() {
+      for (BotCameraRenderer renderer : new ArrayList<>(activeCameras)) {
+         try {
+            renderer.close();
+         } catch (Throwable ignored) {
+         }
+      }
+      activeCameras.clear();
+      BLOCK_RENDER_CACHE.clear();
+      SPRITE_CACHE.clear();
+      EXECUTOR.shutdownNow();
    }
 
    static void awaitAll() {

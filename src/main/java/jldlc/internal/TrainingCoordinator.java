@@ -232,6 +232,7 @@ public final class TrainingCoordinator {
    }
 
    public static void stop() {
+      cancelTraining();
       if (recorder != null) {
          recorder.finish();
          recorder = null;
@@ -578,7 +579,7 @@ public final class TrainingCoordinator {
          } else if (tct2.walk) {
             startWalkTraining(tct2);
          } else {
-            Thread thread = new Thread(() -> {
+            Lifecycle.startThread("jldlc neuro trainer", () -> {
                try {
                   AsyncFileWriter.flush();
                   tct2.progress.phase = "cloud";
@@ -606,17 +607,14 @@ public final class TrainingCoordinator {
 
                tct2.finished = System.currentTimeMillis();
                tct2.done = true;
-            }, "jldlc neuro trainer");
-            thread.setDaemon(true);
-            thread.setPriority(1);
-            thread.start();
+            }, 1);
          }
       }
    }
 
    private static void startMineTraining(TrainingJob arg) {
       NeuroProfile tiq2 = arg.profile;
-      Thread thread = new Thread(() -> {
+      Lifecycle.startThread("mine trainer", () -> {
          try {
             AsyncFileWriter.flush();
             arg.progress.phase = "cloud";
@@ -657,15 +655,12 @@ public final class TrainingCoordinator {
 
          arg.finished = System.currentTimeMillis();
          arg.done = true;
-      }, "mine trainer");
-      thread.setDaemon(true);
-      thread.setPriority(1);
-      thread.start();
+      }, 1);
    }
 
    private static void startWalkTraining(TrainingJob arg) {
       NeuroProfile tiq2 = arg.profile;
-      Thread thread = new Thread(() -> {
+      Lifecycle.startThread("walk trainer", () -> {
          try {
             AsyncFileWriter.flush();
             arg.progress.phase = "cloud";
@@ -704,10 +699,7 @@ public final class TrainingCoordinator {
 
          arg.finished = System.currentTimeMillis();
          arg.done = true;
-      }, "walk trainer");
-      thread.setDaemon(true);
-      thread.setPriority(1);
-      thread.start();
+      }, 1);
    }
 
    public static boolean analyzing(NeuroProfile arg) {
@@ -719,7 +711,7 @@ public final class TrainingCoordinator {
          String text = arg.dataStamp();
          if (!text.equals(arg.get("data.stamp", ""))) {
             analyzing = arg;
-            Thread thread = new Thread(() -> {
+            Lifecycle.startThread("jldlc neuro analysis", () -> {
                try {
                   AsyncFileWriter.flush();
                   List var2x = arg.tapes();
@@ -737,10 +729,7 @@ public final class TrainingCoordinator {
                } finally {
                   analyzing = null;
                }
-            }, "jldlc neuro analysis");
-            thread.setDaemon(true);
-            thread.setPriority(1);
-            thread.start();
+            }, 1);
          }
       }
    }

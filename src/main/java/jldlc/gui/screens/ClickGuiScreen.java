@@ -12,6 +12,7 @@ import jldlc.gui.widgets.ActionButtonsWidget;
 import jldlc.gui.widgets.KeybindSettingWidget;
 import jldlc.gui.widgets.SettingWidget;
 import jldlc.internal.EmergencyShutdown;
+import jldlc.internal.Lifecycle;
 import jldlc.internal.FriendList;
 import jldlc.internal.AccentPickerWidget;
 import jldlc.internal.MenuAvatars;
@@ -593,9 +594,9 @@ public class ClickGuiScreen extends Screen {
    }
 
    private static void syncCloud() {
-      Thread thread = new Thread(CloudStore::flushNow, "jldlc cloud sync");
-      thread.setDaemon(true);
-      thread.start();
+      if (!Lifecycle.isStopping()) {
+         Lifecycle.startThread("jldlc cloud sync", CloudStore::flushNow);
+      }
    }
 
    // $VF: Unable to simplify switch on enum

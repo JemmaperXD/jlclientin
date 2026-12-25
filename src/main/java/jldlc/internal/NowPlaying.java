@@ -42,11 +42,7 @@ public final class NowPlaying {
    // --- backend lifecycle ---
    private static volatile NowPlayingBackend backend;
    private static volatile long lastActive;
-   private static final ExecutorService COVER_LOADER = Executors.newSingleThreadExecutor(runnable -> {
-      Thread thread = new Thread(runnable, "jldlc NowPlaying cover");
-      thread.setDaemon(true);
-      return thread;
-   });
+   private static final ExecutorService COVER_LOADER = Lifecycle.newSingleThreadExecutor("jldlc NowPlaying cover");
 
    // --- cover pipeline (guarded by COVER_LOCK) ---
    private static final Object COVER_LOCK = new Object();
@@ -132,7 +128,20 @@ public final class NowPlaying {
 
    public static void shutdown() {
       stopBackend();
+      COVER_LOADER.shutdownNow();
       synchronized (COVER_LOCK) {
+         if (cover != null) {
+            try {
+               cover.close();
+            } catch (Throwable ignored) {
+            }
+         }
+         for (GpuImage image : retiring.keySet()) {
+            try {
+               image.close();
+            } catch (Throwable ignored) {
+            }
+         }
          cover = null;
          coverColor = -1;
          coverUrl = null;
@@ -140,6 +149,8 @@ public final class NowPlaying {
          pendingUrl = null;
          loadingUrl = null;
          retiring.clear();
+         track = null;
+         changedAt = 0L;
       }
    }
 

@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.yggdrasil.ProfileResult;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import jldlc.internal.AltRowState;
+import jldlc.internal.Lifecycle;
 import jldlc.internal.MenuParticlesRenderer;
 import jldlc.internal.AccountEntry;
 import jldlc.internal.AltLoginListener;
@@ -592,12 +593,21 @@ public final class AltManagerScreen extends Screen {
          PlayerSkin skinTextures2 = DefaultPlayerSkin.get(uUID);
          if (arg.microsoft() && !skinFetches.containsKey(uUID)) {
             Minecraft client = Minecraft.getInstance();
+            CompletableFuture<GameProfile> profileFuture = new CompletableFuture<>();
+            if (Lifecycle.isStopping()) {
+               return skinTextures2;
+            }
+            Lifecycle.startThread("jldlc skin fetch", () -> {
+               try {
+                  ProfileResult var2x = client.services().sessionService().fetchProfile(uUID, false);
+                  profileFuture.complete(var2x != null ? var2x.profile() : null);
+               } catch (Throwable throwable) {
+                  profileFuture.completeExceptionally(throwable);
+               }
+            }, 1);
             skinFetches.put(
                uUID,
-               CompletableFuture.<GameProfile>supplyAsync(() -> {
-                     ProfileResult var2x = client.services().sessionService().fetchProfile(uUID, false);
-                     return var2x != null ? var2x.profile() : null;
-                  })
+               profileFuture
                   .thenCompose(
                      gameProfile -> gameProfile == null ? CompletableFuture.completedFuture(Optional.empty()) : client.getSkinManager().get(gameProfile)
                   )

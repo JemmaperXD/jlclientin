@@ -115,10 +115,7 @@ public final class BotManager {
          BotSessionState.any = !this.bots.isEmpty();
          this.staggerAll();
 
-         try {
-            Runtime.getRuntime().addShutdownHook(new Thread(this::persist, "jldlc bots"));
-         } catch (Throwable throwable) {
-         }
+         Lifecycle.addShutdownHook("jldlc bots", this::persist);
       }
    }
 
@@ -126,6 +123,23 @@ public final class BotManager {
       if (this.loaded) {
          BotStoreCodec.save(this.bots, this.viewDistance);
       }
+   }
+
+   public void shutdown() {
+      try {
+         this.persist();
+      } catch (Throwable ignored) {
+      }
+      for (BotClient bot : new ArrayList<>(this.bots)) {
+         try {
+            bot.release();
+         } catch (Throwable ignored) {
+         }
+      }
+      this.bots.clear();
+      this.lastBroadcastTargets.clear();
+      this.loaded = false;
+      BotSessionState.any = false;
    }
 
    public int connectAll() {

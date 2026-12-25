@@ -8,6 +8,7 @@ import jldlc.internal.CloudConfig;
 import jldlc.internal.ApiResponse;
 import jldlc.internal.AeadCrypto;
 import jldlc.internal.Localization;
+import jldlc.internal.Lifecycle;
 import jldlc.net.CloudStore;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -221,7 +222,12 @@ public final class ConfigShare {
                   upload(code, name, cfg);
                }
             }
-         }, LATER);
+         }, task -> {
+            if (!Lifecycle.isStopping()) {
+               Thread thread = Lifecycle.newThread("jldlc config share", task, 1);
+               thread.start();
+            }
+         });
       }
    }
 

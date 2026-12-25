@@ -36,12 +36,11 @@ public final class NeuralCaptchaSolver {
 
    private static ThreadPoolExecutor createExecutor() {
       int i = Math.max(1, Math.min(6, Runtime.getRuntime().availableProcessors() - 1));
-      ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(i, i, 20L, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), runnable -> {
-         Thread var1x = Executors.defaultThreadFactory().newThread(runnable);
-         var1x.setDaemon(true);
-         return var1x;
-      });
+      ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(
+         i, i, 20L, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), Lifecycle.newThreadFactory("jldlc captcha", Thread.NORM_PRIORITY)
+      );
       threadPoolExecutor.allowCoreThreadTimeOut(true);
+      Lifecycle.trackExecutor(threadPoolExecutor);
       return threadPoolExecutor;
    }
 

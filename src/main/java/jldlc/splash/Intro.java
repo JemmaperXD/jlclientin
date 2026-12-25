@@ -18,6 +18,7 @@ import jldlc.internal.FrameClock;
 import jldlc.internal.GpuImage;
 import jldlc.internal.Draw2D;
 import jldlc.internal.ShaderPipelineCatalog;
+import jldlc.internal.Lifecycle;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -125,13 +126,17 @@ public final class Intro {
 
    static void preload() {
       if (loading == null) {
-         loading = CompletableFuture.supplyAsync(() -> {
-            try {
-               return Signature.load();
-            } catch (Throwable throwable) {
-               throw new IllegalStateException(throwable);
-            }
-         });
+         CompletableFuture<Signature> future = new CompletableFuture<>();
+         loading = future;
+         if (!Lifecycle.isStopping()) {
+            Lifecycle.startThread("jldlc intro preload", () -> {
+               try {
+                  future.complete(Signature.load());
+               } catch (Throwable throwable) {
+                  future.completeExceptionally(new IllegalStateException(throwable));
+               }
+            }, 1);
+         }
       }
    }
 

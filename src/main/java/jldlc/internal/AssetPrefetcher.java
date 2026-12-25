@@ -118,11 +118,7 @@ public final class AssetPrefetcher {
    public static void run() {
       if (!finished) {
          long l = System.currentTimeMillis();
-         ExecutorService executorService = Executors.newFixedThreadPool(6, runnable -> {
-            Thread thread = new Thread(runnable, "jldlc prefetch");
-            thread.setDaemon(true);
-            return thread;
-         });
+         ExecutorService executorService = Lifecycle.newFixedThreadPool("jldlc prefetch", 6);
          boolean flag = false /* VF: Semaphore variable */;
 
          label94: {

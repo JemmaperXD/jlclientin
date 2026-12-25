@@ -7,6 +7,7 @@ import jldlc.internal.AssetPrefetcher;
 import jldlc.internal.WarmupSteps;
 import jldlc.internal.FontFace;
 import jldlc.internal.Localization;
+import jldlc.internal.Lifecycle;
 import jldlc.net.CloudStore;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -42,19 +43,15 @@ public final class ClientLoad implements ReloadInstance {
    public static synchronized void start(Runnable boot, boolean overlay) {
       if (!started) {
          started = true;
-         Thread worker = new Thread(() -> run(boot, overlay), "jldlc loading");
-         worker.setDaemon(true);
-         worker.start();
+         Lifecycle.startThread("jldlc loading", () -> run(boot, overlay));
       }
    }
 
    private static void run(Runnable boot, boolean overlay) {
       stage = Localization.chosen() && !Localization.ru() ? "Downloading files" : "Скачиваем файлы";
-      Thread files = new Thread(AssetPrefetcher::run, "jldlc prefetch");
-      files.setDaemon(true);
-      files.start();
+      Thread files = Lifecycle.startThread("jldlc prefetch", AssetPrefetcher::run);
 
-      while (files.isAlive()) {
+      while (files.isAlive() && !Lifecycle.isStopping()) {
          Minecraft mc = Minecraft.getInstance();
          if (overlay && mc != null && mc.getWindow() != null && !shown && !fallback) {
             mc.execute(() -> show(mc));
@@ -64,8 +61,11 @@ public final class ClientLoad implements ReloadInstance {
             files.join(100L);
          } catch (InterruptedException interruptedException2) {
             Thread.currentThread().interrupt();
-            break;
+            return;
          }
+      }
+      if (Lifecycle.isStopping()) {
+         return;
       }
 
       try {
@@ -96,6 +96,9 @@ public final class ClientLoad implements ReloadInstance {
          stage = Localization.chosen() && !Localization.ru() ? "Starting the client" : "Запускаем клиент";
          Minecraft client = mc;
          client.execute(() -> {
+            if (Lifecycle.isStopping()) {
+               return;
+            }
             try {
                if (overlay) {
                   show(client);

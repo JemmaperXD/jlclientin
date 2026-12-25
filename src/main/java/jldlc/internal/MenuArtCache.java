@@ -23,17 +23,8 @@ public final class MenuArtCache {
    private static final int jzi = 1920;
    private static final int jzj = 2560;
    private static final int jzk = 320;
-   private static final ExecutorService artExecutor = Executors.newSingleThreadExecutor(runnable -> {
-      Thread thread = new Thread(runnable, "jldlc menu art");
-      thread.setDaemon(true);
-      return thread;
-   });
-   private static final ExecutorService thumbExecutor = Executors.newFixedThreadPool(3, runnable -> {
-      Thread thread = new Thread(runnable, "jldlc menu thumbs");
-      thread.setDaemon(true);
-      thread.setPriority(1);
-      return thread;
-   });
+   private static final ExecutorService artExecutor = Lifecycle.newSingleThreadExecutor("jldlc menu art");
+   private static final ExecutorService thumbExecutor = Lifecycle.newFixedThreadPool("jldlc menu thumbs", 3, 1);
    private static final Map<String, CompletableFuture<BufferedImage[]>> pendingArt = new HashMap<>();
    private static final Map<String, BackdropArt> cache = new HashMap<>();
    private static final List<GpuImage> toClose = new ArrayList<>();
@@ -161,6 +152,37 @@ public final class MenuArtCache {
             scheduleClose(((BackdropArt)entry.getValue()).sharp());
             scheduleClose(((BackdropArt)entry.getValue()).blur());
             iter.remove();
+         }
+      }
+   }
+
+   public static synchronized void shutdown() {
+      for (Entry<String, BackdropArt> entry : cache.entrySet()) {
+         safeClose(entry.getValue().sharp());
+         safeClose(entry.getValue().blur());
+      }
+      for (GpuImage image : thumbCache.values()) {
+         safeClose(image);
+      }
+      for (GpuImage image : toClose) {
+         safeClose(image);
+      }
+      cache.clear();
+      thumbCache.clear();
+      toClose.clear();
+      toCloseFrames.clear();
+      pendingArt.clear();
+      pendingThumbs.clear();
+      failed.clear();
+      artExecutor.shutdownNow();
+      thumbExecutor.shutdownNow();
+   }
+
+   private static void safeClose(GpuImage image) {
+      if (image != null) {
+         try {
+            image.close();
+         } catch (Throwable ignored) {
          }
       }
    }

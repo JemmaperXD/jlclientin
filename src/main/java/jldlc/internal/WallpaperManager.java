@@ -104,17 +104,8 @@ public final class WallpaperManager {
    private static final int itb = 2560;
    private static final int itc = 192;
    private static final int itd = 108;
-   private static final ExecutorService LOAD_EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
-      Thread thread = new Thread(runnable, "jldlc wallpapers");
-      thread.setDaemon(true);
-      return thread;
-   });
-   private static final ExecutorService THUMB_EXECUTOR = Executors.newFixedThreadPool(3, runnable -> {
-      Thread thread = new Thread(runnable, "jldlc wallpaper thumbs");
-      thread.setDaemon(true);
-      thread.setPriority(1);
-      return thread;
-   });
+   private static final ExecutorService LOAD_EXECUTOR = Lifecycle.newSingleThreadExecutor("jldlc wallpapers");
+   private static final ExecutorService THUMB_EXECUTOR = Lifecycle.newFixedThreadPool("jldlc wallpaper thumbs", 3, 1);
    private static final List<BackgroundEntry> ALL_ENTRIES = new ArrayList<>();
    private static final List<RetiredTexture> RETIRED = new ArrayList<>();
    private static boolean scanned;
@@ -552,6 +543,30 @@ public final class WallpaperManager {
       graphics2D.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
       graphics2D.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
       graphics2D.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+   }
+
+   public static synchronized void shutdown() {
+      if (currentTexture != null) {
+         try {
+            currentTexture.close();
+         } catch (Throwable ignored) {
+         }
+         currentTexture = null;
+      }
+      for (RetiredTexture retired : RETIRED) {
+         try {
+            retired.image.close();
+         } catch (Throwable ignored) {
+         }
+      }
+      RETIRED.clear();
+      ALL_ENTRIES.clear();
+      scanned = false;
+      pendingLoad = null;
+      pendingKey = null;
+      wantedKey = null;
+      LOAD_EXECUTOR.shutdownNow();
+      THUMB_EXECUTOR.shutdownNow();
    }
 
    private static void retire(GpuImage arg) {

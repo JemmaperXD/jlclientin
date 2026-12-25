@@ -78,12 +78,7 @@ public final class AimModelTrainer {
          computeSpeedCaps(list2, tck2);
          tck2.lag = lag(list2);
          int i7 = Math.max(1, arg.threads);
-         ExecutorService executorService = Executors.newFixedThreadPool(i7, runnable -> {
-            Thread thread = new Thread(runnable, "jldlc neuro worker");
-            thread.setDaemon(true);
-            thread.setPriority(1);
-            return thread;
-         });
+         ExecutorService executorService = Lifecycle.newFixedThreadPool("jldlc neuro worker", i7, 1);
          int i8 = Math.max(1, arg.members);
          arg2.members = i8;
          int i4 = Math.max(4, arg.epochs);

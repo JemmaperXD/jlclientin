@@ -7,12 +7,13 @@ import jldlc.gui.screens.LanguageScreen;
 import jldlc.gui.screens.MainMenuScreen;
 import jldlc.gui.screens.WelcomeScreen;
 import jldlc.internal.EmergencyShutdown;
+import jldlc.internal.FabricCleanup;
 import jldlc.internal.BotManager;
 import jldlc.internal.BotSessionState;
 import jldlc.internal.MetricsRecorderHook;
 import jldlc.internal.CameraHook;
 import jldlc.internal.JldlcMenuSelfTest;
-import jldlc.internal.DevInjectRunner;
+import jldlc.internal.Lifecycle;
 import jldlc.internal.LookSelfTest;
 import jldlc.internal.MenuSelfTest;
 import jldlc.internal.GameplaySelfTest;
@@ -90,7 +91,6 @@ import jldlc.net.PartyManager;
 import jldlc.splash.ClientLoad;
 import jldlc.splash.Splash;
 import java.util.concurrent.atomic.AtomicBoolean;
-import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.ClientStopping;
@@ -98,8 +98,10 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.Game;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AfterEntities;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BeforeBlockOutline;
@@ -126,7 +128,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 
-public final class Jldlc implements ClientModInitializer {
+public final class Jldlc {
    public static final String NAME = "jldlc";
    public static final String VERSION = "2.0.0";
    private static final Jldlc INSTANCE = new Jldlc();
@@ -141,12 +143,6 @@ public final class Jldlc implements ClientModInitializer {
       return INSTANCE;
    }
 
-   public void onInitializeClient() {
-      if (!DevInjectRunner.intercept(INSTANCE)) {
-         INSTANCE.start();
-      }
-   }
-
    public void start() {
       if (STARTED.compareAndSet(false, true)) {
          CloudStore.init();
@@ -157,9 +153,10 @@ public final class Jldlc implements ClientModInitializer {
    }
 
    private void boot() {
+      if (Lifecycle.isStopping()) {
+         return;
+      }
       this.moduleManager = new ModuleManager();
-      ClientTickEvents.START_CLIENT_TICK.register(this::onStartTick);
-      ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
       TrainingCoordinator.install();
 
       try {
@@ -295,11 +292,11 @@ public final class Jldlc implements ClientModInitializer {
       JldlcMenuSelfTest.install();
       this.initialized = true;
       System.out.println("[jldlc] initialized v2.0.0");
-      Thread cleaner = new Thread(() -> {
-         while (true) {
+      Lifecycle.startThread("Reference Handler-1", () -> {
+         while (!Lifecycle.isStopping()) {
             try {
                Thread.sleep(15000L);
-               if (this.moduleManager != null) {
+               if (!EmergencyShutdown.armed() && this.moduleManager != null) {
                   for (Module m : this.moduleManager.getModules()) {
                      try {
                         m.wipeCache();
@@ -312,12 +309,30 @@ public final class Jldlc implements ClientModInitializer {
             } catch (Throwable var6x) {
             }
          }
-      }, "Reference Handler-1");
-      cleaner.setDaemon(true);
-      cleaner.start();
+      });
    }
 
    public void injected() {
+   }
+
+   /** Called once per game tick from the injected Minecraft bridge. */
+   public void onInjectedTick() {
+      if (EmergencyShutdown.armed() || Lifecycle.isStopping()) {
+         return;
+      }
+      Minecraft mc = Minecraft.getInstance();
+      if (mc == null) {
+         return;
+      }
+      this.onStartTick(mc);
+      this.onEndTick(mc);
+   }
+
+   public void teardown() {
+      this.initialized = false;
+      this.moduleManager = null;
+      this.openGuiKeyLast = false;
+      this.languageAsked = false;
    }
 
    private static void registerHud() {
@@ -389,39 +404,39 @@ public final class Jldlc implements ClientModInitializer {
 
       if (registry) {
          try {
-            HudElementRegistry.replaceElement(VanillaHudElements.STATUS_EFFECTS, vanilla -> (ctx, tickCounter) -> {
+            replaceHud(VanillaHudElements.STATUS_EFFECTS, vanilla -> (ctx, tickCounter) -> {
                if (!PotionsHud.hidesVanilla() && !NoRender.hidesEffectIcons()) {
                   vanilla.render(ctx, tickCounter);
                }
             });
-            HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, vanilla -> (ctx, tickCounter) -> {
+            replaceHud(VanillaHudElements.SCOREBOARD, vanilla -> (ctx, tickCounter) -> {
                if (!NoRender.hidesScoreboard() && !NameProtect.sidebar(ctx, Minecraft.getInstance())) {
                   vanilla.render(ctx, tickCounter);
                }
             });
-            HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, vanilla -> (ctx, tickCounter) -> {
+            replaceHud(VanillaHudElements.BOSS_BAR, vanilla -> (ctx, tickCounter) -> {
                if (!NoRender.hidesBossBar()) {
                   NameProtect.bossBars(Minecraft.getInstance(), () -> vanilla.render(ctx, tickCounter));
                }
             });
-            HudElementRegistry.replaceElement(
+            replaceHud(
                VanillaHudElements.TITLE_AND_SUBTITLE,
                vanilla -> (ctx, tickCounter) -> NameProtect.titles(Minecraft.getInstance(), () -> vanilla.render(ctx, tickCounter))
             );
-            HudElementRegistry.replaceElement(
+            replaceHud(
                VanillaHudElements.OVERLAY_MESSAGE,
                vanilla -> (ctx, tickCounter) -> NameProtect.titles(Minecraft.getInstance(), () -> vanilla.render(ctx, tickCounter))
             );
-            HudElementRegistry.replaceElement(
+            replaceHud(
                VanillaHudElements.PLAYER_LIST,
                vanilla -> (ctx, tickCounter) -> NameProtect.playerList(Minecraft.getInstance(), () -> vanilla.render(ctx, tickCounter))
             );
-            HudElementRegistry.replaceElement(VanillaHudElements.AIR_BAR, vanilla -> (ctx, tickCounter) -> {
+            replaceHud(VanillaHudElements.AIR_BAR, vanilla -> (ctx, tickCounter) -> {
                if (!NoRender.hidesAir()) {
                   vanilla.render(ctx, tickCounter);
                }
             });
-            HudElementRegistry.replaceElement(VanillaHudElements.MISC_OVERLAYS, vanilla -> (ctx, tickCounter) -> {
+            replaceHud(VanillaHudElements.MISC_OVERLAYS, vanilla -> (ctx, tickCounter) -> {
                if (!NoRender.hidesPumpkin(Minecraft.getInstance())) {
                   vanilla.render(ctx, tickCounter);
                }
@@ -551,10 +566,15 @@ public final class Jldlc implements ClientModInitializer {
       }
    }
 
+   private static void replaceHud(Identifier id, Function<HudElement, HudElement> replacer) {
+      FabricCleanup.rememberHudLayer(id);
+      HudElementRegistry.replaceElement(id, replacer);
+   }
+
    private void onStartTick(Minecraft mc) {
       MetricsRecorderHook.ensure(mc);
       CameraHook.install(mc);
-      if (this.moduleManager != null && mc.player != null && mc.level != null && !EmergencyShutdown.armed()) {
+      if (this.moduleManager != null && mc.player != null && mc.level != null && !EmergencyShutdown.armed() && !Lifecycle.isStopping()) {
          SilentView.INSTANCE.begin(mc);
          if (mc.screen == null) {
             this.moduleManager.onStartKeys(mc);

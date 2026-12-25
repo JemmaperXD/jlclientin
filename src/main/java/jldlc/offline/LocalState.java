@@ -1,6 +1,7 @@
 package jldlc.offline;
 
 import jldlc.internal.CloudConfig;
+import jldlc.internal.Lifecycle;
 import jldlc.net.CloudStore;
 
 import java.io.Reader;
@@ -74,7 +75,7 @@ public final class LocalState {
                }
             }
 
-            Runtime.getRuntime().addShutdownHook(new Thread(LocalState::save, "jldlc local save"));
+            Lifecycle.addShutdownHook("jldlc local save", LocalState::save);
          } catch (Exception exception) {
             System.err.println("[jldlc] Local settings: " + exception);
          }

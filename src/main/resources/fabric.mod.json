@@ -7,9 +7,6 @@
   "authors": ["JemmaperXD"],
   "license": "ARR",
   "environment": "client",
-  "entrypoints": {
-    "client": ["jldlc.Jldlc"]
-  },
   "depends": {
     "fabricloader": ">=0.16",
     "minecraft": "~1.21.11",

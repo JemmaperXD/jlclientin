@@ -50,15 +50,14 @@ public final class PacketSendJitter {
    }
 
    private static synchronized void ensureThread() {
-      if (workerThread == null) {
-         workerThread = new Thread(PacketSendJitter::runWorker, "jldlc Send Jitter");
-         workerThread.setDaemon(true);
+      if (workerThread == null && !Lifecycle.isStopping()) {
+         workerThread = Lifecycle.newThread("jldlc Send Jitter", PacketSendJitter::runWorker);
          workerThread.start();
       }
    }
 
    private static void runWorker() {
-      while (true) {
+      while (!Lifecycle.isStopping()) {
          try {
             OutboundJitterHandler wcy2 = holdQueue.take();
             waitUntil(wcy2.until);

@@ -101,5 +101,16 @@ public final class ModAssetStore {
    }
 
    public static void shutdown() {
+      synchronized (cache) {
+         cache.clear();
+         cacheBytes = 0L;
+      }
+      for (Future<byte[]> future : eut.values()) {
+         try {
+            future.cancel(true);
+         } catch (Throwable ignored) {
+         }
+      }
+      eut.clear();
    }
 }

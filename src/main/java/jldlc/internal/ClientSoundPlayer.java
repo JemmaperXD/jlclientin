@@ -34,6 +34,7 @@ public final class ClientSoundPlayer {
       if (thread != null) {
          queue.clear();
          queue.offer(STOP);
+         thread.interrupt();
 
          try {
             thread.join(1000L);
@@ -75,9 +76,8 @@ public final class ClientSoundPlayer {
    }
 
    private static synchronized void ensureThread() {
-      if (thread == null) {
-         thread = new Thread(ClientSoundPlayer::runLoop, "jldlc sounds");
-         thread.setDaemon(true);
+      if (thread == null && !disabled && !Lifecycle.isStopping()) {
+         thread = Lifecycle.newThread("jldlc sounds", ClientSoundPlayer::runLoop);
          thread.start();
       }
    }
