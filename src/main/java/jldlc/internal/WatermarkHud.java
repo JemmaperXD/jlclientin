@@ -48,9 +48,9 @@ public final class WatermarkHud extends HudElement {
    private static final long ALERT_LIFETIME_MS = 1700L;
    private static final long MUSIC_EXPAND_MS = 4500L;
    private static final long TRACK_MEMORY_MS = 15000L;
-   private static final float LYRIC_WORD_PAUSE_RATIO = 0.12F;
-   private static final long LYRIC_WORD_PAUSE_MIN_MS = 20L;
-   private static final long LYRIC_WORD_PAUSE_MAX_MS = 65L;
+   private static final float LYRIC_WORD_PAUSE_RATIO = 0.15F;
+   private static final long LYRIC_WORD_PAUSE_MIN_MS = 25L;
+   private static final long LYRIC_WORD_PAUSE_MAX_MS = 80L;
    private static final long STAT_REFRESH_MS = 200L;
    private static final long LYRIC_SEEK_SNAP_MS = 1000L;
    private static final long STAT_WIDE_RECHECK_MS = 2500L;
