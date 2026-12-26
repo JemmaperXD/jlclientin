@@ -53,6 +53,7 @@ public final class WatermarkHud extends HudElement {
    private static final long LYRIC_WORD_PAUSE_MIN_MS = 10L;
    private static final long LYRIC_WORD_PAUSE_MAX_MS = 45L;
    private static final long STAT_REFRESH_MS = 200L;
+   private static final long LYRIC_SEEK_SNAP_MS = 1000L;
    private static final long STAT_WIDE_RECHECK_MS = 2500L;
    private static final String PREVIEW_TITLE = "Preview";
    private final SpringDamper widthAnim = new SpringDamper(190.0F, 1.0F);
@@ -77,6 +78,9 @@ public final class WatermarkHud extends HudElement {
    private LyricLine currentLyricLine;
    private String currentLyric = "";
    private long lyricPositionMs;
+   private long lyricClockNs;
+   private long lyricClockRemainderNs;
+   private boolean lyricClockValid;
    private float lyricEnter = 1.0F;
    private boolean islandPause;
    private long islandPauseStartMs;
@@ -327,6 +331,8 @@ public final class WatermarkHud extends HudElement {
          this.currentLyricLine = null;
          this.currentLyric = "";
          this.lyricPositionMs = 0L;
+         this.lyricClockValid = false;
+         this.lyricClockRemainderNs = 0L;
          this.lyricEnter = 1.0F;
          this.islandPause = false;
          return;
@@ -338,11 +344,13 @@ public final class WatermarkHud extends HudElement {
          this.islandLyrics = null;
          this.currentLyricLine = null;
          this.currentLyric = "";
+         this.lyricClockValid = false;
+         this.lyricClockRemainderNs = 0L;
          this.lyricEnter = 1.0F;
          this.islandPause = false;
       }
 
-      this.lyricPositionMs = current.position();
+      this.updateLyricPosition(current);
       if (this.islandLyrics == null) {
          this.islandLyrics = LyricsRepository.get(current.title(), current.artist(), current.duration());
       }
@@ -408,6 +416,40 @@ public final class WatermarkHud extends HudElement {
       } else {
          this.islandPause = false;
       }
+   }
+
+   private void updateLyricPosition(MusicTrack current) {
+      long target = current.position();
+      long nowNs = System.nanoTime();
+      if (!this.lyricClockValid) {
+         this.lyricClockValid = true;
+         this.lyricPositionMs = target;
+         this.lyricClockNs = nowNs;
+         this.lyricClockRemainderNs = 0L;
+         return;
+      }
+
+      long elapsedNs = Math.max(0L, Math.min(250_000_000L, nowNs - this.lyricClockNs));
+      this.lyricClockNs = nowNs;
+      if (!current.playing()) {
+         this.lyricPositionMs = target;
+         this.lyricClockRemainderNs = 0L;
+         return;
+      }
+
+      long totalNs = elapsedNs + this.lyricClockRemainderNs;
+      long elapsedMs = totalNs / 1_000_000L;
+      this.lyricClockRemainderNs = totalNs % 1_000_000L;
+
+      long diff = target - this.lyricPositionMs;
+      if (Math.abs(diff) >= LYRIC_SEEK_SNAP_MS) {
+         this.lyricPositionMs = target;
+         this.lyricClockRemainderNs = 0L;
+         return;
+      }
+
+      long correction = Math.round((double)diff * Math.min(0.35F, elapsedMs / 120.0F));
+      this.lyricPositionMs += Math.max(0L, elapsedMs + correction);
    }
 
    private void setIslandPause(long startMs, long endMs) {
