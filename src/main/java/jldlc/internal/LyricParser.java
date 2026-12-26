@@ -12,6 +12,7 @@ public final class LyricParser {
    private static final Pattern WORD_TIME_PATTERN = Pattern.compile("<(\\d{1,3}):(\\d{1,2})(?:[.:](\\d{1,3}))?>");
    private static final Pattern OFFSET_PATTERN = Pattern.compile("\\[offset:\\s*([+-]?\\d+)\\s*]", 2);
    private static final long LAST_LINE_MS = 7000L;
+   private static final long WORD_SYNC_PAUSE_MIN_GAP_MS = 1000L;
    private final List<LyricLine> slj;
    private final boolean wordTimed;
 
@@ -286,7 +287,19 @@ public final class LyricParser {
       }
 
       out.sort((a, b) -> Long.compare(a.start(), b.start()));
-      return new LyricParser(List.copyOf(out));
+      ArrayList<LyricLine> withPauses = new ArrayList<>(out.size());
+      for (int i = 0; i < out.size(); i++) {
+         LyricLine line = out.get(i);
+         withPauses.add(line);
+         if (!line.blank() && i + 1 < out.size()) {
+            LyricLine next = out.get(i + 1);
+            long gap = next.start() - line.end();
+            if (!next.blank() && gap >= WORD_SYNC_PAUSE_MIN_GAP_MS) {
+               withPauses.add(new LyricLine(line.end(), next.start(), "", null));
+            }
+         }
+      }
+      return new LyricParser(List.copyOf(withPauses));
    }
 
    private static void addWordSyncLine(
