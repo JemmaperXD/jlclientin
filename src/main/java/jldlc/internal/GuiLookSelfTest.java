@@ -19,7 +19,7 @@ public final class GuiLookSelfTest {
             arg.getConnection().sendCommand("time set 6000");
             savedPreset = ThemeManager.PRESET.get();
             savedBackground = WallpaperManager.selected();
-            applyTheme("Jldlc Black", "video:jl-dark");
+            applyTheme("Jldlc Black", "video:sparkle");
             openGuiTab(arg, "Combat");
             break;
          case 70:
@@ -38,21 +38,21 @@ public final class GuiLookSelfTest {
             screenshot(arg, "flowlook-black-theme");
             break;
          case 152:
-            applyTheme("Jldlc White", "video:jl-light");
+            applyTheme("Jldlc White", "video:cherry");
             openGuiTab(arg, "Combat");
             break;
          case 210:
             screenshot(arg, "flowlook-white-combat");
             break;
          case 212:
-            applyTheme("Jldlc Black", "video:jl-dark");
+            applyTheme("Jldlc Black", "video:sparkle");
             arg.setScreen(null);
             break;
          case 250:
             screenshot(arg, "flowlook-hud-black");
             break;
          case 252:
-            applyTheme("Jldlc White", "video:jl-light");
+            applyTheme("Jldlc White", "video:cherry");
             break;
          case 290:
             screenshot(arg, "flowlook-hud-white");

@@ -87,30 +87,6 @@ public final class MenuBackground {
 
    static {
       ArrayList list = new ArrayList();
-      list.add(
-         new MenuBackground(
-            "video:jl-dark",
-            "Jldlc Black",
-            "Jldlc Чёрная",
-            14476012,
-            MenuParticles.SILVER,
-            16777215,
-            263430,
-            false
-         )
-      );
-      list.add(
-         new MenuBackground(
-            "video:jl-light",
-            "Jldlc White",
-            "Jldlc Белая",
-            2764342,
-            MenuParticles.INK,
-            16777215,
-            15658989,
-            true
-         )
-      );
       Object[][] objs = new Object[][]{
          {"sparkle", "Sparkle", "Спаркл", 15231626, MenuParticles.MOTES},
          {

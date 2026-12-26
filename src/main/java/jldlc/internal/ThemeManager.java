@@ -884,18 +884,6 @@ public final class ThemeManager {
    static void choose(String string) {
       PRESET.set(string);
       ACCENT.set("Auto");
-      String text = wallpaperOf(string);
-      if (text != null) {
-         WallpaperManager.select(text);
-      }
-   }
-
-   static String wallpaperOf(String string) {
-      return switch (string) {
-         case "Jldlc Black" -> "video:jl-dark";
-         case "Jldlc White" -> "video:jl-light";
-         default -> null;
-      };
    }
 
    static void toggleLight() {

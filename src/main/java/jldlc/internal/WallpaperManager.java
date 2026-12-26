@@ -42,11 +42,7 @@ public final class WallpaperManager {
    public static final String WORLD = "world";
    private static final float isw = 0.7F;
    private static final float isx = 0.95F;
-   public static final String DEFAULT = "video:jl-dark";
-   private static final String[][] FLOW_VIDEOS = new String[][]{
-      {"Jldlc Black", "jl-dark", "040506"},
-      {"Jldlc White", "jl-light", "EEEFED"}
-   };
+   public static final String DEFAULT = "video:sparkle";
    private static final String[][] BUILTIN_IMAGES = new String[][]{
       {"Cats", "cats", "Котики"},
       {"Sunset Isles", "isles", "Острова на закате"},
@@ -109,7 +105,7 @@ public final class WallpaperManager {
    private static final List<BackgroundEntry> ALL_ENTRIES = new ArrayList<>();
    private static final List<RetiredTexture> RETIRED = new ArrayList<>();
    private static boolean scanned;
-   private static String selectedKey = "video:jl-dark";
+   private static String selectedKey = DEFAULT;
    private static GpuImage currentTexture;
    private static String currentKey;
    private static float photoLuminance = -1.0F;
@@ -135,12 +131,6 @@ public final class WallpaperManager {
       ArrayList list2 = new ArrayList<>(ALL_ENTRIES);
       ALL_ENTRIES.clear();
       ALL_ENTRIES.add(reuseEntry(list2, new BackgroundEntry("world", "World", null, null)));
-
-      for (String[] texts : FLOW_VIDEOS) {
-         BackgroundEntry isn2 = reuseEntry(list2, new BackgroundEntry("video:" + texts[1], texts[0], VideoWallpaper.poster(texts[1]), null, null, texts[1]));
-         isn2.fill = Integer.parseInt(texts[2], 16);
-         ALL_ENTRIES.add(isn2);
-      }
 
       for (SkyPreset uxt2 : SkyPreset.values()) {
          ALL_ENTRIES.add(
@@ -197,7 +187,7 @@ public final class WallpaperManager {
       }
 
       if (find(selectedKey) == null) {
-         selectedKey = "world";
+         selectedKey = DEFAULT;
       }
    }
 
@@ -246,7 +236,7 @@ public final class WallpaperManager {
 
    public static void select(String string) {
       entries();
-      selectedKey = find(string) != null ? string : "world";
+      selectedKey = find(string) != null ? string : DEFAULT;
    }
 
    static String next() {

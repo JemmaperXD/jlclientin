@@ -48,7 +48,7 @@ public final class JldlcMenuSelfTest {
 
          switch (step++) {
             case 0:
-               pickBackground("video:jl-dark");
+               pickBackground("video:sparkle");
                MenuStyleSettings.POSITION.set("Left");
                MenuStyleSettings.BUTTONS.set("Glass");
                break;
@@ -68,7 +68,7 @@ public final class JldlcMenuSelfTest {
                screenshot(arg, "jldlcmenu-black-right");
                break;
             case 6:
-               pickBackground("video:jl-light");
+               pickBackground("video:cherry");
                MenuStyleSettings.POSITION.set("Left");
                break;
             case 7:
@@ -82,7 +82,7 @@ public final class JldlcMenuSelfTest {
                screenshot(arg, "jldlcmenu-white-center");
                break;
             case 10:
-               pickBackground("video:jl-dark");
+               pickBackground("video:sparkle");
                MenuStyleSettings.POSITION.set("Left");
                setMenuField("pickerOpen", true);
                break;

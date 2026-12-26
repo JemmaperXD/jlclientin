@@ -140,7 +140,7 @@ public final class MenuSettingsStore {
       }
 
       if (!String.valueOf(1).equals(properties2.getProperty("wallpaperRev"))) {
-         WallpaperManager.select("video:jl-dark");
+         WallpaperManager.select(WallpaperManager.DEFAULT);
       }
 
       if (!String.valueOf(1).equals(properties2.getProperty("roundRev"))) {

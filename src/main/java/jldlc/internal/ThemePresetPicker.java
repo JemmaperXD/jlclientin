@@ -64,9 +64,7 @@ public final class ThemePresetPicker extends SettingWidget {
 
    private static String groupLabel(String string) {
       return switch (string) {
-         case "Jldlc" -> Localization.s(
-            "Jldlc  ·  live logo", "Jldlc  ·  живой логотип"
-         );
+         case "Jldlc" -> Localization.s("Jldlc", "Jldlc");
          case "Dark" -> Localization.s("Dark", "Тёмные");
          case "Colour" -> Localization.s("Colour", "Цветные");
          case "Light" -> Localization.s("Light", "Светлые");
@@ -149,12 +147,7 @@ public final class ThemePresetPicker extends SettingWidget {
             Draw2D.shadow(arg, f3, f7, f2, 27.0F, f8, 7.0F, ThemeManager.accent((int)(70.0F * f6)));
          }
 
-         String text3 = ThemeManager.wallpaperOf(iom2.name());
-         GpuImage uok2 = text3 != null ? iri(text3) : null;
-         if (uok2 != null) {
-            Draw2D.image(arg, uok2.view, f3, f7, f2, 27.0F, f8, -1);
-            Draw2D.round(arg, f3, f7, f2, 27.0F, f8, Colors.withAlpha(iom2.color(0), 70));
-         } else if (iom2.isGlass()) {
+         if (iom2.isGlass()) {
             GpuImage uok3 = irj();
             if (uok3 != null) {
                Draw2D.image(arg, uok3.view, f3, f7, f2, 27.0F, f8, -1);
@@ -193,23 +186,15 @@ public final class ThemePresetPicker extends SettingWidget {
                      "Custom  ·  your colours, edit them in Custom theme",
                      "Своя  ·  ваши цвета, меняются в «Своя тема»"
                   )
-                  : (
-                     text3 != null
-                        ? ThemeManager.shownName(iom2.name())
-                           + Localization.s(
-                              "  ·  with the animated Jldlc logo behind the window",
-                              "  ·  с живым логотипом Jldlc за окном"
+                  : ThemeManager.shownName(iom2.name())
+                     + (
+                        iom2.isGlass()
+                           ? Localization.s(
+                              "  ·  glass theme: the wallpaper shows through",
+                              "  ·  стеклянная тема: обои просвечивают"
                            )
-                        : ThemeManager.shownName(iom2.name())
-                           + (
-                              iom2.isGlass()
-                                 ? Localization.s(
-                                    "  ·  glass theme: the wallpaper shows through",
-                                    "  ·  стеклянная тема: обои просвечивают"
-                                 )
-                                 : ""
-                           )
-                  )
+                           : ""
+                     )
             );
          }
 
@@ -236,11 +221,6 @@ public final class ThemePresetPicker extends SettingWidget {
                Colors.lerp(Colors.lerp(ThemeManager.textMuted, ThemeManager.textDim, f5), ThemeManager.text, f6)
             );
       }
-   }
-
-   private static GpuImage iri(String string) {
-      BackgroundEntry isn2 = WallpaperManager.find(string);
-      return isn2 == null ? null : WallpaperManager.thumbnail(isn2);
    }
 
    private static GpuImage irj() {
