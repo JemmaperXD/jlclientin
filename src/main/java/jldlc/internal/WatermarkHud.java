@@ -49,6 +49,7 @@ public final class WatermarkHud extends HudElement {
    private static final long ALERT_LIFETIME_MS = 1700L;
    private static final long MUSIC_EXPAND_MS = 4500L;
    private static final long TRACK_MEMORY_MS = 15000L;
+   private static final long LYRIC_WORD_PAUSE_MS = 200L;
    private static final long STAT_REFRESH_MS = 200L;
    private static final long STAT_WIDE_RECHECK_MS = 2500L;
    private static final String PREVIEW_TITLE = "Preview";
@@ -448,13 +449,17 @@ public final class WatermarkHud extends HudElement {
             wordEnd = line.start() + spread * consumed / totalChars;
          }
 
-         long window = Math.max(1L, wordEnd - wordStart);
-         long gap = Math.min(170L, Math.max(70L, Math.round(window * 0.28F)));
-         long fillDuration = Math.max(40L, window - Math.min(gap, Math.max(0L, window - 40L)));
+         long fillDuration = lyricFillDuration(wordEnd - wordStart);
          done = wordStart + fillDuration;
       }
 
       return done;
+   }
+
+   private static long lyricFillDuration(long windowMs) {
+      long window = Math.max(1L, windowMs);
+      long pause = Math.min(LYRIC_WORD_PAUSE_MS, Math.max(0L, window - 40L));
+      return Math.max(40L, window - pause);
    }
 
    private static int nextNonBlankLine(List<LyricLine> lines, int from) {
@@ -547,9 +552,7 @@ public final class WatermarkHud extends HudElement {
          float x1 = x0 + wordWidth;
          cursor = x1 + space;
          long wordStart = starts[i];
-         long window = Math.max(1L, ends[i] - wordStart);
-         long gap = Math.min(170L, Math.max(70L, Math.round(window * 0.28F)));
-         long fillDuration = Math.max(40L, window - Math.min(gap, Math.max(0L, window - 40L)));
+         long fillDuration = lyricFillDuration(ends[i] - wordStart);
          if (position < wordStart) {
             return lastEnd;
          }
