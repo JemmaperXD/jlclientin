@@ -5,7 +5,6 @@ import jldlc.config.settings.EnumSetting;
 import jldlc.config.settings.Setting;
 import jldlc.gui.screens.ClickGuiScreen;
 import jldlc.modules.Module;
-import jldlc.net.LyricsRepository;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -352,7 +351,7 @@ public final class WatermarkHud extends HudElement {
 
       this.updateLyricPosition(current);
       if (this.islandLyrics == null) {
-         this.islandLyrics = LyricsRepository.get(current.title(), current.artist(), current.duration());
+         this.islandLyrics = LyricsProvider.lyricsFor(current);
       }
 
       if (this.islandLyrics == null || this.islandLyrics.isEmpty()) {

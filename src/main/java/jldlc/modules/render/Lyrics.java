@@ -10,6 +10,7 @@ import jldlc.internal.MusicTrack;
 import jldlc.internal.NowPlaying;
 import jldlc.internal.LyricLine;
 import jldlc.internal.LyricParser;
+import jldlc.internal.LyricsProvider;
 import jldlc.internal.TextStyle;
 import jldlc.internal.LyricLineRenderer;
 import jldlc.internal.Colors;
@@ -20,7 +21,6 @@ import jldlc.internal.Draw2D;
 import jldlc.internal.FontFace;
 import jldlc.modules.Category;
 import jldlc.modules.Module;
-import jldlc.net.LyricsRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -153,7 +153,7 @@ public class Lyrics extends Module {
       if (jgd2 != null) {
          l = jgd2.position() + (long)this.syncOffsetSetting.get();
          if (this.lyrics == null) {
-            this.lyrics = LyricsRepository.get(jgd2.title(), jgd2.artist(), jgd2.duration());
+            this.lyrics = LyricsProvider.lyricsFor(jgd2);
          }
 
          if (this.lyrics != null && !this.lyrics.isEmpty()) {
