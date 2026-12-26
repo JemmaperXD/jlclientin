@@ -473,12 +473,13 @@ public final class WatermarkHud extends HudElement {
       long span = Math.max(1L, line.end() - line.start());
       long spread = lyricSpread(text, span);
       long[] provided = line.words();
+      boolean wordSynced = provided != null && provided.length == words.length;
       long done = line.start();
       int consumed = 0;
       for (int i = 0; i < words.length; i++) {
          long wordStart;
          long wordEnd;
-         if (provided != null && provided.length == words.length) {
+         if (wordSynced) {
             wordStart = provided[i];
             wordEnd = i + 1 < words.length
                ? provided[i + 1]
@@ -492,15 +493,18 @@ public final class WatermarkHud extends HudElement {
             wordEnd = line.start() + spread * consumed / totalChars;
          }
 
-         long fillDuration = lyricFillDuration(wordEnd - wordStart);
+         long fillDuration = lyricFillDuration(wordEnd - wordStart, wordSynced);
          done = wordStart + fillDuration;
       }
 
       return done;
    }
 
-   private static long lyricFillDuration(long windowMs) {
+   private static long lyricFillDuration(long windowMs, boolean wordSynced) {
       long window = Math.max(1L, windowMs);
+      if (!wordSynced) {
+         return window;
+      }
       long desired = Math.min(
          LYRIC_WORD_PAUSE_MAX_MS,
          Math.max(LYRIC_WORD_PAUSE_MIN_MS, Math.round(window * LYRIC_WORD_PAUSE_RATIO))
@@ -590,6 +594,7 @@ public final class WatermarkHud extends HudElement {
          }
       }
 
+      boolean wordSynced = provided != null && provided.length == words.length;
       float space = font.width(" ");
       float cursor = 0.0F;
       float lastEnd = 0.0F;
@@ -599,7 +604,7 @@ public final class WatermarkHud extends HudElement {
          float x1 = x0 + wordWidth;
          cursor = x1 + space;
          long wordStart = starts[i];
-         long fillDuration = lyricFillDuration(ends[i] - wordStart);
+         long fillDuration = lyricFillDuration(ends[i] - wordStart, wordSynced);
          if (position < wordStart) {
             return lastEnd;
          }
