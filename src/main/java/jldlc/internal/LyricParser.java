@@ -13,9 +13,18 @@ public final class LyricParser {
    private static final Pattern OFFSET_PATTERN = Pattern.compile("\\[offset:\\s*([+-]?\\d+)\\s*]", 2);
    private static final long LAST_LINE_MS = 7000L;
    private final List<LyricLine> slj;
+   private final boolean wordTimed;
 
    private LyricParser(List<LyricLine> list) {
       this.slj = list;
+      boolean timed = false;
+      for (LyricLine line : list) {
+         if (!line.blank() && line.words() != null && line.words().length > 0) {
+            timed = true;
+            break;
+         }
+      }
+      this.wordTimed = timed;
    }
 
    public List<LyricLine> lines() {
@@ -24,6 +33,10 @@ public final class LyricParser {
 
    public boolean isEmpty() {
       return this.slj.isEmpty();
+   }
+
+   public boolean hasWordTimings() {
+      return this.wordTimed;
    }
 
    public int indexAt(long l) {
@@ -153,6 +166,264 @@ public final class LyricParser {
          }
       } else {
          return NONE;
+      }
+   }
+
+   public static LyricParser parseWordSyncFile(String source) {
+      if (source == null || source.isBlank()) {
+         return NONE;
+      }
+
+      ArrayList<LyricLine> out = new ArrayList<>();
+      boolean inLines = false;
+      int linesIndent = -1;
+      int currentLineIndent = -1;
+      boolean activeWord = false;
+      String lineText = null;
+      long lineStart = 0L;
+      long lineEnd = 0L;
+      String wordText = null;
+      long wordStart = 0L;
+      ArrayList<String> wordTexts = new ArrayList<>();
+      ArrayList<Long> wordStarts = new ArrayList<>();
+
+      for (String raw : source.split("\r?\n")) {
+         if (raw.isEmpty()) {
+            continue;
+         }
+
+         int indent = 0;
+         while (indent < raw.length() && raw.charAt(indent) == ' ') {
+            indent++;
+         }
+         String trimmed = raw.substring(indent);
+         if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+            continue;
+         }
+
+         if (!inLines) {
+            if (indent == 0 && trimmed.startsWith("lines:")) {
+               inLines = true;
+               linesIndent = indent;
+            }
+            continue;
+         }
+
+         if (indent <= linesIndent && !trimmed.startsWith("-")) {
+            break;
+         }
+
+         if (trimmed.startsWith("- ")) {
+            String content = trimmed.substring(2).trim();
+            if (currentLineIndent < 0 || indent <= currentLineIndent) {
+               if (activeWord && wordText != null) {
+                  wordTexts.add(wordText);
+                  wordStarts.add(wordStart);
+               }
+               if (lineText != null) {
+                  addWordSyncLine(out, lineText, lineStart, lineEnd, wordTexts, wordStarts);
+               }
+               lineText = null;
+               lineStart = 0L;
+               lineEnd = 0L;
+               wordText = null;
+               wordStart = 0L;
+               wordTexts = new ArrayList<>();
+               wordStarts = new ArrayList<>();
+               activeWord = false;
+               currentLineIndent = indent;
+               String value = fieldValue(content, "text");
+               if (value != null) {
+                  lineText = parseYamlScalar(value);
+               }
+            } else {
+               if (activeWord && wordText != null) {
+                  wordTexts.add(wordText);
+                  wordStarts.add(wordStart);
+               }
+               wordText = null;
+               wordStart = 0L;
+               activeWord = true;
+               String value = fieldValue(content, "text");
+               if (value != null) {
+                  wordText = parseYamlScalar(value);
+               }
+            }
+            continue;
+         }
+
+         int colon = trimmed.indexOf(':');
+         if (colon < 0) {
+            continue;
+         }
+         String key = trimmed.substring(0, colon).trim();
+         String value = trimmed.substring(colon + 1).trim();
+         if (activeWord && indent > currentLineIndent) {
+            if ("text".equals(key)) {
+               wordText = parseYamlScalar(value);
+            } else if ("start_ms".equals(key)) {
+               wordStart = parseYamlLong(value, 0L);
+            }
+         } else if ("text".equals(key)) {
+            lineText = parseYamlScalar(value);
+         } else if ("start_ms".equals(key)) {
+            lineStart = parseYamlLong(value, 0L);
+         } else if ("end_ms".equals(key)) {
+            lineEnd = parseYamlLong(value, 0L);
+         }
+      }
+
+      if (activeWord && wordText != null) {
+         wordTexts.add(wordText);
+         wordStarts.add(wordStart);
+      }
+      if (lineText != null) {
+         addWordSyncLine(out, lineText, lineStart, lineEnd, wordTexts, wordStarts);
+      }
+
+      if (out.isEmpty()) {
+         return NONE;
+      }
+
+      out.sort((a, b) -> Long.compare(a.start(), b.start()));
+      return new LyricParser(List.copyOf(out));
+   }
+
+   private static void addWordSyncLine(
+      List<LyricLine> out,
+      String rawText,
+      long startMs,
+      long endMs,
+      List<String> wordTexts,
+      List<Long> wordStarts
+   ) {
+      long start = Math.max(0L, startMs);
+      long end = Math.max(start + 1L, endMs);
+      String text = cleanText(rawText);
+      if (text.isEmpty()) {
+         out.add(new LyricLine(start, end, "", null));
+         return;
+      }
+
+      out.add(new LyricLine(start, end, text, alignWordTimings(text, wordTexts, wordStarts)));
+   }
+
+   private static long[] alignWordTimings(String text, List<String> wordTexts, List<Long> wordStarts) {
+      if (text.isEmpty() || wordTexts.isEmpty() || wordTexts.size() != wordStarts.size()) {
+         return null;
+      }
+
+      StringBuilder normalized = new StringBuilder();
+      ArrayList<Integer> offsets = new ArrayList<>(wordTexts.size());
+      boolean pendingSpace = false;
+      for (String part : wordTexts) {
+         int firstOffset = -1;
+         if (part != null) {
+            for (int i = 0; i < part.length(); ) {
+               int cp = part.codePointAt(i);
+               i += Character.charCount(cp);
+               boolean whitespace = cp == ' ' || cp == '\u00A0' || Character.isWhitespace(cp);
+               if (whitespace) {
+                  if (normalized.length() > 0) {
+                     pendingSpace = true;
+                  }
+               } else {
+                  if (pendingSpace) {
+                     normalized.append(' ');
+                     pendingSpace = false;
+                  }
+                  if (firstOffset < 0) {
+                     firstOffset = normalized.length();
+                  }
+                  normalized.appendCodePoint(cp);
+               }
+            }
+         }
+         offsets.add(firstOffset);
+      }
+
+      if (!normalized.toString().equals(text)) {
+         return null;
+      }
+
+      String[] tokens = text.split(" ");
+      int[] tokenStarts = new int[tokens.length];
+      int position = 0;
+      for (int i = 0; i < tokens.length; i++) {
+         tokenStarts[i] = position;
+         position += tokens[i].length() + 1;
+      }
+
+      long[] result = new long[tokens.length];
+      Arrays.fill(result, Long.MIN_VALUE);
+      int token = 0;
+      for (int i = 0; i < offsets.size(); i++) {
+         int offset = offsets.get(i);
+         if (offset < 0) {
+            continue;
+         }
+         while (token < tokens.length - 1 && offset >= tokenStarts[token + 1]) {
+            token++;
+         }
+         if (offset >= tokenStarts[token] && offset < tokenStarts[token] + tokens[token].length()) {
+            if (result[token] == Long.MIN_VALUE) {
+               result[token] = wordStarts.get(i);
+            }
+         }
+      }
+
+      for (long value : result) {
+         if (value == Long.MIN_VALUE) {
+            return null;
+         }
+      }
+      for (int i = 1; i < result.length; i++) {
+         result[i] = Math.max(result[i], result[i - 1]);
+      }
+      return result;
+   }
+
+   private static String fieldValue(String content, String field) {
+      if (content.startsWith(field + ":")) {
+         return content.substring(field.length() + 1).trim();
+      }
+      return null;
+   }
+
+   private static String parseYamlScalar(String raw) {
+      String value = raw.trim();
+      if (value.length() >= 2 && value.charAt(0) == '\'' && value.charAt(value.length() - 1) == '\'') {
+         return value.substring(1, value.length() - 1).replace("''", "'");
+      }
+      if (value.length() >= 2 && value.charAt(0) == '"' && value.charAt(value.length() - 1) == '"') {
+         String inner = value.substring(1, value.length() - 1);
+         StringBuilder result = new StringBuilder(inner.length());
+         for (int i = 0; i < inner.length(); i++) {
+            char ch = inner.charAt(i);
+            if (ch == '\\' && i + 1 < inner.length()) {
+               char next = inner.charAt(++i);
+               switch (next) {
+                  case 'n' -> result.append('\n');
+                  case 'r' -> result.append('\r');
+                  case 't' -> result.append('\t');
+                  case '"' -> result.append('"');
+                  case '\\' -> result.append('\\');
+                  default -> result.append('\\').append(next);
+               }
+            } else {
+               result.append(ch);
+            }
+         }
+         return result.toString();
+      }
+      return value;
+   }
+
+   private static long parseYamlLong(String raw, long fallback) {
+      try {
+         return Long.parseLong(parseYamlScalar(raw).trim());
+      } catch (NumberFormatException numberFormatException) {
+         return fallback;
       }
    }
 

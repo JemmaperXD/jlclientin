@@ -140,11 +140,15 @@ public final class LyricsRepository {
          url.append("&duration=").append(seconds);
       }
 
+      LyricParser fallback = null;
       Response response = httpGet(url.toString(), CLIENT_USER_AGENT, "application/json", null);
       if (response.status == 200) {
          LyricParser parser = parseLrclibEntry(JsonParser.parseString(response.body), durationMs);
          if (parser != null && !parser.isEmpty()) {
-            return parser;
+            if (parser.hasWordTimings()) {
+               return parser;
+            }
+            fallback = parser;
          }
       }
 
@@ -155,17 +159,19 @@ public final class LyricsRepository {
 
       response = httpGet(search.toString(), CLIENT_USER_AGENT, "application/json", null);
       if (response.status != 200) {
-         return null;
+         return fallback;
       }
 
       JsonElement root = JsonParser.parseString(response.body);
       if (!root.isJsonArray()) {
-         return null;
+         return fallback;
       }
 
       JsonArray results = root.getAsJsonArray();
       JsonObject best = null;
       double bestScore = Double.NEGATIVE_INFINITY;
+      String normalizedTitle = normalize(title);
+      String normalizedArtist = normalize(artist);
 
       for (JsonElement element : results) {
          if (!element.isJsonObject()) {
@@ -179,13 +185,29 @@ public final class LyricsRepository {
 
          String synced = getString(candidate, "syncedLyrics");
          String plain = getString(candidate, "plainLyrics");
-         boolean hasSynced = synced != null && !synced.isBlank();
+         String wordFile = getString(candidate, "lyricsfile");
+         boolean wordSync = getBoolean(candidate, "hasWordSync") || (wordFile != null && !wordFile.isBlank());
+         boolean hasSynced = wordSync || (synced != null && !synced.isBlank());
          boolean hasPlain = plain != null && !plain.isBlank();
          if (!hasSynced && !hasPlain) {
             continue;
          }
 
-         double score = hasSynced ? 100.0 : 10.0;
+         double score = wordSync ? 140.0 : (hasSynced ? 100.0 : 10.0);
+         String candidateTitle = normalize(getString(candidate, "trackName"));
+         if (!normalizedTitle.isEmpty() && !candidateTitle.isEmpty()) {
+            if (candidateTitle.equals(normalizedTitle)) {
+               score += 30.0;
+            } else if (candidateTitle.contains(normalizedTitle) || normalizedTitle.contains(candidateTitle)) {
+               score += 15.0;
+            }
+         }
+         String candidateArtist = normalize(getString(candidate, "artistName"));
+         if (!normalizedArtist.isEmpty()
+            && !candidateArtist.isEmpty()
+            && (candidateArtist.contains(normalizedArtist) || normalizedArtist.contains(candidateArtist))) {
+            score += 20.0;
+         }
          double candidateDuration = getDouble(candidate, "duration");
          if (durationMs > 0L && candidateDuration > 0.0) {
             double diff = Math.abs(candidateDuration - durationMs / 1000.0);
@@ -203,7 +225,16 @@ public final class LyricsRepository {
          }
       }
 
-      return best == null ? null : parseLrclibEntry(best, durationMs);
+      LyricParser searched = best == null ? null : parseLrclibEntry(best, durationMs);
+      if (searched != null && !searched.isEmpty()) {
+         if (searched.hasWordTimings()) {
+            return searched;
+         }
+         if (fallback == null) {
+            fallback = searched;
+         }
+      }
+      return fallback;
    }
 
    private static LyricParser parseLrclibEntry(JsonElement element, long durationMs) {
@@ -214,6 +245,14 @@ public final class LyricsRepository {
       JsonObject object = element.getAsJsonObject();
       if (getBoolean(object, "instrumental")) {
          return null;
+      }
+
+      String wordFile = getString(object, "lyricsfile");
+      if (wordFile != null && !wordFile.isBlank()) {
+         LyricParser parser = LyricParser.parseWordSyncFile(wordFile);
+         if (!parser.isEmpty() && parser.hasWordTimings()) {
+            return parser;
+         }
       }
 
       String synced = getString(object, "syncedLyrics");
