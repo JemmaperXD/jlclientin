@@ -49,7 +49,9 @@ public final class WatermarkHud extends HudElement {
    private static final long ALERT_LIFETIME_MS = 1700L;
    private static final long MUSIC_EXPAND_MS = 4500L;
    private static final long TRACK_MEMORY_MS = 15000L;
-   private static final long LYRIC_WORD_PAUSE_MS = 200L;
+   private static final float LYRIC_WORD_PAUSE_RATIO = 0.08F;
+   private static final long LYRIC_WORD_PAUSE_MIN_MS = 10L;
+   private static final long LYRIC_WORD_PAUSE_MAX_MS = 45L;
    private static final long STAT_REFRESH_MS = 200L;
    private static final long STAT_WIDE_RECHECK_MS = 2500L;
    private static final String PREVIEW_TITLE = "Preview";
@@ -458,7 +460,11 @@ public final class WatermarkHud extends HudElement {
 
    private static long lyricFillDuration(long windowMs) {
       long window = Math.max(1L, windowMs);
-      long pause = Math.min(LYRIC_WORD_PAUSE_MS, Math.max(0L, window - 40L));
+      long desired = Math.min(
+         LYRIC_WORD_PAUSE_MAX_MS,
+         Math.max(LYRIC_WORD_PAUSE_MIN_MS, Math.round(window * LYRIC_WORD_PAUSE_RATIO))
+      );
+      long pause = Math.min(desired, Math.max(0L, window - 40L));
       return Math.max(40L, window - pause);
    }
 
