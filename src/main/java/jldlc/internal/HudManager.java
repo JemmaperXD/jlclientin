@@ -72,6 +72,7 @@ public final class HudManager {
    private static Field bossBarMapField;
    private static boolean bossBarFailed;
    private static float bossBarHalfWidth;
+   private static float bossBarHeight;
    private static long renderNanos;
    private static int renderSamples;
    private static HudElement resizeTarget;
@@ -252,6 +253,7 @@ public final class HudManager {
 
    private static float measureBossBars(Minecraft arg, float f, float g) {
       bossBarHalfWidth = 0.0F;
+      bossBarHeight = 0.0F;
       Map map = bossBarMap(arg);
       if (map != null && !map.isEmpty()) {
          byte b = 12;
@@ -271,7 +273,8 @@ public final class HudManager {
          }
 
          bossBarHalfWidth = f2 + 4.0F;
-         return 12 + (i - 1) * 19 + 5;
+         bossBarHeight = 12 + (i - 1) * 19 + 5;
+         return bossBarHeight;
       } else {
          return 0.0F;
       }
@@ -304,6 +307,56 @@ public final class HudManager {
       } else {
          return null;
       }
+   }
+
+   public static float screenHudOverlap(
+      float left, float top, float right, float bottom, float screenWidth, float screenHeight
+   ) {
+      if (!ENABLED.get()) {
+         return 0.0F;
+      }
+
+      float overlap = 0.0F;
+      for (HudElement element : ELEMENTS) {
+         if (element.w <= 0.5F || element.h <= 0.5F) {
+            continue;
+         }
+
+         overlap += overlapArea(
+            left, top, right, bottom, element.x, element.y, element.x + element.w, element.y + element.h
+         );
+      }
+
+      if (bossBarHalfWidth > 0.0F && bossBarHeight > 0.0F) {
+         float center = screenWidth * 0.5F;
+         overlap += overlapArea(
+            left, top, right, bottom, center - bossBarHalfWidth, 2.0F, center + bossBarHalfWidth, 2.0F + bossBarHeight
+         );
+      }
+
+      if (screenWidth > 0.0F && screenHeight > 0.0F) {
+         float center = screenWidth * 0.5F;
+         overlap += overlapArea(
+            left,
+            top,
+            right,
+            bottom,
+            center - 100.0F,
+            Math.max(0.0F, screenHeight - 60.0F),
+            center + 100.0F,
+            screenHeight
+         );
+      }
+
+      return overlap;
+   }
+
+   private static float overlapArea(
+      float left, float top, float right, float bottom, float otherLeft, float otherTop, float otherRight, float otherBottom
+   ) {
+      float width = Math.min(right, otherRight) - Math.max(left, otherLeft);
+      float height = Math.min(bottom, otherBottom) - Math.max(top, otherTop);
+      return width > 0.0F && height > 0.0F ? width * height : 0.0F;
    }
 
    private static float bossBarPush(HudElement arg, float f, float g) {

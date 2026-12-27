@@ -16,6 +16,7 @@ import jldlc.internal.LyricLineRenderer;
 import jldlc.internal.Colors;
 import jldlc.internal.FrameClock;
 import jldlc.internal.GlowSpriteCache;
+import jldlc.internal.HudManager;
 import jldlc.internal.CameraProjection;
 import jldlc.internal.Draw2D;
 import jldlc.internal.FontFace;
@@ -306,12 +307,17 @@ public class Lyrics extends Module {
          if (!line.screenPlaced) {
             float bestX = Mth.lerp(this.random.nextFloat(), minX, maxX);
             float bestY = Mth.lerp(this.random.nextFloat(), minY, maxY);
-            for (int attempt = 0; attempt < 16; attempt++) {
+            float bestScore = Float.MAX_VALUE;
+            for (int attempt = 0; attempt < 48; attempt++) {
                float candidateX = Mth.lerp(this.random.nextFloat(), minX, maxX);
                float candidateY = Mth.lerp(this.random.nextFloat(), minY, maxY);
-               bestX = candidateX;
-               bestY = candidateY;
-               if (!this.screenOverlaps(line, candidateX, candidateY, scale, margin)) {
+               float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
+               if (score < bestScore) {
+                  bestScore = score;
+                  bestX = candidateX;
+                  bestY = candidateY;
+               }
+               if (score <= 0.0F) {
                   break;
                }
             }
@@ -337,9 +343,16 @@ public class Lyrics extends Module {
       }
    }
 
-   private boolean screenOverlaps(LyricLineRenderer candidate, float x, float y, float scale, float margin) {
+   private float screenOverlapScore(
+      LyricLineRenderer candidate, float x, float y, float scale, float margin, float width, float height
+   ) {
       float halfWidth = candidate.width() * scale * 0.5F + margin;
       float halfHeight = candidate.height() * scale * 0.5F + margin;
+      float left = x - halfWidth;
+      float top = y - halfHeight;
+      float right = x + halfWidth;
+      float bottom = y + halfHeight;
+      float score = HudManager.screenHudOverlap(left, top, right, bottom, width, height);
 
       for (LyricLineRenderer other : this.lines) {
          if (other == candidate || !other.screenPlaced) {
@@ -348,13 +361,16 @@ public class Lyrics extends Module {
 
          float otherHalfWidth = other.width() * scale * 0.5F + margin;
          float otherHalfHeight = other.height() * scale * 0.5F + margin;
-         if (Math.abs(x - other.screenX) < halfWidth + otherHalfWidth
-            && Math.abs(y - other.screenY) < halfHeight + otherHalfHeight) {
-            return true;
+         float overlapWidth = Math.min(right, other.screenX + otherHalfWidth)
+            - Math.max(left, other.screenX - otherHalfWidth);
+         float overlapHeight = Math.min(bottom, other.screenY + otherHalfHeight)
+            - Math.max(top, other.screenY - otherHalfHeight);
+         if (overlapWidth > 0.0F && overlapHeight > 0.0F) {
+            score += overlapWidth * overlapHeight;
          }
       }
 
-      return false;
+      return score;
    }
 
    private int[] textColors() {
