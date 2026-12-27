@@ -288,14 +288,15 @@ public class Lyrics extends Module {
       float margin = Math.max(4.0F, scale * 0.35F);
       float width = arg.guiWidth();
       float height = arg.guiHeight();
+      float inset = Math.max(margin, Math.min(width, height) * 0.05F);
 
       for (LyricLineRenderer line : this.lines) {
          float halfWidth = line.width() * scale * 0.5F;
          float halfHeight = line.height() * scale * 0.5F;
-         float minX = margin + halfWidth;
-         float maxX = width - margin - halfWidth;
-         float minY = margin + halfHeight;
-         float maxY = height - margin - halfHeight;
+         float minX = inset + halfWidth;
+         float maxX = width - inset - halfWidth;
+         float minY = inset + halfHeight;
+         float maxY = height - inset - halfHeight;
          if (maxX < minX) {
             minX = maxX = width * 0.5F;
          }
@@ -305,12 +306,12 @@ public class Lyrics extends Module {
          }
 
          if (!line.screenPlaced) {
-            float bestX = Mth.lerp(this.random.nextFloat(), minX, maxX);
-            float bestY = Mth.lerp(this.random.nextFloat(), minY, maxY);
+            float bestX = Mth.lerp(this.centerBiasedUnit(), minX, maxX);
+            float bestY = Mth.lerp(this.centerBiasedUnit(), minY, maxY);
             float bestScore = Float.MAX_VALUE;
             for (int attempt = 0; attempt < 48; attempt++) {
-               float candidateX = Mth.lerp(this.random.nextFloat(), minX, maxX);
-               float candidateY = Mth.lerp(this.random.nextFloat(), minY, maxY);
+               float candidateX = Mth.lerp(this.centerBiasedUnit(), minX, maxX);
+               float candidateY = Mth.lerp(this.centerBiasedUnit(), minY, maxY);
                float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
                if (score < bestScore) {
                   bestScore = score;
@@ -341,6 +342,15 @@ public class Lyrics extends Module {
          Draw2D.additive(false);
          Draw2D.endBatch();
       }
+   }
+
+   private float centerBiasedUnit() {
+      float uniform = this.random.nextFloat();
+      if (this.random.nextFloat() < 0.4F) {
+         return uniform;
+      }
+      // Blend a triangular distribution with uniform to pull placements gently toward the center.
+      return (uniform + this.random.nextFloat()) * 0.5F;
    }
 
    private float screenOverlapScore(
