@@ -48,8 +48,6 @@ public class Lyrics extends Module {
    private final NumberSetting distanceSetting = this.add(new NumberSetting("Distance", 5.5, 2.5, 12.0, 0.5).suffix("blocks"));
    private final NumberSetting sizeSetting = this.add(new NumberSetting("Size", 1.0, 0.5, 2.0, 0.05).percent());
    private final NumberSetting spreadSetting = this.add(new NumberSetting("Spread", 0.6, 0.0, 1.0, 0.05).percent());
-   private final NumberSetting screenXSetting = this.add(new NumberSetting("Screen X", 0.5, 0.05, 0.95, 0.01).percent());
-   private final NumberSetting screenYSetting = this.add(new NumberSetting("Screen Y", 0.82, 0.05, 0.95, 0.01).percent());
    private final BoolSetting coverColorSetting = this.add(new BoolSetting("Cover color", true));
    private final ThemeSetting colorSetting = this.add(new ThemeSetting("Color", "Theme"));
    private final NumberSetting glowSetting = this.add(new NumberSetting("Glow", 0.6, 0.0, 1.0, 0.05).percent());
@@ -85,8 +83,6 @@ public class Lyrics extends Module {
       this.distanceSetting.visibleWhen(() -> !this.anchorSetting.is("Screen"));
       this.spreadSetting.visibleWhen(() -> !this.anchorSetting.is("Screen"));
       this.throughWallsSetting.visibleWhen(() -> !this.anchorSetting.is("Screen"));
-      this.screenXSetting.visibleWhen(() -> this.anchorSetting.is("Screen"));
-      this.screenYSetting.visibleWhen(() -> this.anchorSetting.is("Screen"));
    }
 
    public static boolean wantsMusic() {
@@ -288,52 +284,44 @@ public class Lyrics extends Module {
          is[0], is[1], (float)this.glowSetting.get(), this.shadowSetting.get(), this.particlesSetting.get(), this.dimScale
       );
       float scale = Math.max(11.0F, arg.guiHeight() * 0.034F * (float)this.sizeSetting.get());
-      float gap = scale * 0.35F;
-      this.lines.sort((a, b) -> Float.compare(b.age, a.age));
-      int count = this.lines.size();
-      float totalHeight = gap * (count - 1);
-      float maxWidth = 0.0F;
-
-      for (LyricLineRenderer line : this.lines) {
-         totalHeight += line.height() * scale;
-         maxWidth = Math.max(maxWidth, line.width() * scale);
-      }
-
       float margin = Math.max(4.0F, scale * 0.35F);
-      float anchorX = arg.guiWidth() * (float)this.screenXSetting.get();
-      float halfWidth = maxWidth * 0.5F;
-      if (arg.guiWidth() > halfWidth * 2.0F + margin * 2.0F) {
-         anchorX = Mth.clamp(anchorX, margin + halfWidth, arg.guiWidth() - margin - halfWidth);
-      } else {
-         anchorX = arg.guiWidth() * 0.5F;
-      }
-
-      float anchorY = arg.guiHeight() * (float)this.screenYSetting.get();
-      float newestHalf = this.lines.get(count - 1).height() * scale * 0.5F;
-      float bottom = anchorY + newestHalf;
-      float top = bottom - totalHeight;
-      if (top < margin) {
-         bottom += margin - top;
-         top = margin;
-      }
-
-      if (bottom > arg.guiHeight() - margin) {
-         float shift = bottom - (arg.guiHeight() - margin);
-         bottom -= shift;
-         top = Math.max(margin, top - shift);
-      }
-
-      float cursor = top;
+      float width = arg.guiWidth();
+      float height = arg.guiHeight();
 
       for (LyricLineRenderer line : this.lines) {
-         float lineHeight = line.height() * scale;
-         float center = cursor + lineHeight * 0.5F;
-         cursor += lineHeight + gap;
+         float halfWidth = line.width() * scale * 0.5F;
+         float halfHeight = line.height() * scale * 0.5F;
+         float minX = margin + halfWidth;
+         float maxX = width - margin - halfWidth;
+         float minY = margin + halfHeight;
+         float maxY = height - margin - halfHeight;
+         if (maxX < minX) {
+            minX = maxX = width * 0.5F;
+         }
+
+         if (maxY < minY) {
+            minY = maxY = height * 0.5F;
+         }
+
          if (!line.screenPlaced) {
-            line.screenY = center;
+            float bestX = Mth.lerp(this.random.nextFloat(), minX, maxX);
+            float bestY = Mth.lerp(this.random.nextFloat(), minY, maxY);
+            for (int attempt = 0; attempt < 16; attempt++) {
+               float candidateX = Mth.lerp(this.random.nextFloat(), minX, maxX);
+               float candidateY = Mth.lerp(this.random.nextFloat(), minY, maxY);
+               bestX = candidateX;
+               bestY = candidateY;
+               if (!this.screenOverlaps(line, candidateX, candidateY, scale, margin)) {
+                  break;
+               }
+            }
+
+            line.screenX = bestX;
+            line.screenY = bestY;
             line.screenPlaced = true;
          } else {
-            line.screenY += (center - line.screenY) * Math.min(1.0F, f * 9.0F);
+            line.screenX = Mth.clamp(line.screenX, minX, maxX);
+            line.screenY = Mth.clamp(line.screenY, minY, maxY);
          }
       }
 
@@ -341,12 +329,32 @@ public class Lyrics extends Module {
 
       try {
          for (LyricLineRenderer line : this.lines) {
-            line.draw(arg, anchorX, line.screenY, scale, style, gpuTextureView);
+            line.draw(arg, line.screenX, line.screenY, scale, style, gpuTextureView);
          }
       } finally {
          Draw2D.additive(false);
          Draw2D.endBatch();
       }
+   }
+
+   private boolean screenOverlaps(LyricLineRenderer candidate, float x, float y, float scale, float margin) {
+      float halfWidth = candidate.width() * scale * 0.5F + margin;
+      float halfHeight = candidate.height() * scale * 0.5F + margin;
+
+      for (LyricLineRenderer other : this.lines) {
+         if (other == candidate || !other.screenPlaced) {
+            continue;
+         }
+
+         float otherHalfWidth = other.width() * scale * 0.5F + margin;
+         float otherHalfHeight = other.height() * scale * 0.5F + margin;
+         if (Math.abs(x - other.screenX) < halfWidth + otherHalfWidth
+            && Math.abs(y - other.screenY) < halfHeight + otherHalfHeight) {
+            return true;
+         }
+      }
+
+      return false;
    }
 
    private int[] textColors() {

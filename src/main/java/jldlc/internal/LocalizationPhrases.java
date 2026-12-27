@@ -243,8 +243,6 @@ public final class LocalizationPhrases {
          "Слова песни, которую ты слушаешь, красиво появляются в мире перед тобой или прямо на экране"
       );
       Localization.p("Anchor", "Привязка");
-      Localization.p("Screen X", "Позиция X");
-      Localization.p("Screen Y", "Позиция Y");
       Localization.p("Cover color", "Цвет обложки");
       Localization.p("Song title", "Название песни");
       Localization.p("Sync offset", "Сдвиг текста");

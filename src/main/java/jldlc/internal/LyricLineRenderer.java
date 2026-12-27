@@ -45,6 +45,7 @@ public final class LyricLineRenderer {
    public float dist;
    public float age;
    public float hidden;
+   public float screenX;
    public float screenY;
    public boolean screenPlaced;
    private float dissolveTime = -1.0F;
