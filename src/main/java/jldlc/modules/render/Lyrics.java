@@ -39,10 +39,17 @@ import net.minecraft.world.level.ClipContext.Block;
 
 public class Lyrics extends Module {
    private static Lyrics INSTANCE;
-   private final EnumSetting anchorSetting = this.add(new EnumSetting("Anchor", "World", "World", "Follow view"));
+   private final EnumSetting anchorSetting = this.add(new EnumSetting("Anchor", "World", "World", "Screen") {
+      @Override
+      public void set(String string) {
+         super.set("Follow view".equalsIgnoreCase(string) ? "Screen" : string);
+      }
+   });
    private final NumberSetting distanceSetting = this.add(new NumberSetting("Distance", 5.5, 2.5, 12.0, 0.5).suffix("blocks"));
    private final NumberSetting sizeSetting = this.add(new NumberSetting("Size", 1.0, 0.5, 2.0, 0.05).percent());
    private final NumberSetting spreadSetting = this.add(new NumberSetting("Spread", 0.6, 0.0, 1.0, 0.05).percent());
+   private final NumberSetting screenXSetting = this.add(new NumberSetting("Screen X", 0.5, 0.05, 0.95, 0.01).percent());
+   private final NumberSetting screenYSetting = this.add(new NumberSetting("Screen Y", 0.82, 0.05, 0.95, 0.01).percent());
    private final BoolSetting coverColorSetting = this.add(new BoolSetting("Cover color", true));
    private final ThemeSetting colorSetting = this.add(new ThemeSetting("Color", "Theme"));
    private final NumberSetting glowSetting = this.add(new NumberSetting("Glow", 0.6, 0.0, 1.0, 0.05).percent());
@@ -55,10 +62,10 @@ public class Lyrics extends Module {
    private static final long REWIND_GUARD_MS = 1500L;
    private static final float TITLE_MAX_AGE = 5.5F;
    private static final float TITLE_MIN_AGE = 2.0F;
-   private static final float FOLLOW_LERP_RATE = 2.2F;
    private final List<LyricLineRenderer> lines = new ArrayList<>();
    private final Random random = new Random();
    private final float[] scratchPoint = new float[2];
+   private boolean lastScreenMode;
    private String trackKey;
    private LyricParser lyrics;
    private int lineIndex = -1;
@@ -68,9 +75,18 @@ public class Lyrics extends Module {
    private long lastFrame = -1L;
 
    public Lyrics() {
-      super("Lyrics", "The words of the song you are listening to appear in the world in front of you", Category.RENDER);
+      super(
+         "Lyrics",
+         "The words of the song you are listening to appear in the world in front of you or right on your screen",
+         Category.RENDER
+      );
       INSTANCE = this;
       this.colorSetting.visibleWhen(() -> !this.coverColorSetting.get());
+      this.distanceSetting.visibleWhen(() -> !this.anchorSetting.is("Screen"));
+      this.spreadSetting.visibleWhen(() -> !this.anchorSetting.is("Screen"));
+      this.throughWallsSetting.visibleWhen(() -> !this.anchorSetting.is("Screen"));
+      this.screenXSetting.visibleWhen(() -> this.anchorSetting.is("Screen"));
+      this.screenYSetting.visibleWhen(() -> this.anchorSetting.is("Screen"));
    }
 
    public static boolean wantsMusic() {
@@ -90,6 +106,7 @@ public class Lyrics extends Module {
 
    private void reset() {
       this.lines.clear();
+      this.lastScreenMode = false;
       this.trackKey = null;
       this.lyrics = null;
       this.lineIndex = -1;
@@ -110,12 +127,13 @@ public class Lyrics extends Module {
          FrameClock.observe(arg);
          if (FrameClock.frame() != lyrics.lastFrame) {
             lyrics.lastFrame = FrameClock.frame();
-
-            CameraProjection usn2;
-            try {
-               usn2 = CameraProjection.capture(arg2.getGameTimeDeltaPartialTick(true), arg.guiWidth(), arg.guiHeight());
-            } catch (Throwable throwable) {
-               return;
+            CameraProjection usn2 = null;
+            if (!lyrics.anchorSetting.is("Screen")) {
+               try {
+                  usn2 = CameraProjection.capture(arg2.getGameTimeDeltaPartialTick(true), arg.guiWidth(), arg.guiHeight());
+               } catch (Throwable throwable) {
+                  return;
+               }
             }
 
             Draw2D.beginFrame();
@@ -167,8 +185,15 @@ public class Lyrics extends Module {
       }
 
       this.dimScale = this.dimScale + ((jgd2 != null && !jgd2.playing() ? 0.45F : 1.0F) - this.dimScale) * Math.min(1.0F, f * 4.0F);
-      Vec3 vec = arg2.camera();
-      boolean flag = !this.anchorSetting.is("Follow view");
+      boolean screen = this.anchorSetting.is("Screen");
+      if (screen != this.lastScreenMode) {
+         this.lastScreenMode = screen;
+         for (LyricLineRenderer snp3 : this.lines) {
+            snp3.screenPlaced = false;
+         }
+      }
+
+      Vec3 vec = arg2 == null ? null : arg2.camera();
       float f2 = Math.min(1.0F, f * 6.0F);
 
       for (int i = this.lines.size() - 1; i >= 0; i--) {
@@ -176,24 +201,21 @@ public class Lyrics extends Module {
          snp3.update(f, l);
          if (snp3.finished()) {
             this.lines.remove(i);
+         } else if (screen) {
+            snp3.hidden = snp3.hidden + (0.0F - snp3.hidden) * f2;
          } else {
-            if (flag) {
-               snp3.y += f * 0.03;
-            } else {
-               Vec3 vec2 = this.linePosition(snp3);
-               float f3 = Math.min(1.0F, f * 2.2F);
-               snp3.x = snp3.x + (vec2.x - snp3.x) * f3;
-               snp3.y = snp3.y + (vec2.y - snp3.y) * f3;
-               snp3.z = snp3.z + (vec2.z - snp3.z) * f3;
-            }
-
+            snp3.y += f * 0.03;
             boolean flag2 = !this.throughWallsSetting.get() && this.isOccluded(vec, snp3);
             snp3.hidden = snp3.hidden + ((flag2 ? 1.0F : 0.0F) - snp3.hidden) * f2;
          }
       }
 
       if (!this.lines.isEmpty()) {
-         this.drawLines(arg, arg2);
+         if (screen) {
+            this.drawScreenLines(arg, f);
+         } else {
+            this.drawLines(arg, arg2);
+         }
       }
    }
 
@@ -252,6 +274,74 @@ public class Lyrics extends Module {
                   snp2.draw(arg, this.scratchPoint[0], this.scratchPoint[1], Math.min(f2, f3), sng2, gpuTextureView);
                }
             }
+         }
+      } finally {
+         Draw2D.additive(false);
+         Draw2D.endBatch();
+      }
+   }
+
+   private void drawScreenLines(GuiGraphics arg, float f) {
+      GpuTextureView gpuTextureView = GlowSpriteCache.view();
+      int[] is = this.textColors();
+      TextStyle style = new TextStyle(
+         is[0], is[1], (float)this.glowSetting.get(), this.shadowSetting.get(), this.particlesSetting.get(), this.dimScale
+      );
+      float scale = Math.max(11.0F, arg.guiHeight() * 0.034F * (float)this.sizeSetting.get());
+      float gap = scale * 0.35F;
+      this.lines.sort((a, b) -> Float.compare(b.age, a.age));
+      int count = this.lines.size();
+      float totalHeight = gap * (count - 1);
+      float maxWidth = 0.0F;
+
+      for (LyricLineRenderer line : this.lines) {
+         totalHeight += line.height() * scale;
+         maxWidth = Math.max(maxWidth, line.width() * scale);
+      }
+
+      float margin = Math.max(4.0F, scale * 0.35F);
+      float anchorX = arg.guiWidth() * (float)this.screenXSetting.get();
+      float halfWidth = maxWidth * 0.5F;
+      if (arg.guiWidth() > halfWidth * 2.0F + margin * 2.0F) {
+         anchorX = Mth.clamp(anchorX, margin + halfWidth, arg.guiWidth() - margin - halfWidth);
+      } else {
+         anchorX = arg.guiWidth() * 0.5F;
+      }
+
+      float anchorY = arg.guiHeight() * (float)this.screenYSetting.get();
+      float newestHalf = this.lines.get(count - 1).height() * scale * 0.5F;
+      float bottom = anchorY + newestHalf;
+      float top = bottom - totalHeight;
+      if (top < margin) {
+         bottom += margin - top;
+         top = margin;
+      }
+
+      if (bottom > arg.guiHeight() - margin) {
+         float shift = bottom - (arg.guiHeight() - margin);
+         bottom -= shift;
+         top = Math.max(margin, top - shift);
+      }
+
+      float cursor = top;
+
+      for (LyricLineRenderer line : this.lines) {
+         float lineHeight = line.height() * scale;
+         float center = cursor + lineHeight * 0.5F;
+         cursor += lineHeight + gap;
+         if (!line.screenPlaced) {
+            line.screenY = center;
+            line.screenPlaced = true;
+         } else {
+            line.screenY += (center - line.screenY) * Math.min(1.0F, f * 9.0F);
+         }
+      }
+
+      Draw2D.beginBatch();
+
+      try {
+         for (LyricLineRenderer line : this.lines) {
+            line.draw(arg, anchorX, line.screenY, scale, style, gpuTextureView);
          }
       } finally {
          Draw2D.additive(false);

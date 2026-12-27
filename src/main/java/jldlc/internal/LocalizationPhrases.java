@@ -239,10 +239,12 @@ public final class LocalizationPhrases {
       Localization.p("Friends' name", "Ник друзей");
       Localization.alias("NameProtect", "нейм протект скрыть ник защита ника стрим");
       Localization.p(
-         "The words of the song you are listening to appear in the world in front of you",
-         "Слова песни, которую ты слушаешь, красиво появляются в мире перед тобой"
+         "The words of the song you are listening to appear in the world in front of you or right on your screen",
+         "Слова песни, которую ты слушаешь, красиво появляются в мире перед тобой или прямо на экране"
       );
       Localization.p("Anchor", "Привязка");
+      Localization.p("Screen X", "Позиция X");
+      Localization.p("Screen Y", "Позиция Y");
       Localization.p("Cover color", "Цвет обложки");
       Localization.p("Song title", "Название песни");
       Localization.p("Sync offset", "Сдвиг текста");
@@ -265,6 +267,6 @@ public final class LocalizationPhrases {
       Localization.v("Block", "Блок");
       Localization.v("Break", "Излом");
       Localization.v("Slant", "Наклон");
-      Localization.v("Follow view", "За взглядом");
+      Localization.v("Screen", "На экране");
    }
 }

@@ -33,6 +33,7 @@ public final class LyricLineRenderer {
    private final float[] wordScales;
    private final float minX;
    private final float maxX;
+   private final float height;
    public final int line;
    public final boolean card;
    public final long holdUntil;
@@ -44,6 +45,8 @@ public final class LyricLineRenderer {
    public float dist;
    public float age;
    public float hidden;
+   public float screenY;
+   public boolean screenPlaced;
    private float dissolveTime = -1.0F;
    private float lastBornTime = -1.0F;
    private float[] glyphX = new float[0];
@@ -169,6 +172,7 @@ public final class LyricLineRenderer {
       this.glyphs = (LyricGlyph[])list5.toArray(new LyricGlyph[0]);
       this.minX = f5 == Float.MAX_VALUE ? 0.0F : f5;
       this.maxX = f6 == -Float.MAX_VALUE ? 0.0F : f6;
+      this.height = f11;
       float f14 = Math.max(0.001F, this.maxX - this.minX);
 
       for (LyricGlyph smt2 : this.glyphs) {
@@ -242,6 +246,14 @@ public final class LyricLineRenderer {
 
    public boolean isEmpty() {
       return this.glyphs.length == 0;
+   }
+
+   public float width() {
+      return this.maxX - this.minX;
+   }
+
+   public float height() {
+      return this.height;
    }
 
    public void dissolve() {
