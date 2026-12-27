@@ -9,18 +9,33 @@ import jldlc.gui.screens.ClickGuiScreen;
 import jldlc.gui.screens.HudEditorScreen;
 import jldlc.modules.Module;
 import jldlc.modules.render.Lyrics;
+import jldlc.modules.render.NoRender;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.BossHealthOverlay;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.PlayerScoreEntry;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.DeltaTracker;
@@ -73,6 +88,30 @@ public final class HudManager {
    private static boolean bossBarFailed;
    private static float bossBarHalfWidth;
    private static float bossBarHeight;
+   private static final Field guiToolHighlightTimer = MappedFieldAccess.find(
+      Gui.class, "net.minecraft.class_329", "field_2040", "I"
+   );
+   private static final Field guiLastToolHighlight = MappedFieldAccess.find(
+      Gui.class, "net.minecraft.class_329", "field_2031", "Lnet/minecraft/class_1799;"
+   );
+   private static final Field guiOverlayMessage = MappedFieldAccess.find(
+      Gui.class, "net.minecraft.class_329", "field_2018", "Lnet/minecraft/class_2561;"
+   );
+   private static final Field guiOverlayMessageTime = MappedFieldAccess.find(
+      Gui.class, "net.minecraft.class_329", "field_2041", "I"
+   );
+   private static final Field guiTitleTime = MappedFieldAccess.find(
+      Gui.class, "net.minecraft.class_329", "field_2023", "I"
+   );
+   private static final Field guiTitle = MappedFieldAccess.find(
+      Gui.class, "net.minecraft.class_329", "field_2016", "Lnet/minecraft/class_2561;"
+   );
+   private static final Field guiSubtitle = MappedFieldAccess.find(
+      Gui.class, "net.minecraft.class_329", "field_2039", "Lnet/minecraft/class_2561;"
+   );
+   private static final Field chatTrimmedMessages = MappedFieldAccess.find(
+      ChatComponent.class, "net.minecraft.class_338", "field_2064", "Ljava/util/List;"
+   );
    private static long renderNanos;
    private static int renderSamples;
    private static HudElement resizeTarget;
@@ -312,43 +351,298 @@ public final class HudManager {
    public static float screenHudOverlap(
       float left, float top, float right, float bottom, float screenWidth, float screenHeight
    ) {
-      if (!ENABLED.get()) {
-         return 0.0F;
-      }
-
       float overlap = 0.0F;
-      for (HudElement element : ELEMENTS) {
-         if (element.w <= 0.5F || element.h <= 0.5F) {
-            continue;
+      if (ENABLED.get()) {
+         for (HudElement element : ELEMENTS) {
+            if (element.w <= 0.5F || element.h <= 0.5F) {
+               continue;
+            }
+
+            overlap += overlapArea(
+               left, top, right, bottom, element.x, element.y, element.x + element.w, element.y + element.h
+            );
          }
+      }
 
+      Minecraft client = Minecraft.getInstance();
+      if (client == null
+         || client.options == null
+         || client.options.hideGui
+         || client.player == null
+         || client.gui == null
+         || screenWidth <= 0.0F
+         || screenHeight <= 0.0F) {
+         return overlap;
+      }
+
+      return overlap + vanillaHudOverlap(client, left, top, right, bottom, screenWidth, screenHeight);
+   }
+
+   private static float vanillaHudOverlap(
+      Minecraft client,
+      float left,
+      float top,
+      float right,
+      float bottom,
+      float screenWidth,
+      float screenHeight
+   ) {
+      float overlap = 0.0F;
+      LocalPlayer player = client.player;
+      float centerX = screenWidth * 0.5F;
+      float centerY = screenHeight * 0.5F;
+
+      // Hotbar, offhand slot, status bars and attack indicators.
+      float hotbarHalf = 97.0F;
+      if (!player.getOffhandItem().isEmpty()) {
+         hotbarHalf += 29.0F;
+      }
+
+      overlap += overlapArea(
+         left,
+         top,
+         right,
+         bottom,
+         centerX - hotbarHalf,
+         Math.max(0.0F, screenHeight - 64.0F),
+         centerX + hotbarHalf,
+         screenHeight
+      );
+
+      // Vanilla crosshair and its attack indicator.
+      if (client.options.getCameraType().isFirstPerson()) {
          overlap += overlapArea(
-            left, top, right, bottom, element.x, element.y, element.x + element.w, element.y + element.h
+            left, top, right, bottom, centerX - 20.0F, centerY - 20.0F, centerX + 20.0F, centerY + 28.0F
          );
       }
 
-      if (bossBarHalfWidth > 0.0F && bossBarHeight > 0.0F) {
-         float center = screenWidth * 0.5F;
-         overlap += overlapArea(
-            left, top, right, bottom, center - bossBarHalfWidth, 2.0F, center + bossBarHalfWidth, 2.0F + bossBarHeight
-         );
-      }
-
-      if (screenWidth > 0.0F && screenHeight > 0.0F) {
-         float center = screenWidth * 0.5F;
+      // Action bar message above the hotbar.
+      Object overlayObj = fieldValue(guiOverlayMessage, client.gui);
+      int overlayTime = MappedFieldAccess.getInt(guiOverlayMessageTime, client.gui, 0);
+      if (overlayObj instanceof Component overlay && overlayTime > 0) {
+         float half = client.font.width(overlay) * 0.5F + 6.0F;
          overlap += overlapArea(
             left,
             top,
             right,
             bottom,
-            center - 100.0F,
-            Math.max(0.0F, screenHeight - 60.0F),
-            center + 100.0F,
+            centerX - half,
+            Math.max(0.0F, screenHeight - 76.0F),
+            centerX + half,
+            Math.max(0.0F, screenHeight - 55.0F)
+         );
+      }
+
+      // Selected item name above the hotbar.
+      int highlightTimer = MappedFieldAccess.getInt(guiToolHighlightTimer, client.gui, 0);
+      if (highlightTimer > 0) {
+         Object highlightObj = fieldValue(guiLastToolHighlight, client.gui);
+         if (highlightObj instanceof ItemStack stack && !stack.isEmpty()) {
+            float textWidth = client.font.width(stack.getHoverName());
+            float x = (screenWidth - textWidth) * 0.5F;
+            float y = screenHeight - 59.0F;
+            if (client.gameMode != null && !client.gameMode.canHurtPlayer()) {
+               y += 14.0F;
+            }
+
+            overlap += overlapArea(left, top, right, bottom, x - 4.0F, y - 3.0F, x + textWidth + 4.0F, y + 12.0F);
+         }
+      }
+
+      // Vanilla title and subtitle overlay.
+      int titleTime = MappedFieldAccess.getInt(guiTitleTime, client.gui, 0);
+      if (titleTime > 0) {
+         Object titleObj = fieldValue(guiTitle, client.gui);
+         if (titleObj instanceof Component title) {
+            float half = client.font.width(title) * 2.0F + 10.0F;
+            overlap += overlapArea(
+               left, top, right, bottom, centerX - half, Math.max(0.0F, centerY - 54.0F), centerX + half, centerY + 2.0F
+            );
+         }
+
+         Object subtitleObj = fieldValue(guiSubtitle, client.gui);
+         if (subtitleObj instanceof Component subtitle) {
+            float half = client.font.width(subtitle) + 10.0F;
+            overlap += overlapArea(
+               left, top, right, bottom, centerX - half, centerY + 2.0F, centerX + half, centerY + 30.0F
+            );
+         }
+      }
+
+      // Chat messages in the bottom-left corner.
+      if (client.options.chatVisibility().get() != ChatVisiblity.HIDDEN) {
+         Object chatObj = fieldValue(chatTrimmedMessages, client.gui.getChat());
+         if (chatObj instanceof List<?> lines && !lines.isEmpty()) {
+            int visibleLines = 0;
+            int guiTicks = client.gui.getGuiTicks();
+            boolean chatFocused = client.screen instanceof ChatScreen;
+            for (Object lineObj : lines) {
+               if (!(lineObj instanceof GuiMessage.Line line)) {
+                  continue;
+               }
+
+               if (chatFocused || guiTicks - line.addedTime() < 200) {
+                  visibleLines++;
+                  if (visibleLines >= 60) {
+                     break;
+                  }
+               }
+            }
+
+            if (visibleLines > 0) {
+               double chatScale = client.options.chatScale().get();
+               double widthSetting = client.options.chatWidth().get();
+               double lineSpacing = client.options.chatLineSpacing().get();
+               float chatWidth = (float)Math.ceil(Math.floor(widthSetting * 280.0D + 40.0D) / Math.max(0.1D, chatScale));
+               float lineHeight = (float)Math.round(9.0D * (1.0D + lineSpacing));
+               float chatHeight = Math.min(
+                  screenHeight * 0.65F, visibleLines * lineHeight * (float)Math.max(0.1D, chatScale) + 10.0F
+               );
+               float chatTop = Math.max(0.0F, screenHeight - 40.0F - chatHeight);
+               float chatBottom = Math.max(0.0F, screenHeight - 28.0F);
+               overlap += overlapArea(
+                  left, top, right, bottom, 0.0F, chatTop, Math.min(screenWidth, chatWidth + 8.0F), chatBottom
+               );
+            }
+         }
+      }
+
+      // Scoreboard sidebar on the right side.
+      if (client.level != null && !NoRender.hidesScoreboard()) {
+         Scoreboard scoreboard = client.level.getScoreboard();
+         Objective objective = null;
+         PlayerTeam team = scoreboard.getPlayersTeam(player.getScoreboardName());
+         if (team != null) {
+            DisplaySlot slot = DisplaySlot.teamColorToSlot(team.getColor());
+            if (slot != null) {
+               objective = scoreboard.getDisplayObjective(slot);
+            }
+         }
+
+         if (objective == null) {
+            objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
+         }
+
+         if (objective != null) {
+            int entries = 0;
+            float boardWidth = client.font.width(objective.getDisplayName());
+            for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective)) {
+               if (!entry.isHidden()) {
+                  entries++;
+                  boardWidth = Math.max(boardWidth, client.font.width(entry.ownerName()) + 24.0F);
+                  if (entries >= 15) {
+                     break;
+                  }
+               }
+            }
+
+            if (entries > 0) {
+               float boardLeft = Math.max(0.0F, screenWidth - boardWidth - 10.0F);
+               float boardTop = Math.max(0.0F, centerY - entries * 6.0F - 13.0F);
+               float boardBottom = Math.min(screenHeight, centerY + entries * 3.0F + 4.0F);
+               overlap += overlapArea(left, top, right, bottom, boardLeft, boardTop, screenWidth, boardBottom);
+            }
+         }
+      }
+
+      // Boss bars at the top of the screen.
+      if (!NoRender.hidesBossBar()) {
+         Map<?, ?> bossBars = bossBarMap(client);
+         if (bossBars != null && !bossBars.isEmpty()) {
+            int index = 0;
+            for (Object obj : bossBars.values()) {
+               if (!(obj instanceof LerpingBossEvent bar)) {
+                  continue;
+               }
+
+               float barY = 12.0F + index * 19.0F;
+               float half = Math.max(91.0F, client.font.width(bar.getName()) * 0.5F) + 4.0F;
+               overlap += overlapArea(
+                  left,
+                  top,
+                  right,
+                  bottom,
+                  centerX - half,
+                  Math.max(0.0F, barY - 10.0F),
+                  centerX + half,
+                  Math.min(screenHeight, barY + 14.0F)
+               );
+               index++;
+               if (barY >= screenHeight / 3.0F) {
+                  break;
+               }
+            }
+         }
+      }
+
+      // Active status effect icons in the top-right corner.
+      if (!PotionsHud.hidesVanilla() && !NoRender.hidesEffectIcons()) {
+         Collection<MobEffectInstance> effects = player.getActiveEffects();
+         if (!effects.isEmpty() && (client.screen == null || !client.screen.showsActiveEffects())) {
+            int beneficial = 0;
+            int harmful = 0;
+            for (MobEffectInstance effect : effects) {
+               if (effect.showIcon()) {
+                  if (effect.getEffect().value().isBeneficial()) {
+                     beneficial++;
+                  } else {
+                     harmful++;
+                  }
+               }
+            }
+
+            if (beneficial > 0 || harmful > 0) {
+               float effectWidth = 25.0F * Math.max(beneficial, harmful) + 4.0F;
+               float effectTop = client.isDemo() ? 15.0F : 0.0F;
+               float effectBottom = effectTop + (harmful > 0 ? 52.0F : 26.0F);
+               overlap += overlapArea(
+                  left,
+                  top,
+                  right,
+                  bottom,
+                  Math.max(0.0F, screenWidth - effectWidth),
+                  effectTop,
+                  screenWidth,
+                  Math.min(screenHeight, effectBottom)
+               );
+            }
+         }
+      }
+
+      // Player tab list while its key is held.
+      if (client.options.keyPlayerList.isDown()) {
+         float tabHalf = Math.min(screenWidth * 0.45F, 200.0F);
+         float tabBottom = Math.min(screenHeight * 0.6F, 240.0F);
+         overlap += overlapArea(left, top, right, bottom, centerX - tabHalf, 0.0F, centerX + tabHalf, tabBottom);
+      }
+
+      // Sound subtitles / captions in the bottom-right corner.
+      if (client.options.showSubtitles().get()) {
+         overlap += overlapArea(
+            left,
+            top,
+            right,
+            bottom,
+            screenWidth * 0.6F,
+            screenHeight * 0.65F,
+            screenWidth,
             screenHeight
          );
       }
 
       return overlap;
+   }
+
+   private static Object fieldValue(Field field, Object target) {
+      if (field == null || target == null) {
+         return null;
+      }
+
+      try {
+         return field.get(target);
+      } catch (RuntimeException | IllegalAccessException illegalAccessException) {
+         return null;
+      }
    }
 
    private static float overlapArea(
