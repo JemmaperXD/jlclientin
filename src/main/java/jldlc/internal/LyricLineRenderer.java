@@ -34,6 +34,7 @@ public final class LyricLineRenderer {
    private final float minX;
    private final float maxX;
    private final float height;
+   private final boolean wordSynced;
    public final int line;
    public final boolean card;
    public final long holdUntil;
@@ -61,9 +62,10 @@ public final class LyricLineRenderer {
    private final float[] wordAppear;
    private final float[] wordHighlight;
 
-   private LyricLineRenderer(int i, boolean bl, List<TimedTextWord> list, float f, long l, Random random) {
+   private LyricLineRenderer(int i, boolean bl, List<TimedTextWord> list, float f, long l, Random random, boolean wordSynced) {
       this.line = i;
       this.card = bl;
+      this.wordSynced = wordSynced;
       this.holdUntil = l;
       ArrayList list2 = new ArrayList();
       ArrayList list3 = new ArrayList();
@@ -149,7 +151,9 @@ public final class LyricLineRenderer {
                         f8 + f10 * 0.5F,
                         f7,
                         i9,
-                        smw4.start == Long.MIN_VALUE ? Long.MIN_VALUE : smw4.start + l2 * i4,
+                        smw4.start == Long.MIN_VALUE
+                           ? Long.MIN_VALUE
+                           : (wordSynced ? smw4.start : smw4.start + l2 * i4),
                         smw4.dim
                      )
                   );
@@ -193,7 +197,8 @@ public final class LyricLineRenderer {
       long[] ls2 = new long[texts.length];
       long[] ls3 = arg.words();
       long l = Math.max(300L, arg.end() - arg.start());
-      if (ls3 != null && ls3.length == texts.length) {
+      boolean wordSynced = ls3 != null && ls3.length == texts.length;
+      if (wordSynced) {
          for (int i3 = 0; i3 < texts.length; i3++) {
             ls[i3] = ls3[i3];
             ls2[i3] = i3 + 1 < texts.length ? ls3[i3 + 1] : Math.min(arg.end(), ls3[i3] + 900L);
@@ -221,7 +226,7 @@ public final class LyricLineRenderer {
          list.add(new TimedTextWord(texts[i4], FontWeight.SEMIBOLD, 1.0F, ls[i4], ls2[i4], false, false));
       }
 
-      return new LyricLineRenderer(i, false, list, 11.0F, ls2[ls2.length - 1] + 4500L, random);
+      return new LyricLineRenderer(i, false, list, 11.0F, ls2[ls2.length - 1] + 4500L, random, wordSynced);
    }
 
    public static LyricLineRenderer card(String string, String string2, Random random) {
@@ -242,7 +247,7 @@ public final class LyricLineRenderer {
          }
       }
 
-      return new LyricLineRenderer(-1, true, list, 11.0F, Long.MAX_VALUE, random);
+      return new LyricLineRenderer(-1, true, list, 11.0F, Long.MAX_VALUE, random, false);
    }
 
    public boolean isEmpty() {
@@ -284,9 +289,11 @@ public final class LyricLineRenderer {
       } else {
          for (LyricGlyph smt2 : this.glyphs) {
             if (smt2.born < 0.0F && (this.card || l >= smt2.due)) {
-               float f2 = Math.max(this.age, this.lastBornTime + (this.card ? 0.045F : 0.024F));
+               float f2 = this.wordSynced
+                  ? this.age
+                  : Math.max(this.age, this.lastBornTime + (this.card ? 0.045F : 0.024F));
                smt2.born = f2;
-               this.lastBornTime = f2;
+               this.lastBornTime = Math.max(this.lastBornTime, f2);
             }
          }
 
