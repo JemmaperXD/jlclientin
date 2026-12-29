@@ -42,6 +42,10 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.DeltaTracker;
 
 public final class HudManager {
@@ -119,6 +123,25 @@ public final class HudManager {
    private static final Field chatTrimmedMessages = MappedFieldAccess.find(
       ChatComponent.class, "net.minecraft.class_338", "field_2064", "Ljava/util/List;"
    );
+   private static final Field containerLeftPos = MappedFieldAccess.find(
+      AbstractContainerScreen.class, "net.minecraft.class_465", "field_2776", "I"
+   );
+   private static final Field containerTopPos = MappedFieldAccess.find(
+      AbstractContainerScreen.class, "net.minecraft.class_465", "field_2800", "I"
+   );
+   private static final Field containerImageWidth = MappedFieldAccess.find(
+      AbstractContainerScreen.class, "net.minecraft.class_465", "field_2792", "I"
+   );
+   private static final Field containerImageHeight = MappedFieldAccess.find(
+      AbstractContainerScreen.class, "net.minecraft.class_465", "field_2779", "I"
+   );
+   private static final Field recipeBookField = MappedFieldAccess.find(
+      AbstractRecipeBookScreen.class, "net.minecraft.class_10260", "field_54474", "Lnet/minecraft/class_507;"
+   );
+   private static final Field recipeBookXOffset = MappedFieldAccess.find(
+      RecipeBookComponent.class, "net.minecraft.class_507", "field_3102", "I"
+   );
+   private static final float CONTAINER_OVERLAP_WEIGHT = 1000000.0F;
    private static long renderNanos;
    private static int renderSamples;
    private static HudElement resizeTarget;
@@ -386,7 +409,78 @@ public final class HudManager {
          return overlap;
       }
 
+      float[] container = screenContainerBounds(screenWidth, screenHeight);
+      if (container != null) {
+         overlap += overlapArea(left, top, right, bottom, container[0], container[1], container[2], container[3])
+            * CONTAINER_OVERLAP_WEIGHT;
+      }
+
       return overlap + vanillaHudOverlap(client, left, top, right, bottom, screenWidth, screenHeight);
+   }
+
+   public static float[] screenContainerBounds(float screenWidth, float screenHeight) {
+      Minecraft client = Minecraft.getInstance();
+      if (client == null
+         || client.options == null
+         || client.options.hideGui
+         || !(client.screen instanceof AbstractContainerScreen<?> container)
+         || screenWidth <= 0.0F
+         || screenHeight <= 0.0F) {
+         return null;
+      }
+
+      int left = MappedFieldAccess.getInt(containerLeftPos, container, Integer.MIN_VALUE);
+      int top = MappedFieldAccess.getInt(containerTopPos, container, Integer.MIN_VALUE);
+      int imageWidth = MappedFieldAccess.getInt(containerImageWidth, container, 0);
+      int imageHeight = MappedFieldAccess.getInt(containerImageHeight, container, 0);
+      if (left == Integer.MIN_VALUE || top == Integer.MIN_VALUE || imageWidth <= 0 || imageHeight <= 0) {
+         return null;
+      }
+
+      float leftEdge = left;
+      float topEdge = top;
+      float rightEdge = left + imageWidth;
+      float bottomEdge = top + imageHeight;
+
+      if (container instanceof AbstractRecipeBookScreen<?>) {
+         Object recipeBook = fieldValue(recipeBookField, container);
+         if (recipeBook instanceof RecipeBookComponent component && component.isVisible()) {
+            int guiWidth = Math.round(screenWidth);
+            int guiHeight = Math.round(screenHeight);
+            int xOffset = MappedFieldAccess.getInt(recipeBookXOffset, component, guiWidth < 379 ? 0 : 86);
+            float bookLeft = (guiWidth - 147) / 2 - xOffset;
+            float bookTop = (guiHeight - 166) / 2;
+            leftEdge = Math.min(leftEdge, bookLeft);
+            topEdge = Math.min(topEdge, bookTop);
+            rightEdge = Math.max(rightEdge, bookLeft + 147.0F);
+            bottomEdge = Math.max(bottomEdge, bookTop + 166.0F);
+         }
+      }
+
+      if (container instanceof CreativeModeInventoryScreen) {
+         topEdge -= 32.0F;
+         bottomEdge += 32.0F;
+      }
+
+      if (client.player != null && container.showsActiveEffects() && !client.player.getActiveEffects().isEmpty()) {
+         float effectsLeft = left + imageWidth + 2.0F;
+         float available = screenWidth - effectsLeft;
+         if (available >= 32.0F) {
+            float effectsWidth = available >= 120.0F ? available - 7.0F : 32.0F;
+            int count = client.player.getActiveEffects().size();
+            float rowHeight = count > 5 ? 132 / (count - 1) : 33.0F;
+            rightEdge = Math.max(rightEdge, effectsLeft + effectsWidth);
+            bottomEdge = Math.max(bottomEdge, top + count * rowHeight);
+         }
+      }
+
+      float clippedLeft = Math.max(0.0F, leftEdge);
+      float clippedTop = Math.max(0.0F, topEdge);
+      float clippedRight = Math.min(screenWidth, rightEdge);
+      float clippedBottom = Math.min(screenHeight, bottomEdge);
+      return clippedRight > clippedLeft && clippedBottom > clippedTop
+         ? new float[]{clippedLeft, clippedTop, clippedRight, clippedBottom}
+         : null;
    }
 
    private static float vanillaHudOverlap(

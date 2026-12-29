@@ -289,6 +289,15 @@ public class Lyrics extends Module {
       float width = arg.guiWidth();
       float height = arg.guiHeight();
       float inset = Math.max(margin, Math.min(width, height) * 0.05F);
+      float[] container = HudManager.screenContainerBounds(width, height);
+
+      if (container != null) {
+         for (LyricLineRenderer line : this.lines) {
+            if (line.screenPlaced && overlapsContainer(line, scale, margin, container)) {
+               line.screenPlaced = false;
+            }
+         }
+      }
 
       for (LyricLineRenderer line : this.lines) {
          float halfWidth = line.width() * scale * 0.5F;
@@ -303,6 +312,14 @@ public class Lyrics extends Module {
 
          if (maxY < minY) {
             minY = maxY = height * 0.5F;
+         }
+
+         if (line.screenPlaced) {
+            line.screenX = Mth.clamp(line.screenX, minX, maxX);
+            line.screenY = Mth.clamp(line.screenY, minY, maxY);
+            if (container != null && overlapsContainer(line, scale, margin, container)) {
+               line.screenPlaced = false;
+            }
          }
 
          if (!line.screenPlaced) {
@@ -323,12 +340,55 @@ public class Lyrics extends Module {
                }
             }
 
+            if (container != null && bestScore > 0.0F) {
+               float offsetX = halfWidth + margin + 0.05F;
+               float offsetY = halfHeight + margin + 0.05F;
+               float containerCenterX = (container[0] + container[2]) * 0.5F;
+               float containerCenterY = (container[1] + container[3]) * 0.5F;
+               float[] sideYs = {
+                  Mth.clamp(container[1], minY, maxY),
+                  Mth.clamp(containerCenterY, minY, maxY),
+                  Mth.clamp(container[3], minY, maxY)
+               };
+               for (float candidateX : new float[]{container[0] - offsetX, container[2] + offsetX}) {
+                  if (candidateX < minX || candidateX > maxX) {
+                     continue;
+                  }
+
+                  for (float candidateY : sideYs) {
+                     float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
+                     if (score < bestScore) {
+                        bestScore = score;
+                        bestX = candidateX;
+                        bestY = candidateY;
+                     }
+                  }
+               }
+
+               float[] topBottomXs = {
+                  Mth.clamp(container[0], minX, maxX),
+                  Mth.clamp(containerCenterX, minX, maxX),
+                  Mth.clamp(container[2], minX, maxX)
+               };
+               for (float candidateY : new float[]{container[1] - offsetY, container[3] + offsetY}) {
+                  if (candidateY < minY || candidateY > maxY) {
+                     continue;
+                  }
+
+                  for (float candidateX : topBottomXs) {
+                     float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
+                     if (score < bestScore) {
+                        bestScore = score;
+                        bestX = candidateX;
+                        bestY = candidateY;
+                     }
+                  }
+               }
+            }
+
             line.screenX = bestX;
             line.screenY = bestY;
             line.screenPlaced = true;
-         } else {
-            line.screenX = Mth.clamp(line.screenX, minX, maxX);
-            line.screenY = Mth.clamp(line.screenY, minY, maxY);
          }
       }
 
@@ -351,6 +411,18 @@ public class Lyrics extends Module {
       }
       // Blend a triangular distribution with uniform to pull placements gently toward the center.
       return (uniform + this.random.nextFloat()) * 0.5F;
+   }
+
+   private static boolean overlapsContainer(
+      LyricLineRenderer line, float scale, float margin, float[] container
+   ) {
+      float halfWidth = line.width() * scale * 0.5F + margin;
+      float halfHeight = line.height() * scale * 0.5F + margin;
+      float overlapWidth = Math.min(line.screenX + halfWidth, container[2])
+         - Math.max(line.screenX - halfWidth, container[0]);
+      float overlapHeight = Math.min(line.screenY + halfHeight, container[3])
+         - Math.max(line.screenY - halfHeight, container[1]);
+      return overlapWidth > 0.01F && overlapHeight > 0.01F;
    }
 
    private float screenOverlapScore(
