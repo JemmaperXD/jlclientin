@@ -63,6 +63,7 @@ public final class NametagRenderer {
    private static final ScaledFontFace tiny = new ScaledFontFace(FontWeight.BOLD, 5.2F);
    private static final Map<Integer, NametagState> tags = new HashMap<>();
    private static long lastFrame = -1L;
+   private static float[][] screenRects = new float[0][];
 
    private static float[] buildScaleSteps() {
       float[] fs = new float[26];
@@ -76,6 +77,11 @@ public final class NametagRenderer {
    }
 
    private NametagRenderer() {
+   }
+
+   /** Screen-space rectangles of the nametags drawn last frame, in gui coordinates. */
+   public static float[][] screenRects() {
+      return screenRects;
    }
 
    public static void render(GuiGraphics arg, DeltaTracker arg2) {
@@ -159,6 +165,7 @@ public final class NametagRenderer {
             try {
                usn2 = CameraProjection.capture(f, f3, f4);
             } catch (Throwable throwable) {
+               screenRects = new float[0][];
                return;
             }
 
@@ -205,6 +212,7 @@ public final class NametagRenderer {
                tags.remove(num);
             }
 
+            ArrayList<float[]> rects = new ArrayList<>();
             if (!list.isEmpty()) {
                list.sort((argx, arg2) -> Double.compare(arg2.distance, argx.distance));
                foldCrowds(list);
@@ -217,15 +225,18 @@ public final class NametagRenderer {
 
                for (NametagState svy3 : (Iterable<NametagState>)(list)) {
                   if (!svy3.folded) {
-                     drawTag(arg, client, nametags, svy3, gpuTextureView, f2, f6);
+                     drawTag(arg, client, nametags, svy3, gpuTextureView, f2, f6, rects);
                   }
                }
 
                step = 14;
             }
+
+            screenRects = rects.toArray(new float[0][]);
          }
       } else {
          tags.clear();
+         screenRects = new float[0][];
       }
    }
 
@@ -277,7 +288,10 @@ public final class NametagRenderer {
       return Math.max(0, Math.min(scaleSteps.length - 1, (int)Math.round(d) + 14));
    }
 
-   private static void drawTag(GuiGraphics arg, Minecraft arg2, Nametags nametags, NametagState arg3, GpuTextureView gpuTextureView, float f, float g) {
+   private static void drawTag(
+      GuiGraphics arg, Minecraft arg2, Nametags nametags, NametagState arg3, GpuTextureView gpuTextureView, float f, float g,
+      List<float[]> rects
+   ) {
       LivingEntity living = arg3.player;
       step = stepFor(scaleFor(nametags, arg3.distance));
       float f2 = scaleSteps[step];
@@ -348,6 +362,14 @@ public final class NametagRenderer {
          && !(f16 - (f9 - 2.0F) * f18 < 0.0F)
          && !(f20 + f19 * f18 > arg.guiHeight())
          && !(f20 + 4.0F * f18 < 0.0F)) {
+         rects.add(
+            new float[]{
+               f16 + (f9 - 2.0F) * f18,
+               f20 + (f19 - 1.0F) * f18,
+               f16 + (f9 + f6 + 2.0F) * f18,
+               f20 + 3.0F * f18
+            }
+         );
          arg.pose().pushMatrix();
          arg.pose().translate(f16, f17 + (1.0F - f14) * 4.0F);
          arg.pose().scale(f18, f18);

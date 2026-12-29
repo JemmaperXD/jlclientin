@@ -337,7 +337,7 @@ public final class WatermarkHud extends HudElement {
          return;
       }
 
-      String key = current.title() + '\u0001' + current.artist() + '\u0001' + current.duration();
+      String key = current.title() + '\u0001' + current.artist();
       if (!key.equals(this.islandLyricsKey)) {
          this.islandLyricsKey = key;
          this.islandLyrics = null;

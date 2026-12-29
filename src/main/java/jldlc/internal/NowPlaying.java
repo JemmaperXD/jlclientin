@@ -30,12 +30,15 @@ import java.util.Locale;
 public final class NowPlaying {
    private static final boolean SELF_TEST = Boolean.getBoolean("jldlc.selftest");
    private static final long IDLE_STOP_MS = 15000L;
+   private static final long TRACK_LOSS_GRACE_MS = 2500L;
    private static final long RETIRE_FRAMES = 3L;
    private static final int COVER_SIZE = 128;
 
    // --- state published by backends / read by the UI ---
    private static volatile MusicTrack track;
    private static volatile long changedAt;
+   private static volatile long pendingNullAt;
+   private static final Object TRACK_LOCK = new Object();
    private static volatile GpuImage cover;
    private static volatile int coverColor = -1;
 
@@ -115,6 +118,13 @@ public final class NowPlaying {
          lastActive = now;
       }
 
+      synchronized (TRACK_LOCK) {
+         if (pendingNullAt != 0L && track != null && now - pendingNullAt >= TRACK_LOSS_GRACE_MS) {
+            pendingNullAt = 0L;
+            track = null;
+         }
+      }
+
       if (!SELF_TEST) {
          if (active && backend == null) {
             startBackend();
@@ -149,28 +159,42 @@ public final class NowPlaying {
          pendingUrl = null;
          loadingUrl = null;
          retiring.clear();
+      }
+
+      synchronized (TRACK_LOCK) {
          track = null;
          changedAt = 0L;
+         pendingNullAt = 0L;
       }
    }
 
    // ------------------------------------------------------------------ publishing
 
    private static void publish(MusicTrack current) {
-      MusicTrack previous = track;
-      if (current == null) {
-         if (previous != null) {
-            track = null;
+      synchronized (TRACK_LOCK) {
+         MusicTrack previous = track;
+         if (current == null) {
+            if (previous != null) {
+               long now = System.currentTimeMillis();
+               long pending = pendingNullAt;
+               if (pending == 0L) {
+                  pendingNullAt = now;
+               } else if (now - pending >= TRACK_LOSS_GRACE_MS) {
+                  pendingNullAt = 0L;
+                  track = null;
+               }
+            }
+
+            return;
          }
 
-         return;
-      }
+         pendingNullAt = 0L;
+         if (previous == null || !previous.key().equals(current.key())) {
+            changedAt = System.currentTimeMillis();
+         }
 
-      if (previous == null || !previous.key().equals(current.key())) {
-         changedAt = System.currentTimeMillis();
+         track = current;
       }
-
-      track = current;
    }
 
    // ------------------------------------------------------------------ backend lifecycle

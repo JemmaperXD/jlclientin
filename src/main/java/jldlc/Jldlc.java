@@ -381,8 +381,8 @@ public final class Jldlc {
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "outline"), BlockOutline::render);
          HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "hud"), HudManager::render);
          HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "neuro"), NeuroStatusHud::render);
-         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "lyrics"), Lyrics::render);
          HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "nt"), NametagRenderer::render);
+         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "lyrics"), Lyrics::render);
          registry = true;
       } catch (Throwable throwable7) {
          JLog.out.println("[jldlc] HUD registry unavailable (" + throwable7 + "), using the HUD callback");
@@ -410,8 +410,8 @@ public final class Jldlc {
             HudRenderCallback.EVENT.register(MaceChargeIndicator::render);
             HudRenderCallback.EVENT.register(HudManager::render);
             HudRenderCallback.EVENT.register(NeuroStatusHud::render);
-            HudRenderCallback.EVENT.register(Lyrics::render);
             HudRenderCallback.EVENT.register(NametagRenderer::render);
+            HudRenderCallback.EVENT.register(Lyrics::render);
          } catch (Throwable throwable6) {
             JLog.out.println("[jldlc] no HUD hook, the HUD and waypoints won't be drawn: " + throwable6);
          }

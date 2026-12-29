@@ -291,14 +291,6 @@ public class Lyrics extends Module {
       float inset = Math.max(margin, Math.min(width, height) * 0.05F);
       float[] container = HudManager.screenContainerBounds(width, height);
 
-      if (container != null) {
-         for (LyricLineRenderer line : this.lines) {
-            if (line.screenPlaced && overlapsContainer(line, scale, margin, container)) {
-               line.screenPlaced = false;
-            }
-         }
-      }
-
       for (LyricLineRenderer line : this.lines) {
          float halfWidth = line.width() * scale * 0.5F;
          float halfHeight = line.height() * scale * 0.5F;
@@ -317,77 +309,8 @@ public class Lyrics extends Module {
          if (line.screenPlaced) {
             line.screenX = Mth.clamp(line.screenX, minX, maxX);
             line.screenY = Mth.clamp(line.screenY, minY, maxY);
-            if (container != null && overlapsContainer(line, scale, margin, container)) {
-               line.screenPlaced = false;
-            }
-         }
-
-         if (!line.screenPlaced) {
-            float bestX = Mth.lerp(this.centerBiasedUnit(), minX, maxX);
-            float bestY = Mth.lerp(this.centerBiasedUnit(), minY, maxY);
-            float bestScore = Float.MAX_VALUE;
-            for (int attempt = 0; attempt < 48; attempt++) {
-               float candidateX = Mth.lerp(this.centerBiasedUnit(), minX, maxX);
-               float candidateY = Mth.lerp(this.centerBiasedUnit(), minY, maxY);
-               float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
-               if (score < bestScore) {
-                  bestScore = score;
-                  bestX = candidateX;
-                  bestY = candidateY;
-               }
-               if (score <= 0.0F) {
-                  break;
-               }
-            }
-
-            if (container != null && bestScore > 0.0F) {
-               float offsetX = halfWidth + margin + 0.05F;
-               float offsetY = halfHeight + margin + 0.05F;
-               float containerCenterX = (container[0] + container[2]) * 0.5F;
-               float containerCenterY = (container[1] + container[3]) * 0.5F;
-               float[] sideYs = {
-                  Mth.clamp(container[1], minY, maxY),
-                  Mth.clamp(containerCenterY, minY, maxY),
-                  Mth.clamp(container[3], minY, maxY)
-               };
-               for (float candidateX : new float[]{container[0] - offsetX, container[2] + offsetX}) {
-                  if (candidateX < minX || candidateX > maxX) {
-                     continue;
-                  }
-
-                  for (float candidateY : sideYs) {
-                     float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
-                     if (score < bestScore) {
-                        bestScore = score;
-                        bestX = candidateX;
-                        bestY = candidateY;
-                     }
-                  }
-               }
-
-               float[] topBottomXs = {
-                  Mth.clamp(container[0], minX, maxX),
-                  Mth.clamp(containerCenterX, minX, maxX),
-                  Mth.clamp(container[2], minX, maxX)
-               };
-               for (float candidateY : new float[]{container[1] - offsetY, container[3] + offsetY}) {
-                  if (candidateY < minY || candidateY > maxY) {
-                     continue;
-                  }
-
-                  for (float candidateX : topBottomXs) {
-                     float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
-                     if (score < bestScore) {
-                        bestScore = score;
-                        bestX = candidateX;
-                        bestY = candidateY;
-                     }
-                  }
-               }
-            }
-
-            line.screenX = bestX;
-            line.screenY = bestY;
+         } else {
+            this.placeScreenLine(line, container, minX, maxX, minY, maxY, scale, margin, width, height);
             line.screenPlaced = true;
          }
       }
@@ -404,6 +327,118 @@ public class Lyrics extends Module {
       }
    }
 
+   private void placeScreenLine(
+      LyricLineRenderer line,
+      float[] container,
+      float minX,
+      float maxX,
+      float minY,
+      float maxY,
+      float scale,
+      float margin,
+      float width,
+      float height
+   ) {
+      float bestX = Mth.lerp(this.centerBiasedUnit(), minX, maxX);
+      float bestY = Mth.lerp(this.centerBiasedUnit(), minY, maxY);
+      float bestScore = Float.MAX_VALUE;
+
+      if (container != null) {
+         float offsetX = line.width() * scale * 0.5F + margin + 0.05F;
+         float offsetY = line.height() * scale * 0.5F + margin + 0.05F;
+         float containerCenterX = (container[0] + container[2]) * 0.5F;
+         float containerCenterY = (container[1] + container[3]) * 0.5F;
+         float sideTop = Math.max(minY, container[1]);
+         float sideBottom = Math.min(maxY, container[3]);
+         if (sideBottom < sideTop) {
+            sideTop = sideBottom = Mth.clamp(containerCenterY, minY, maxY);
+         }
+
+         float spanLeft = Math.max(minX, container[0]);
+         float spanRight = Math.min(maxX, container[2]);
+         if (spanRight < spanLeft) {
+            spanLeft = spanRight = Mth.clamp(containerCenterX, minX, maxX);
+         }
+
+         float containerBestX = bestX;
+         float containerBestY = bestY;
+         float containerBestScore = Float.MAX_VALUE;
+         boolean containerFound = false;
+         List<float[]> freeContainerSpots = new ArrayList<>();
+         int steps = 6;
+
+         for (int i = 0; i <= steps; i++) {
+            float t = i / (float)steps;
+            float candidateY = Mth.lerp(t, sideTop, sideBottom);
+            for (float candidateX : new float[]{container[0] - offsetX, container[2] + offsetX}) {
+               if (candidateX < minX || candidateX > maxX) {
+                  continue;
+               }
+
+               float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
+               containerFound = true;
+               if (score <= 0.0F) {
+                  freeContainerSpots.add(new float[]{candidateX, candidateY});
+               } else if (score < containerBestScore) {
+                  containerBestScore = score;
+                  containerBestX = candidateX;
+                  containerBestY = candidateY;
+               }
+            }
+         }
+
+         for (int i = 0; i <= steps; i++) {
+            float t = i / (float)steps;
+            float candidateX = Mth.lerp(t, spanLeft, spanRight);
+            for (float candidateY : new float[]{container[1] - offsetY, container[3] + offsetY}) {
+               if (candidateY < minY || candidateY > maxY) {
+                  continue;
+               }
+
+               float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
+               containerFound = true;
+               if (score <= 0.0F) {
+                  freeContainerSpots.add(new float[]{candidateX, candidateY});
+               } else if (score < containerBestScore) {
+                  containerBestScore = score;
+                  containerBestX = candidateX;
+                  containerBestY = candidateY;
+               }
+            }
+         }
+
+         if (!freeContainerSpots.isEmpty()) {
+            float[] spot = freeContainerSpots.get(this.random.nextInt(freeContainerSpots.size()));
+            line.screenX = spot[0];
+            line.screenY = spot[1];
+            return;
+         }
+
+         if (containerFound) {
+            bestX = containerBestX;
+            bestY = containerBestY;
+            bestScore = containerBestScore;
+         }
+      }
+
+      for (int attempt = 0; attempt < 48; attempt++) {
+         float candidateX = Mth.lerp(this.centerBiasedUnit(), minX, maxX);
+         float candidateY = Mth.lerp(this.centerBiasedUnit(), minY, maxY);
+         float score = this.screenOverlapScore(line, candidateX, candidateY, scale, margin, width, height);
+         if (score < bestScore) {
+            bestScore = score;
+            bestX = candidateX;
+            bestY = candidateY;
+         }
+         if (score <= 0.0F) {
+            break;
+         }
+      }
+
+      line.screenX = bestX;
+      line.screenY = bestY;
+   }
+
    private float centerBiasedUnit() {
       float uniform = this.random.nextFloat();
       if (this.random.nextFloat() < 0.4F) {
@@ -411,18 +446,6 @@ public class Lyrics extends Module {
       }
       // Blend a triangular distribution with uniform to pull placements gently toward the center.
       return (uniform + this.random.nextFloat()) * 0.5F;
-   }
-
-   private static boolean overlapsContainer(
-      LyricLineRenderer line, float scale, float margin, float[] container
-   ) {
-      float halfWidth = line.width() * scale * 0.5F + margin;
-      float halfHeight = line.height() * scale * 0.5F + margin;
-      float overlapWidth = Math.min(line.screenX + halfWidth, container[2])
-         - Math.max(line.screenX - halfWidth, container[0]);
-      float overlapHeight = Math.min(line.screenY + halfHeight, container[3])
-         - Math.max(line.screenY - halfHeight, container[1]);
-      return overlapWidth > 0.01F && overlapHeight > 0.01F;
    }
 
    private float screenOverlapScore(

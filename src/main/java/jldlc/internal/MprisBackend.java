@@ -22,7 +22,8 @@ public final class MprisBackend implements NowPlayingBackend {
    private static final String PLAYER_INTERFACE = "org.mpris.MediaPlayer2.Player";
    private static final long POLL_INTERVAL_MS = 700L;
    private static final long RECONNECT_DELAY_MS = 3000L;
-   private static final int MAX_CANDIDATES = 4;
+   private static final long FROZEN_POSITION_NS = 1_200_000_000L;
+   private static final long TRACK_RETENTION_NS = 10_000_000_000L;
 
    private final Object lifecycle = new Object();
    private volatile boolean running;
@@ -30,6 +31,16 @@ public final class MprisBackend implements NowPlayingBackend {
    private volatile String destination;
    private volatile Listener listener;
    private Thread thread;
+
+   // Poller-thread only: position continuity when a player omits or freezes Position.
+   private String positionKey;
+   private long positionMs;
+   private long positionPollNs;
+   private boolean positionPlaying;
+   private long lastRawPositionMs = Long.MIN_VALUE;
+   private long lastRawChangeNs;
+   private boolean positionFallback;
+   private long lastTrackSeenNs;
 
    @Override
    public void start(Listener listener) {
@@ -82,17 +93,20 @@ public final class MprisBackend implements NowPlayingBackend {
          }
       }
 
-      if (players.size() > MAX_CANDIDATES) {
-         players = new ArrayList<>(players.subList(0, MAX_CANDIDATES));
+      String previous = this.destination;
+      if (previous != null && players.remove(previous)) {
+         players.add(0, previous);
       }
 
       String chosen = null;
       Map<String, Object> chosenProps = null;
+      int failures = 0;
       for (String player : players) {
          Map<String, Object> props;
          try {
             props = bus.getAll(player, PLAYER_PATH, PLAYER_INTERFACE);
          } catch (DbusConnection.DbusException dbusexception) {
+            failures++;
             continue;
          } catch (IOException ioexception) {
             throw ioexception;
@@ -120,9 +134,12 @@ public final class MprisBackend implements NowPlayingBackend {
       }
 
       if (chosen == null) {
-         this.destination = null;
-         listener.onTrack(null);
-         listener.onArtwork(null);
+         if (!players.isEmpty() && failures == players.size()) {
+            // Every player failed transiently; keep the last known track.
+            return;
+         }
+
+         this.publishStopped(listener);
          return;
       }
 
@@ -136,24 +153,128 @@ public final class MprisBackend implements NowPlayingBackend {
       }
 
       long duration = longValue(metadata.get("mpris:length")) / 1000L;
-      long position = longValue(chosenProps.get("Position")) / 1000L;
-      if (position < 0L || position > Math.max(duration, 1L) * 4L) {
-         position = 0L;
-      }
-
       boolean playing = "Playing".equals(chosenProps.get("PlaybackStatus"));
       String appId = chosen.substring(PREFIX.length());
 
-      if (title.isEmpty() && !playing) {
-         listener.onTrack(null);
-         listener.onArtwork(null);
+      if (title.isEmpty()) {
+         if (!playing) {
+            this.publishStopped(listener);
+         }
          return;
       }
 
+      Long rawPosition = readPosition(bus, chosen, chosenProps);
+      long nowNs = System.nanoTime();
+      long position = this.estimatePosition(appId, title, artist, rawPosition, playing, duration, nowNs);
+      this.lastTrackSeenNs = nowNs;
+
       listener.onTrack(
-         new MusicTrack(appId, title.isEmpty() ? appId : title, artist, playing, position, duration, System.currentTimeMillis())
+         new MusicTrack(appId, title, artist, playing, position, duration, System.currentTimeMillis())
       );
       listener.onArtwork(string(metadata.get("mpris:artUrl")));
+   }
+
+   private void publishStopped(Listener listener) {
+      long nowNs = System.nanoTime();
+      this.destination = null;
+      if (this.lastTrackSeenNs == 0L || nowNs - this.lastTrackSeenNs > TRACK_RETENTION_NS) {
+         this.resetPositionContinuity();
+      }
+
+      listener.onTrack(null);
+      listener.onArtwork(null);
+   }
+
+   private static Long readPosition(DbusConnection bus, String chosen, Map<String, Object> props) throws IOException {
+      Object raw = props.get("Position");
+      boolean needsExplicit = !(raw instanceof Number number) || number.longValue() <= 0L;
+      if (needsExplicit) {
+         try {
+            Object explicit = bus.getProperty(chosen, PLAYER_PATH, PLAYER_INTERFACE, "Position");
+            if (explicit instanceof Number) {
+               raw = explicit;
+            }
+         } catch (DbusConnection.DbusException ignored) {
+         }
+      }
+
+      if (raw instanceof Number number) {
+         long micros = number.longValue();
+         return micros >= 0L ? micros / 1000L : null;
+      }
+
+      return null;
+   }
+
+   private long estimatePosition(
+      String appId, String title, String artist, Long rawPosition, boolean playing, long duration, long nowNs
+   ) {
+      String key = appId + '\u0001' + title + '\u0001' + artist;
+      if (!key.equals(this.positionKey)) {
+         this.positionKey = key;
+         this.positionMs = rawPosition != null ? clampPosition(rawPosition, duration) : 0L;
+         this.positionPollNs = nowNs;
+         this.positionPlaying = playing;
+         this.lastRawPositionMs = rawPosition != null ? rawPosition : Long.MIN_VALUE;
+         this.lastRawChangeNs = nowNs;
+         this.positionFallback = rawPosition == null;
+         return this.positionMs;
+      }
+
+      long elapsedMs = Math.max(0L, (nowNs - this.positionPollNs) / 1_000_000L);
+      long predicted = this.positionMs + (this.positionPlaying ? elapsedMs : 0L);
+
+      if (playing && !this.positionPlaying) {
+         this.lastRawChangeNs = nowNs;
+      }
+
+      boolean useRaw = false;
+      if (rawPosition != null) {
+         long raw = rawPosition;
+         if (raw != this.lastRawPositionMs) {
+            this.lastRawPositionMs = raw;
+            this.lastRawChangeNs = nowNs;
+            this.positionFallback = false;
+         } else if (!this.positionFallback
+            && playing
+            && this.positionPlaying
+            && nowNs - this.lastRawChangeNs > FROZEN_POSITION_NS) {
+            this.positionFallback = true;
+            predicted = this.lastRawPositionMs
+               + Math.max(0L, (nowNs - this.lastRawChangeNs) / 1_000_000L);
+         }
+
+         if (!this.positionFallback) {
+            useRaw = true;
+         }
+      } else {
+         this.positionFallback = true;
+      }
+
+      long next = useRaw ? rawPosition : predicted;
+      this.positionMs = clampPosition(next, duration);
+      this.positionPollNs = nowNs;
+      this.positionPlaying = playing;
+      return this.positionMs;
+   }
+
+   private void resetPositionContinuity() {
+      this.positionKey = null;
+      this.positionMs = 0L;
+      this.positionPollNs = 0L;
+      this.positionPlaying = false;
+      this.lastRawPositionMs = Long.MIN_VALUE;
+      this.lastRawChangeNs = 0L;
+      this.positionFallback = false;
+      this.lastTrackSeenNs = 0L;
+   }
+
+   private static long clampPosition(long position, long duration) {
+      if (position < 0L) {
+         return 0L;
+      }
+
+      return duration > 0L ? Math.min(duration, position) : position;
    }
 
    private static boolean hasTitle(Map<String, Object> props) {

@@ -74,7 +74,15 @@ public final class DbusConnection implements AutoCloseable {
       if (address != null) {
          for (String part : address.split(";")) {
             if (part.startsWith("unix:path=")) {
-               return part.substring("unix:path=".length());
+               String path = part.substring("unix:path=".length());
+               int comma = path.indexOf(',');
+               if (comma >= 0) {
+                  path = path.substring(0, comma);
+               }
+
+               if (!path.isEmpty()) {
+                  return path;
+               }
             }
          }
       }
@@ -275,6 +283,11 @@ public final class DbusConnection implements AutoCloseable {
       }
 
       return names;
+   }
+
+   /** org.freedesktop.DBus.Properties.Get, decoded to a plain value. */
+   public Object getProperty(String destination, String path, String interfaceName, String property) throws IOException {
+      return this.call(destination, path, "org.freedesktop.DBus.Properties", "Get", "ss", interfaceName, property);
    }
 
    /** org.freedesktop.DBus.Properties.GetAll, decoded into a plain map. */

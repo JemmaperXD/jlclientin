@@ -18,15 +18,15 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>State polling uses one long-lived powershell.exe; commands spawn a
  * short-lived one-shot process so they never block the render thread.
- * Any failure simply deactivates the backend until the next start.
+ * If the poller exits, it is restarted with a short backoff.
  */
 public final class WindowsMediaBackend implements NowPlayingBackend {
    private static final long POLL_INTERVAL_MS = 800L;
+   private static final long RECONNECT_DELAY_MS = 3000L;
    private final Object lifecycle = new Object();
    private volatile boolean running;
    private volatile Process poller;
    private volatile Listener listener;
-   private volatile boolean broken;
    private Thread reader;
    private ExecutorService commands;
 
@@ -34,7 +34,7 @@ public final class WindowsMediaBackend implements NowPlayingBackend {
    public void start(Listener listener) {
       this.listener = listener;
       synchronized (this.lifecycle) {
-         if (this.reader != null || this.broken) {
+         if (this.reader != null) {
             return;
          }
 
@@ -48,6 +48,7 @@ public final class WindowsMediaBackend implements NowPlayingBackend {
    private void readLoop() {
       while (this.running) {
          Process process = null;
+         boolean failed = false;
 
          try {
             process = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
@@ -65,8 +66,11 @@ public final class WindowsMediaBackend implements NowPlayingBackend {
                handleLine(line.trim());
             }
          } catch (Throwable throwable) {
-            this.broken = true;
-            return;
+            if (!this.running) {
+               return;
+            }
+
+            failed = true;
          } finally {
             if (process != null) {
                process.destroyForcibly();
@@ -77,7 +81,7 @@ public final class WindowsMediaBackend implements NowPlayingBackend {
             }
          }
 
-         sleepQuietly(POLL_INTERVAL_MS);
+         sleepQuietly(failed ? RECONNECT_DELAY_MS : POLL_INTERVAL_MS);
       }
    }
 

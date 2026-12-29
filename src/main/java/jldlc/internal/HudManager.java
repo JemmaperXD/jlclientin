@@ -142,6 +142,7 @@ public final class HudManager {
       RecipeBookComponent.class, "net.minecraft.class_507", "field_3102", "I"
    );
    private static final float CONTAINER_OVERLAP_WEIGHT = 1000000.0F;
+   private static final float NAMETAG_OVERLAP_WEIGHT = 1000.0F;
    private static long renderNanos;
    private static int renderSamples;
    private static HudElement resizeTarget;
@@ -413,6 +414,11 @@ public final class HudManager {
       if (container != null) {
          overlap += overlapArea(left, top, right, bottom, container[0], container[1], container[2], container[3])
             * CONTAINER_OVERLAP_WEIGHT;
+      }
+
+      for (float[] rect : NametagRenderer.screenRects()) {
+         overlap += overlapArea(left, top, right, bottom, rect[0], rect[1], rect[2], rect[3])
+            * NAMETAG_OVERLAP_WEIGHT;
       }
 
       return overlap + vanillaHudOverlap(client, left, top, right, bottom, screenWidth, screenHeight);
