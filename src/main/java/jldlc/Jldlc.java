@@ -363,9 +363,6 @@ public final class Jldlc {
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "mace_charge"), MaceChargeIndicator::render);
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "party_marks"), PartyMarksHud::render);
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "waypoints"), WaypointHudRenderer::render);
-         HudElementRegistry.attachElementAfter(
-            VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "nt"), NametagRenderer::render
-         );
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "item_tags"), ItemTagRenderer::render);
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "structures"), Structures::render);
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "target_esp"), TargetESP::render);
@@ -381,10 +378,11 @@ public final class Jldlc {
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "debris_xray"), XRay::render);
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "loot_marks"), ChestLooter::render);
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "warden_timers"), WardenHelper::render);
-         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "lyrics"), Lyrics::render);
          HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Identifier.fromNamespaceAndPath("jldlc", "outline"), BlockOutline::render);
          HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "hud"), HudManager::render);
          HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "neuro"), NeuroStatusHud::render);
+         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "lyrics"), Lyrics::render);
+         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("jldlc", "nt"), NametagRenderer::render);
          registry = true;
       } catch (Throwable throwable7) {
          JLog.out.println("[jldlc] HUD registry unavailable (" + throwable7 + "), using the HUD callback");
@@ -392,7 +390,6 @@ public final class Jldlc {
          try {
             HudRenderCallback.EVENT.register(AspectRatio::render);
             HudRenderCallback.EVENT.register(BlockOutline::render);
-            HudRenderCallback.EVENT.register(Lyrics::render);
             HudRenderCallback.EVENT.register(BlockESP::render);
             HudRenderCallback.EVENT.register(DiamondOreRenderer::render);
             HudRenderCallback.EVENT.register(WalkRouteRenderer::render);
@@ -408,12 +405,13 @@ public final class Jldlc {
             HudRenderCallback.EVENT.register(TargetESP::render);
             HudRenderCallback.EVENT.register(Structures::render);
             HudRenderCallback.EVENT.register(ItemTagRenderer::render);
-            HudRenderCallback.EVENT.register(NametagRenderer::render);
             HudRenderCallback.EVENT.register(WaypointHudRenderer::render);
             HudRenderCallback.EVENT.register(PartyMarksHud::render);
             HudRenderCallback.EVENT.register(MaceChargeIndicator::render);
             HudRenderCallback.EVENT.register(HudManager::render);
             HudRenderCallback.EVENT.register(NeuroStatusHud::render);
+            HudRenderCallback.EVENT.register(Lyrics::render);
+            HudRenderCallback.EVENT.register(NametagRenderer::render);
          } catch (Throwable throwable6) {
             JLog.out.println("[jldlc] no HUD hook, the HUD and waypoints won't be drawn: " + throwable6);
          }

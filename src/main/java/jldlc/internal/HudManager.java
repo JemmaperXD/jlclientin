@@ -10,10 +10,12 @@ import jldlc.gui.screens.HudEditorScreen;
 import jldlc.modules.Module;
 import jldlc.modules.render.Lyrics;
 import jldlc.modules.render.NoRender;
+import jldlc.modules.misc.NameProtect;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,6 +30,8 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.numbers.NumberFormat;
+import net.minecraft.network.chat.numbers.StyledFormat;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.item.ItemStack;
@@ -58,6 +62,9 @@ public final class HudManager {
    public static final ArmorHud ARMOR = new ArmorHud();
    public static final List<HudElement> ELEMENTS = List.of(KEYBINDS, POTIONS, COOLDOWNS, ITEMS, ARMOR, TARGET, WATERMARK);
    private static final int izy = 2;
+   private static final Comparator<PlayerScoreEntry> SCORE_ORDER = Comparator
+      .comparing(PlayerScoreEntry::value, Comparator.reverseOrder())
+      .thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
    static final FontFace BRAND = FontRegistry.semibold(7.6F);
    public static final FontFace HEAD = FontRegistry.semibold(6.8F);
    public static final FontFace TEXT = FontRegistry.medium(6.6F);
@@ -354,7 +361,11 @@ public final class HudManager {
       float overlap = 0.0F;
       if (ENABLED.get()) {
          for (HudElement element : ELEMENTS) {
-            if (element.w <= 0.5F || element.h <= 0.5F) {
+            if (!element.enabled.get()
+               || !element.hasContent(false)
+               || element.shown.get() <= 0.004F
+               || element.w <= 0.5F
+               || element.h <= 0.5F) {
                continue;
             }
 
@@ -524,24 +535,35 @@ public final class HudManager {
          }
 
          if (objective != null) {
-            int entries = 0;
-            float boardWidth = client.font.width(objective.getDisplayName());
-            for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective)) {
-               if (!entry.isHidden()) {
-                  entries++;
-                  boardWidth = Math.max(boardWidth, client.font.width(entry.ownerName()) + 24.0F);
-                  if (entries >= 15) {
-                     break;
-                  }
-               }
+            List<PlayerScoreEntry> entries = scoreboard.listPlayerScores(objective)
+               .stream()
+               .filter(entry -> !entry.isHidden())
+               .sorted(SCORE_ORDER)
+               .limit(15L)
+               .toList();
+            NumberFormat numberFormat = objective.numberFormatOrDefault(StyledFormat.SIDEBAR_DEFAULT);
+            int colonWidth = client.font.width(": ");
+            int boardWidth = client.font.width(NameProtect.protect(objective.getDisplayName()));
+            for (PlayerScoreEntry entry : entries) {
+               Component name = NameProtect.protect(
+                  PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName())
+               );
+               Component score = NameProtect.protect(entry.formatValue(numberFormat));
+               int scoreWidth = client.font.width(score);
+               boardWidth = Math.max(
+                  boardWidth, client.font.width(name) + (scoreWidth > 0 ? colonWidth + scoreWidth : 0)
+               );
             }
 
-            if (entries > 0) {
-               float boardLeft = Math.max(0.0F, screenWidth - boardWidth - 10.0F);
-               float boardTop = Math.max(0.0F, centerY - entries * 6.0F - 13.0F);
-               float boardBottom = Math.min(screenHeight, centerY + entries * 3.0F + 4.0F);
-               overlap += overlapArea(left, top, right, bottom, boardLeft, boardTop, screenWidth, boardBottom);
-            }
+            int guiWidth = Math.round(screenWidth);
+            int guiHeight = Math.round(screenHeight);
+            int count = entries.size();
+            int boardMid = guiHeight / 2 + count * 9 / 3;
+            float boardLeft = Math.max(0.0F, guiWidth - boardWidth - 5.0F);
+            float boardRight = Math.max(0.0F, guiWidth - 1.0F);
+            float boardTop = Math.max(0.0F, boardMid - count * 9 - 10.0F);
+            float boardBottom = Math.min(screenHeight, boardMid);
+            overlap += overlapArea(left, top, right, bottom, boardLeft, boardTop, boardRight, boardBottom);
          }
       }
 
