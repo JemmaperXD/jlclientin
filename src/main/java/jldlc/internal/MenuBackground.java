@@ -140,6 +140,18 @@ public final class MenuBackground {
             false
          )
       );
+      list.add(
+         new MenuBackground(
+            "night-fox",
+            "Night Fox",
+            "Ночной лис",
+            vividColor(0xD97B36),
+            MenuParticles.FIREFLIES,
+            16777215,
+            -1,
+            false
+         )
+      );
       VALUES = (MenuBackground[])list.toArray(new MenuBackground[0]);
       int i = 0;
 
